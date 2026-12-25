@@ -46,7 +46,7 @@ function agoOf(createdTopo: number, topoheight: number): string {
 function RailCard({ c, rank, onOpen }: { c: CommunityCoin; rank: number; onOpen: () => void }) {
   const topoheight = useMainnet((s) => s.topoheight)
   const fresh = isFreshLaunch(c, topoheight)
-  const series = c.curve ?? c.pool
+  const series = c.status === 'migrated' ? (c.pool ?? c.curve) : (c.curve ?? c.pool)
   const chg = series && series.history.length >= 2 && series.history[0] > 0
     ? ((c.price - series.history[0]) / series.history[0]) * 100
     : 0
@@ -107,7 +107,7 @@ function RailCard({ c, rank, onOpen }: { c: CommunityCoin; rank: number; onOpen:
       </div>
 
       {/* graduation progress (curve era) or pool depth (migrated) */}
-      {c.curve ? (
+      {c.status !== 'migrated' && c.curve ? (
         <div className="mt-2.5">
           <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.12em]">
             <span className="text-muted-foreground">
@@ -186,7 +186,12 @@ export function CommunityRail({ setView }: { setView: (v: AppView, id?: string) 
       {shown.length > 0 ? (
         <div className="mt-3.5 flex gap-2.5 overflow-x-auto pb-1.5 [scrollbar-width:thin]">
           {shown.map((c, i) => (
-            <RailCard key={c.id} c={c} rank={i} onOpen={() => setView('community', c.id)} />
+            <RailCard
+              key={c.id}
+              c={c}
+              rank={i}
+              onOpen={() => c.status === 'migrated' && c.pool ? setView('dex', c.official ? c.ticker : `coin-${c.id}`) : setView('community', c.id)}
+            />
           ))}
           {coins.length > shown.length && (
             <button

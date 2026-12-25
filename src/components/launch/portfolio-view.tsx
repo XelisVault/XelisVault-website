@@ -252,10 +252,17 @@ export function PortfolioView({ setView }: { setView: (v: AppView, id?: string) 
                   </button>
                 ) : h.coin ? (
                   <button
-                    onClick={() => setView('community', h.coin!.id)}
-                    className="font-mono text-[10px] uppercase tracking-wider text-vlt hover:underline"
+                    onClick={() =>
+                      h.coin!.status === 'migrated' && h.coin!.pool
+                        ? setView('dex', h.coin!.official ? h.coin!.ticker : `coin-${h.coin!.id}`)
+                        : setView('community', h.coin!.id)
+                    }
+                    className={cn(
+                      'font-mono text-[10px] uppercase tracking-wider hover:underline',
+                      h.coin.status === 'migrated' && h.coin.pool ? 'text-xusd' : 'text-vlt',
+                    )}
                   >
-                    coin →
+                    {h.coin.status === 'migrated' && h.coin.pool ? 'pool →' : 'coin →'}
                   </button>
                 ) : null}
               </div>

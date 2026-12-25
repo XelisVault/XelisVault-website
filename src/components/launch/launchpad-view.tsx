@@ -447,7 +447,7 @@ function OfficialTokenBanner({ coin, setView }: {
   coin: CommunityCoin
   setView: (v: AppView, id?: string) => void
 }) {
-  const series = coin.curve ?? coin.pool
+  const series = coin.status === 'migrated' ? (coin.pool ?? coin.curve) : (coin.curve ?? coin.pool)
   // honest change: over the last ~1h of samples — never a dead "+0.0%"
   // from a series that just started (null → we show the era instead)
   const hist = series?.history ?? []
@@ -520,7 +520,7 @@ function OfficialTokenBanner({ coin, setView }: {
             )}
             <div className="mt-0.5 font-mono text-[10px] text-muted-foreground">mcap {fmtXel(coin.marketCap)} XEL</div>
           </div>
-          {coin.curve && (
+          {coin.curve && coin.status !== 'migrated' ? (
             <div className="hidden w-44 sm:block">
               <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
                 <span>graduation</span>
@@ -535,14 +535,27 @@ function OfficialTokenBanner({ coin, setView }: {
                     : `${fmtXel(coin.curve.reserves)} / ${fmtXel(coin.curve.gradDepth)} XEL real depth`}
               </div>
             </div>
-          )}
+          ) : coin.pool ? (
+            <div className="hidden w-44 sm:block">
+              <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
+                <span>DEX pool depth</span>
+                <span className="font-bold text-emerald-400">{fmtXel(coin.pool.xel)} XEL</span>
+              </div>
+              <div className="mt-1.5 font-mono text-[9px] text-xusd">
+                ▣ {fmtXel(coin.pool.seedLocked)} XEL locked seed
+              </div>
+            </div>
+          ) : null}
           <Sparkline data={series?.history.slice(-32) ?? []} width={72} height={28} color="var(--vault)" />
         </div>
 
         {/* actions */}
         <div className="flex items-center gap-2">
           <ShareCoinButton coin={coin} />
-          <BracketButton variant="strong" onClick={() => setView('coin', coin.ticker)}>
+          <BracketButton
+            variant="strong"
+            onClick={() => coin.status === 'migrated' && coin.pool ? setView('dex', coin.ticker) : setView('coin', coin.ticker)}
+          >
             trade ${coin.ticker} →
           </BracketButton>
         </div>
@@ -581,7 +594,19 @@ export function LaunchpadView({ setView }: { setView: (v: AppView, id?: string) 
 
   const validating = projects.filter((p) => p.status === 'validating')
   const bonding = projects.filter((p) => p.status === 'bonding' || (p.graduated && !p.migrated))
-  const dexCount = projects.filter((p) => !!p.pool).length
+  const dexAssets = new Set<string>()
+  let dexCount = 0
+  for (const p of projects) {
+    if (!p.pool) continue
+    if (p.pool.asset) dexAssets.add(p.pool.asset)
+    dexCount += 1
+  }
+  for (const c of coins) {
+    if (c.status !== 'migrated' || !c.pool) continue
+    if (c.pool.asset && dexAssets.has(c.pool.asset)) continue
+    if (c.pool.asset) dexAssets.add(c.pool.asset)
+    dexCount += 1
+  }
   const totalVol = stats?.totalVolume != null
     ? Number(stats.totalVolume) / 1e8
     : projects.reduce((acc, p) => acc + (p.curve?.volume ?? p.pool?.volume ?? 0), 0)

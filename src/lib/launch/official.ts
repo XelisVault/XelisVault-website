@@ -53,7 +53,11 @@ export function officialInfoOf(ticker: string): OfficialCoinInfo | null {
 
 /** The share URL of a coin's trade page (stable, readable for the
  *  official ones — the ticker in the link, not the numeric cid). */
-export function coinSharePath(ticker: string, id: string, official: boolean): string {
+export function coinSharePath(ticker: string, id: string, official: boolean, migrated = false): string {
+  if (migrated) {
+    const focus = encodeURIComponent(official ? ticker : `coin-${id}`)
+    return `/launch?view=dex&focus=${focus}`
+  }
   const focus = encodeURIComponent(official ? ticker : id)
   return `/launch?view=${official ? 'coin' : 'community'}&focus=${focus}`
 }

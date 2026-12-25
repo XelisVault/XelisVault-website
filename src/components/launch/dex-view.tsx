@@ -624,11 +624,14 @@ export function DexView({ setView, focusId }: {
 }) {
   const projects = useMainnet((s) => s.projects)
   const coins = useCommunity((s) => s.coins)
+  const communityStatus = useCommunity((s) => s.status)
+  const ensureCoinHistory = useCommunity((s) => s.ensureCoinHistory)
   const params = useMainnet((s) => s.params)
   const status = useMainnet((s) => s.status)
 
   const seenAssets = new Set<string>()
   const pools: Project[] = []
+  const coinByAsset = new Map<string, CommunityCoin>()
   for (const p of projects) {
     if (!p.pool) continue
     if (p.pool.asset) seenAssets.add(p.pool.asset)
@@ -637,7 +640,10 @@ export function DexView({ setView, focusId }: {
   for (const c of coins) {
     if (c.status !== 'migrated' || !c.pool) continue
     if (c.pool.asset && seenAssets.has(c.pool.asset)) continue
-    if (c.pool.asset) seenAssets.add(c.pool.asset)
+    if (c.pool.asset) {
+      seenAssets.add(c.pool.asset)
+      coinByAsset.set(c.pool.asset, c)
+    }
     pools.push(coinToDexProject(c))
   }
 
@@ -651,6 +657,22 @@ export function DexView({ setView, focusId }: {
         ),
       )
     : undefined
+
+  const matchedCoin = project?.pool?.asset ? coinByAsset.get(project.pool.asset) ?? null : null
+  const matchedCoinCid = matchedCoin?.cid
+
+  useEffect(() => {
+    if (matchedCoinCid != null) void ensureCoinHistory(matchedCoinCid)
+  }, [matchedCoinCid, ensureCoinHistory])
+
+  // Deep link still resolving while stores load
+  if (focusId && !project && (status !== 'live' || communityStatus !== 'live')) {
+    return (
+      <div className="mt-14 border border-dashed border-border p-10 text-center font-mono text-sm text-muted-foreground">
+        connecting to the XELIS mainnet…
+      </div>
+    )
+  }
 
   // ── GRID MODE: global stats + every pool ──
   if (!focusId || !project || !project.pool) {
@@ -714,13 +736,24 @@ export function DexView({ setView, focusId }: {
   return (
     <div>
       {/* back to all pools */}
-      <button
-        onClick={() => setView('dex', '')}
-        className="group mb-4 inline-flex items-center gap-2 border border-border bg-card/50 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-xusd/40 hover:text-xusd"
-      >
-        <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-        all pools
-      </button>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <button
+          onClick={() => setView('dex', '')}
+          className="group inline-flex items-center gap-2 border border-border bg-card/50 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-xusd/40 hover:text-xusd"
+        >
+          <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+          all pools
+        </button>
+        {matchedCoin && (
+          <button
+            type="button"
+            onClick={() => setView(matchedCoin.official ? 'coin' : 'community', matchedCoin.official ? matchedCoin.ticker : matchedCoin.id)}
+            className="inline-flex items-center gap-2 border border-border bg-card/50 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground transition-colors hover:border-vault/40 hover:text-vault"
+          >
+            launchpad history →
+          </button>
+        )}
+      </div>
 
       <div className="grid gap-4 xl:grid-cols-[1fr_330px]">
         {/* Chart + pool data */}
@@ -779,10 +812,10 @@ export function DexView({ setView, focusId }: {
               <div className="mt-2.5 flex h-3.5 overflow-hidden border border-border/60">
                 <motion.div
                   className="h-full bg-vault"
-                  animate={{ width: `${seedShare}%` }}
+                  animate={{ width: `${Math.min(100, seedShare)}%` }}
                   transition={{ type: 'spring', stiffness: 50, damping: 16 }}
                 />
-                <motion.div className="h-full bg-foreground/15" animate={{ width: `${100 - seedShare}%` }} />
+                <motion.div className="h-full bg-foreground/15" animate={{ width: `${Math.max(0, 100 - seedShare)}%` }} />
               </div>
               <div className="mt-2 flex justify-between font-mono text-[10px]">
                 <span className="text-vault">▣ protocol-locked · can never be withdrawn</span>

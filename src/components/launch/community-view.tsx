@@ -96,7 +96,7 @@ export function ShareCoinButton({ coin, size = 'sm' }: { coin: CommunityCoin; si
   const { toast } = useToast()
   const [copied, setCopied] = useState(false)
   async function share() {
-    const path = coinSharePath(coin.ticker, coin.id, !!coin.official)
+    const path = coinSharePath(coin.ticker, coin.id, !!coin.official, coin.status === 'migrated')
     const url = `${window.location.origin}${path}`
     const ok = await copyText(url)
     setCopied(ok)
@@ -1232,7 +1232,18 @@ export function CommunityView({ setView, focusId }: {
             <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
             {coin.official ? 'projects' : 'all coins'}
           </button>
-          <ShareCoinButton coin={coin} />
+          <div className="flex items-center gap-2">
+            {coin.status === 'migrated' && coin.pool && (
+              <button
+                type="button"
+                onClick={() => setView('dex', coin.official ? coin.ticker : `coin-${coin.id}`)}
+                className="inline-flex items-center gap-2 border border-xusd/40 bg-xusd/10 px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-xusd transition-colors hover:border-xusd hover:bg-xusd/20"
+              >
+                LaunchDEX view →
+              </button>
+            )}
+            <ShareCoinButton coin={coin} />
+          </div>
         </div>
 
         <div className="grid gap-4 xl:grid-cols-[1fr_330px]">
@@ -1538,7 +1549,13 @@ export function CommunityView({ setView, focusId }: {
         <motion.div layout className="mt-4 grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {filtered.map((c, i) => (
-              <CoinCard key={c.id} c={c} rank={i} params={cParams} onOpen={() => setView('community', c.id)} />
+              <CoinCard
+                key={c.id}
+                c={c}
+                rank={i}
+                params={cParams}
+                onOpen={() => c.status === 'migrated' && c.pool ? setView('dex', c.official ? c.ticker : `coin-${c.id}`) : setView('community', c.id)}
+              />
             ))}
           </AnimatePresence>
         </motion.div>
