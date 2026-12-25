@@ -38,6 +38,7 @@ import {
 import { AnimatedNumber, Bar, BracketButton, SquareDot, Sparkline } from './shared'
 import { ProjectLogo } from './logos'
 import { PriceChart } from './chart'
+import { LpPanel, coinToDexProject } from './dex-view'
 import { fmtXel, fmtPrice, fmtPct, shortAddr } from '@/lib/launch/math'
 import { explorerAddressUrl, type CommunityParams } from '@/lib/launch/protocol'
 import type { CommunityCoin } from '@/lib/launch/types'
@@ -767,6 +768,61 @@ function CoinSwapPanel({ coin, setView }: {
   )
 }
 
+/** Combined Swap | Liquidity terminal for migrated coins (LaunchDEX). */
+function CoinDexTerminal({ coin, setView }: {
+  coin: CommunityCoin
+  setView: (v: AppView, id?: string) => void
+}) {
+  const [mode, setMode] = useState<'swap' | 'liquidity'>('swap')
+
+  useEffect(() => {
+    setMode('swap')
+  }, [coin.id])
+
+  return (
+    <div className="space-y-2.5">
+      <div className="grid grid-cols-2 border border-border bg-card/50">
+        {([
+          ['swap', 'Swap · Buy / Sell'],
+          ['liquidity', 'Liquidity · Add / Remove'],
+        ] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setMode(key)}
+            className={cn(
+              'relative py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors',
+              mode === key
+                ? key === 'swap'
+                  ? 'bg-emerald-500/12 text-emerald-400'
+                  : 'bg-xusd/12 text-xusd'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {label}
+            {mode === key && (
+              <motion.span
+                layoutId={`coin-dex-mode-${coin.id}`}
+                className={cn(
+                  'absolute inset-x-0 bottom-0 h-[2px]',
+                  key === 'swap' ? 'bg-emerald-400' : 'bg-xusd',
+                )}
+                transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+              />
+            )}
+          </button>
+        ))}
+      </div>
+
+      {mode === 'swap' ? (
+        <CoinSwapPanel coin={coin} setView={setView} />
+      ) : (
+        <LpPanel project={coinToDexProject(coin)} />
+      )}
+    </div>
+  )
+}
+
 // ─────────────────────────────────────────────────────────────────
 // COIN MODE — actions (migrate + creator claim)
 // ─────────────────────────────────────────────────────────────────
@@ -1404,7 +1460,7 @@ export function CommunityView({ setView, focusId }: {
           {/* Trade + actions */}
           <div className="min-w-0 space-y-4">
             {coin.status === 'migrated' && coin.pool ? (
-              <CoinSwapPanel coin={coin} setView={setView} />
+              <CoinDexTerminal coin={coin} setView={setView} />
             ) : coin.curve && !coin.curve.frozen ? (
               <CoinTradePanel coin={coin} />
             ) : null}

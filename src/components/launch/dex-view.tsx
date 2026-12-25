@@ -23,7 +23,7 @@ import {
   swapXelForTokenTx, swapTokenForXelTx, addLiquidityTx, removeLiquidityTx, claimLpFeesTx,
 } from '@/lib/launch/tx'
 import {
-  dexXelToTokens, dexTokensToXel, liquidityFit, removeOuts, toAtomic, toHuman, withSlippage, fmtAtomic,
+  dexXelToTokens, dexTokensToXel, removeOuts, toAtomic, toHuman, withSlippage, fmtAtomic,
 } from '@/lib/launch/chain-math'
 import { Sparkline, AnimatedNumber, BracketButton, PanelHead, StatusTag, CHART_TEAL } from './shared'
 import { ProjectLogo, PairLogo } from './logos'
@@ -33,7 +33,7 @@ import type { CommunityCoin, Project } from '@/lib/launch/types'
 import { cn } from '@/lib/utils'
 import type { AppView } from './launchpad-view'
 
-function coinToDexProject(c: CommunityCoin): Project {
+export function coinToDexProject(c: CommunityCoin): Project {
   return {
     id: c.official ? c.ticker : `coin-${c.id}`,
     pid: -1 - c.cid,
@@ -346,7 +346,7 @@ function SwapWidget({ project }: { project: Project }) {
   )
 }
 
-function LpPanel({ project }: { project: Project }) {
+export function LpPanel({ project }: { project: Project }) {
   const { toast } = useToast()
   const wallet = useLaunchWallet()
   const openConnect = useConnectModal((s) => s.show)
@@ -356,27 +356,47 @@ function LpPanel({ project }: { project: Project }) {
   const address = wallet.address
   const { lp, refreshLp } = useLpInfo(pool.asset, address ?? null)
 
-  const [tab, setTab] = useState<'add' | 'position'>(lp ? 'position' : 'add')
+  const [tab, setTab] = useState<'add' | 'position'>('add')
   const [addAmount, setAddAmount] = useState('10')
   const [removePct, setRemovePct] = useState(50)
   const [busy, setBusy] = useState<string | null>(null)
   const addAmt = Math.max(0, Number(addAmount) || 0)
+  const xelBalance = wallet.xelBalance ?? 0
   const ownedToken = project.asset ? (wallet.assetBalances[project.asset] ?? 0) : 0
 
-  // what add_liquidity would actually take at the pool's ratio (X7 fit)
-  const fit = addAmt > 0
-    ? liquidityFit(toAtomic(pool.xel), toAtomic(pool.token), toAtomic(addAmt), toAtomic(ownedToken))
-    : null
-  const addInvalid = !fit || fit.xelEff < 100_000_000n // 1 XEL LP floor
-  const needTokens = fit ? toHuman(fit.tokEff) : 0
-  const tokensInsufficient = fit ? fit.tokBack < 0n || toAtomic(ownedToken) < fit.tokEff : false
+  useEffect(() => {
+    if (connected && pool.asset) void wallet.ensureAsset(pool.asset)
+  }, [connected, pool.asset])
+
+  // Exact contract-matching ratio math (LaunchDEX.add_liquidity)
+  const xelInAtomic = addAmt > 0 ? toAtomic(addAmt) : 0n
+  const poolXelAtomic = toAtomic(pool.xel)
+  const poolTokAtomic = toAtomic(pool.token)
+  const needTokAtomic =
+    poolXelAtomic > 0n && xelInAtomic > 0n
+      ? (poolTokAtomic * xelInAtomic) / poolXelAtomic
+      : 0n
+  const ownedTokenAtomic = toAtomic(ownedToken)
+  const xelInsufficient = addAmt > 0 && addAmt > xelBalance
+  const tokensInsufficient = needTokAtomic > 0n && ownedTokenAtomic < needTokAtomic
+  const addInvalid = xelInAtomic < 100_000_000n || needTokAtomic < 1n // 1 XEL LP floor
+  // Safe 0.5% drift cushion (capped at owned balance; excess refunded atomically)
+  const tokBuffered = (needTokAtomic * 1005n) / 1000n
+  const tokDeposit = ownedTokenAtomic >= tokBuffered ? tokBuffered : needTokAtomic
+  const maxXelByWallet = Math.max(0, xelBalance - 0.15)
+  const maxXelByTok =
+    poolTokAtomic > 0n ? toHuman((ownedTokenAtomic * poolXelAtomic) / poolTokAtomic) : 0
+  const maxAddXel = Math.floor(Math.min(maxXelByWallet, maxXelByTok) * 100) / 100
 
   // remove quote (X12 exact pro-rata)
   const withdrawable = lp?.withdrawable ?? 0n
   const partsToRemove = withdrawable > 0n ? (withdrawable * BigInt(Math.round(removePct))) / 100n : 0n
   const outs = partsToRemove > 0n
-    ? removeOuts(toAtomic(pool.xel), toAtomic(pool.token), partsToRemove, toAtomic(pool.totalParts))
+    ? removeOuts(poolXelAtomic, poolTokAtomic, partsToRemove, toAtomic(pool.totalParts))
     : { xel: 0n, tokens: 0n }
+  const minXelOut = outs.xel > 0n ? (withSlippage(outs.xel, 200) > 0n ? withSlippage(outs.xel, 200) : 1n) : 1n
+  const minTokOut = outs.tokens > 0n ? (withSlippage(outs.tokens, 200) > 0n ? withSlippage(outs.tokens, 200) : 1n) : 1n
+  const hasClaimableFees = Boolean(lp && (lp.claimableXel > 0n || lp.claimableTokens > 0n))
 
   async function run(kind: string, fn: () => Promise<{ ok: boolean; message: string }>) {
     setBusy(kind)
@@ -388,6 +408,7 @@ function LpPanel({ project }: { project: Project }) {
         variant: res.ok ? 'default' : 'destructive',
       })
       if (res.ok) {
+        void refreshLp()
         setTimeout(() => void refreshLp(), 4000)
         if (kind === 'add') setAddAmount('')
       }
@@ -406,11 +427,11 @@ function LpPanel({ project }: { project: Project }) {
             key={t}
             onClick={() => setTab(t)}
             className={cn(
-              'relative py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] transition-colors',
+              'relative py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors',
               tab === t ? 'bg-xusd/12 text-xusd' : 'text-muted-foreground hover:text-foreground',
             )}
           >
-            {t === 'add' ? 'Provide' : 'Position'}
+            {t === 'add' ? 'Add Liquidity' : 'Remove / Position'}
             {tab === t && (
               <motion.span layoutId={`lp-tab-marker-${project.id}`} className="absolute inset-x-0 bottom-0 h-[2px] bg-xusd" transition={{ type: 'spring', stiffness: 380, damping: 32 }} />
             )}
@@ -420,9 +441,9 @@ function LpPanel({ project }: { project: Project }) {
 
       {tab === 'add' && (
         <div className="space-y-3 p-4">
-          <div className="flex items-center justify-between font-mono text-[11px] text-muted-foreground">
-            <span>XEL side (the {project.ticker} side rides at the pool ratio)</span>
-            <span className="text-foreground"><AnimatedNumber value={wallet.xelBalance ?? 0} format={(v) => fmtXel(v)} /> XEL</span>
+          <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted-foreground">
+            <span>XEL side ({project.ticker} rides at ratio)</span>
+            <span className="shrink-0 text-foreground"><AnimatedNumber value={xelBalance} format={(v) => fmtXel(v)} /> XEL</span>
           </div>
           <div className="relative">
             <input
@@ -434,36 +455,39 @@ function LpPanel({ project }: { project: Project }) {
             <span className="absolute right-3.5 top-1/2 -translate-y-1/2 font-mono text-sm text-muted-foreground">XEL</span>
           </div>
           <div className="flex gap-1.5">
-            {[10, 50, 100, 500].map((q) => (
+            {[1, 10, 50, 100].map((q) => (
               <button key={q} onClick={() => setAddAmount(String(q))}
                 className="flex-1 border border-border bg-background/50 py-1.5 font-mono text-[11px] text-muted-foreground hover:border-xusd/40 hover:text-xusd">
-                {q.toLocaleString()}
+                {q}
               </button>
             ))}
+            <button
+              onClick={() => setAddAmount(String(maxAddXel))}
+              className="flex-1 border border-border bg-background/50 py-1.5 font-mono text-[11px] text-muted-foreground hover:border-xusd/40 hover:text-xusd"
+            >
+              MAX
+            </button>
           </div>
 
-          {fit && addAmt > 0 && (
+          {addAmt > 0 && (
             <div className="border border-border/60 bg-background/40 p-2.5 font-mono text-[10px] leading-relaxed text-muted-foreground">
-              <div className="flex justify-between">
-                <span>effective deposit</span>
-                <span className="text-foreground">
-                  {fmtAtomic(fit.xelEff, 2)} XEL + {fmtAtomic(fit.tokEff, 2)} {project.ticker}
+              <div className="flex justify-between gap-2">
+                <span>matched deposit</span>
+                <span className="text-right text-foreground">
+                  {fmtAtomic(xelInAtomic, 2)} XEL + {fmtAtomic(needTokAtomic, 2)} {project.ticker}
                 </span>
               </div>
-              {(fit.xelBack > 0n || fit.tokBack > 0n) && (
-                <div className="mt-1 flex justify-between">
-                  <span>refunded excess (ratio fit)</span>
-                  <span className="text-foreground">
-                    {fmtAtomic(fit.xelBack, 2)} XEL{fit.tokBack > 0n ? ` + ${fmtAtomic(fit.tokBack, 2)} ${project.ticker}` : ''}
-                  </span>
-                </div>
-              )}
-              <div className="mt-1 flex justify-between">
+              <div className="mt-1 flex justify-between gap-2">
                 <span>your {project.ticker} balance</span>
                 <span className={cn(tokensInsufficient ? 'text-destructive' : 'text-foreground')}>
                   {fmtXel(ownedToken)} {project.ticker}
                 </span>
               </div>
+              {tokDeposit > needTokAtomic && (
+                <div className="mt-1 text-[9.5px] text-muted-foreground/80">
+                  +0.5% ratio cushion attached ({fmtAtomic(tokDeposit, 2)} {project.ticker}); unused excess is refunded atomically.
+                </div>
+              )}
             </div>
           )}
 
@@ -475,17 +499,18 @@ function LpPanel({ project }: { project: Project }) {
           <BracketButton
             variant="teal"
             className="w-full"
-            disabled={connected && (busy != null || addInvalid || tokensInsufficient)}
+            disabled={connected && (busy != null || addInvalid || xelInsufficient || tokensInsufficient)}
             onClick={!connected ? openConnect : () => run('add', () => addLiquidityTx(
               pool.asset,
-              toAtomic(addAmt),
-              toAtomic(ownedToken),
+              xelInAtomic,
+              tokDeposit,
             ))}
           >
             {!connected ? 'connect wallet'
               : busy === 'add' ? 'signing…'
-              : addInvalid ? 'min 1 XEL effective'
-              : tokensInsufficient ? `need ≈ ${needTokens.toFixed(2)} ${project.ticker}`
+              : addInvalid ? 'min 1 XEL'
+              : xelInsufficient ? 'insufficient XEL'
+              : tokensInsufficient ? `need ≈ ${toHuman(needTokAtomic).toLocaleString('en-US', { maximumFractionDigits: 2 })} ${project.ticker}`
               : 'Add liquidity'}
           </BracketButton>
         </div>
@@ -493,14 +518,14 @@ function LpPanel({ project }: { project: Project }) {
 
       {tab === 'position' && (
         <div className="space-y-3 p-4">
-          {lp && (lp.parts > 0n || lp.withdrawable > 0n) ? (
+          {lp && (lp.parts > 0n || lp.withdrawable > 0n || hasClaimableFees) ? (
             <>
               <div className="grid grid-cols-2 gap-2.5">
                 {[
                   ['YOUR DEPTH', fmtAtomic(lp.parts, 2)],
                   ['POOL SHARE', `${share.toFixed(3)}%`],
                   ['WITHDRAWABLE', fmtAtomic(lp.withdrawable, 2)],
-                  ['CLAIMABLE FEES', `${fmtAtomic(lp.claimableXel, 4)} XEL`],
+                  ['CLAIMABLE FEES', `${fmtAtomic(lp.claimableXel, 4)} XEL${lp.claimableTokens > 0n ? ` + ${fmtAtomic(lp.claimableTokens, 2)} ${project.ticker}` : ''}`],
                 ].map(([k, v]) => (
                   <div key={k} className="border border-border/60 bg-background/50 p-2.5 text-center">
                     <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">{k}</div>
@@ -512,41 +537,69 @@ function LpPanel({ project }: { project: Project }) {
               <BracketButton
                 variant="quiet"
                 className="w-full"
-                disabled={connected && (busy != null || lp.claimableXel <= 0n)}
+                disabled={connected && (busy != null || !hasClaimableFees)}
                 onClick={!connected ? openConnect : () => run('claim', () => claimLpFeesTx(pool.asset))}
               >
                 {busy === 'claim' ? 'signing…' : !connected ? 'connect wallet' : 'Claim provider fees'}
               </BracketButton>
 
-              <div>
-                <div className="flex justify-between font-mono text-[11px] text-muted-foreground">
-                  <span>remove pro-rata (withdrawable parts)</span>
-                  <span className="text-foreground">{removePct}%</span>
+              {withdrawable > 0n ? (
+                <>
+                  <div>
+                    <div className="flex justify-between font-mono text-[11px] text-muted-foreground">
+                      <span>remove pro-rata (withdrawable parts)</span>
+                      <span className="text-foreground">{removePct}%</span>
+                    </div>
+                    <input
+                      type="range" min={1} max={100} value={removePct}
+                      onChange={(e) => setRemovePct(Number(e.target.value))}
+                      className="mt-2 w-full accent-[var(--xusd)]"
+                      aria-label="Remove percentage"
+                    />
+                    <div className="mt-2 flex gap-1.5">
+                      {[25, 50, 75, 100].map((pct) => (
+                        <button
+                          key={pct}
+                          onClick={() => setRemovePct(pct)}
+                          className={cn(
+                            'flex-1 border py-1 font-mono text-[10px] transition-colors',
+                            removePct === pct
+                              ? 'border-xusd/60 bg-xusd/12 text-xusd'
+                              : 'border-border bg-background/50 text-muted-foreground hover:border-xusd/40 hover:text-xusd',
+                          )}
+                        >
+                          {pct}%
+                        </button>
+                      ))}
+                    </div>
+                    <div className="mt-2 border border-border/60 bg-background/50 p-2.5 text-center font-mono text-[11px]">
+                      you receive ≈ <span className="font-semibold text-emerald-400">{fmtAtomic(outs.xel, 4)} XEL</span>
+                      {' + '}<span className="font-semibold text-emerald-400">{fmtAtomic(outs.tokens, 2)} {project.ticker}</span>
+                      <div className="mt-1 text-[9.5px] text-muted-foreground">
+                        min out (2% slip.): {fmtAtomic(minXelOut, 4)} XEL + {fmtAtomic(minTokOut, 2)} {project.ticker}
+                      </div>
+                    </div>
+                  </div>
+                  <BracketButton
+                    variant="quiet"
+                    className="w-full"
+                    disabled={connected && (busy != null || partsToRemove <= 0n)}
+                    onClick={!connected ? openConnect : () => run('remove', () => removeLiquidityTx(
+                      pool.asset,
+                      partsToRemove,
+                      minXelOut,
+                      minTokOut,
+                    ))}
+                  >
+                    {busy === 'remove' ? 'signing…' : `Remove ${removePct}% of position`}
+                  </BracketButton>
+                </>
+              ) : (
+                <div className="border border-border/60 bg-background/40 p-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
+                  <span className="text-foreground">0 withdrawable parts.</span> The locked migration seed can never be
+                  withdrawn — switch to <span className="text-xusd">Add Liquidity</span> to mint withdrawable LP parts.
                 </div>
-                <input
-                  type="range" min={1} max={100} value={removePct}
-                  onChange={(e) => setRemovePct(Number(e.target.value))}
-                  className="mt-2 w-full accent-[var(--xusd)]"
-                  aria-label="Remove percentage"
-                />
-                <div className="mt-2 border border-border/60 bg-background/50 p-2.5 text-center font-mono text-[11px]">
-                  you receive ≈ <span className="font-semibold text-emerald-400">{fmtAtomic(outs.xel, 2)} XEL</span>
-                  {' + '}<span className="font-semibold text-emerald-400">{fmtAtomic(outs.tokens, 0)} {project.ticker}</span>
-                </div>
-              </div>
-              <BracketButton
-                variant="quiet"
-                className="w-full"
-                disabled={connected && (busy != null || partsToRemove <= 0n)}
-                onClick={!connected ? openConnect : () => run('remove', () => removeLiquidityTx(
-                  pool.asset,
-                  partsToRemove,
-                  withSlippage(outs.xel, 100),
-                  withSlippage(outs.tokens, 100),
-                ))}
-              >
-                {busy === 'remove' ? 'signing…' : `Remove ${removePct}% of position`}
-              </BracketButton>
+              )}
             </>
           ) : (
             <div className="border border-dashed border-border py-8 text-center font-mono text-xs text-muted-foreground">
