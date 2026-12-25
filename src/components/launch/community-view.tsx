@@ -23,7 +23,7 @@ import { useMainnet } from '@/lib/launch/mainnet-store'
 import { useToast } from '@/hooks/use-toast'
 import { useLaunchWallet } from '@/lib/launch/wallet'
 import { copyText } from '@/lib/clipboard'
-import { coinSharePath, officialInfoOf } from '@/lib/launch/official'
+import { coinSharePath, isUnlistedTicker, officialInfoOf } from '@/lib/launch/official'
 import { useConnectModal } from '@/lib/launch/connect-modal'
 import {
   buyCoinTx, sellCoinTx, migrateCoinTx, claimCreatorAllocationTx,
@@ -1176,10 +1176,10 @@ export function CommunityView({ setView, focusId }: {
   const [eraPref, setEraPref] = useState<'curve' | 'pool' | null>(null)
   useEffect(() => { setEraPref(null) }, [focusId])
 
-  // focus resolves by cid OR by ticker — the share links of official
-  // coins carry the readable ticker (?focus=XVLT)
-  const focused = coins.find((c) => c.id === focusId
-    || (focusId != null && c.ticker.toUpperCase() === focusId.toUpperCase())) ?? null
+  // focus resolves by cid OR by ticker — unlisted tickers are excluded
+  // from all public boards and public deep links
+  const focused = coins.find((c) => !isUnlistedTicker(c.ticker) && (c.id === focusId
+    || (focusId != null && c.ticker.toUpperCase() === focusId.toUpperCase()))) ?? null
 
   // deep link still resolving (store loading) or pointing at nothing —
   // never flash the board before the terminal settles
@@ -1486,7 +1486,7 @@ export function CommunityView({ setView, focusId }: {
   // official tokens are NOT community coins — they live on the project
   // side (the Launchpad flagship banner). This board shows the pure
   // community track only.
-  const boardCoins = coins.filter((c) => !c.official)
+  const boardCoins = coins.filter((c) => !c.official && !isUnlistedTicker(c.ticker))
   const filtered = filter === 'all' ? boardCoins : boardCoins.filter((c) => c.status === filter)
   const liveCount = boardCoins.filter((c) => c.status === 'live').length
   const graduatedCount = boardCoins.filter((c) => c.status === 'graduated').length

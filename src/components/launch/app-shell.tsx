@@ -24,6 +24,7 @@ import { useCommunity } from '@/lib/launch/community-store'
 import { useLaunchWallet, initLaunchWalletSync } from '@/lib/launch/wallet'
 import { useConnectModal } from '@/lib/launch/connect-modal'
 import { TOPO_SECONDS } from '@/lib/launch/protocol'
+import { isUnlistedTicker } from '@/lib/launch/official'
 import { LaunchpadView, type AppView } from './launchpad-view'
 import { TradingView } from './trading-view'
 import { DexView } from './dex-view'
@@ -90,7 +91,7 @@ const VIEW_TITLES: Record<AppView, { title: string; desc: string }> = {
 
 // ── Boot: start the mainnet poller + wallet sync (client only) ──────
 
-function MainnetProvider({ children }: { children: React.ReactNode }) {
+export function MainnetProvider({ children }: { children: React.ReactNode }) {
   const start = useMainnet((s) => s.start)
   const startCommunity = useCommunity((s) => s.start)
   useEffect(() => {
@@ -109,7 +110,7 @@ function MainnetProvider({ children }: { children: React.ReactNode }) {
 function CommunityNavMark({ expanded, compact }: { expanded?: boolean; compact?: boolean }) {
   const allCoins = useCommunity((s) => s.coins)
   const topoheight = useMainnet((s) => s.topoheight)
-  const coins = allCoins.filter((c) => !c.official)
+  const coins = allCoins.filter((c) => !c.official && !isUnlistedTicker(c.ticker))
   if (coins.length === 0) return null
   const fresh = coins.some((c) => isFreshLaunch(c, topoheight))
   if (compact) {
@@ -151,7 +152,7 @@ function CommunityLaunchWatcher() {
       known.current = new Set(coins.map((c) => c.cid))
       return
     }
-    const fresh = coins.filter((c) => !known.current!.has(c.cid))
+    const fresh = coins.filter((c) => !known.current!.has(c.cid) && !isUnlistedTicker(c.ticker))
     for (const c of fresh) {
       known.current.add(c.cid)
       toast({
@@ -287,7 +288,7 @@ function SmartSidebar({ view, onSelect }: { view: AppView; onSelect: (v: AppView
 
 // ── Wallet connect modal (XSWD · mainnet only) ──────────────────────
 
-function ConnectModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function ConnectModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const wallet = useLaunchWallet()
   const { toast } = useToast()
   const [connecting, setConnecting] = useState(false)

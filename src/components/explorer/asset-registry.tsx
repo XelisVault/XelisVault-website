@@ -6,6 +6,7 @@
 import { motion } from 'framer-motion'
 import { Coins, ExternalLink, Infinity as InfinityIcon } from 'lucide-react'
 import { AssetInfo, XEL_ASSET, fmtNum } from '@/lib/xelis/explorer'
+import { isUnlistedTicker } from '@/lib/launch/official'
 import { networkConfig } from '@/lib/xelis/networks'
 import { Identicon, Odometer } from './fx'
 
@@ -19,8 +20,9 @@ function maxSupplyLabel(a: AssetInfo): string {
 }
 
 export function AssetRegistry({ assets }: { assets: AssetInfo[] }) {
-  if (assets.length === 0) return null
-  const sorted = [...assets].sort((a, b) => {
+  const visibleAssets = assets.filter((a) => !isUnlistedTicker(a.ticker))
+  if (visibleAssets.length === 0) return null
+  const sorted = [...visibleAssets].sort((a, b) => {
     if (a.asset === XEL_ASSET) return -1
     if (b.asset === XEL_ASSET) return 1
     return a.topoheight - b.topoheight
@@ -35,7 +37,7 @@ export function AssetRegistry({ assets }: { assets: AssetInfo[] }) {
           Asset Registry
         </span>
         <span className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground/60">
-          <Odometer value={assets.length} /> assets live · click to open
+          <Odometer value={visibleAssets.length} /> assets live · click to open
         </span>
       </div>
 

@@ -15,6 +15,7 @@ import { motion } from 'framer-motion'
 import { useCommunity } from '@/lib/launch/community-store'
 import { useMainnet } from '@/lib/launch/mainnet-store'
 import { TOPO_SECONDS } from '@/lib/launch/protocol'
+import { isUnlistedTicker } from '@/lib/launch/official'
 import { fmtXel, fmtPrice, fmtPct } from '@/lib/launch/math'
 import { Bar, BracketButton, Sparkline, SquareDot } from './shared'
 import { ProjectLogo } from './logos'
@@ -141,7 +142,7 @@ export function CommunityRail({ setView }: { setView: (v: AppView, id?: string) 
 
   // the community track ONLY: the platform's official tokens live on the
   // project side (Launchpad banner), not on this rail.
-  const coins = allCoins.filter((c) => !c.official)
+  const coins = allCoins.filter((c) => !c.official && !isUnlistedTicker(c.ticker))
 
   // don't reserve layout while the chain is still answering
   if (coins.length === 0 && status !== 'live') return null

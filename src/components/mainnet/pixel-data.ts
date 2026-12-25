@@ -331,21 +331,6 @@ export const WORLDS: World[] = [
         ],
         facts: ['~2 XEL PER LAUNCH', 'NO VALIDATION', 'MIGRATE AT 50 XEL'],
       },
-      {
-        id: 'xvlt',
-        name: 'XVLT — the official token',
-        sprite: 'coins',
-        status: 'live',
-        progress: 1,
-        hook: 'Fixed supply forever, protocol-locked liquidity',
-        what:
-          'The platform\'s own token: fixed supply, launched with team-funded liquidity, graduated into a permanent-liquidity pool with a protocol-locked seed. No founder liquidity to pull — verifiable on-chain.',
-        youWill: [
-          'Trade XVLT on its LaunchDEX pool right now',
-          'Hold a fixed-supply asset with no rug path',
-        ],
-        facts: ['FIXED SUPPLY', 'LOCKED SEED', 'LIVE ON DEX'],
-      },
     ],
   },
   {
@@ -449,7 +434,6 @@ export const MARQUEE_ITEMS = [
   'FULL PROTOCOL MAINNET: JUNE 2027',
   'PRIVACYMIXER V4: AUDITED ✓',
   'VAULTLAUNCH: LIVE ON MAINNET SINCE 23.09.2026',
-  'XVLT: FIXED SUPPLY · PROTOCOL-LOCKED LIQUIDITY',
   'EXTERNAL AUDIT: H1 2027',
   '5-SECOND FINALITY ON THE XELIS BLOCKDAG',
   '0 LINKABLE DATA POINTS',

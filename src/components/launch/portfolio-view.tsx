@@ -19,6 +19,7 @@ import { useLaunchWallet } from '@/lib/launch/wallet'
 import { useConnectModal } from '@/lib/launch/connect-modal'
 import { fetchLpInfo } from '@/lib/launch/reader'
 import { explorerAddressUrl } from '@/lib/launch/protocol'
+import { isUnlistedTicker } from '@/lib/launch/official'
 import { fmtAtomic } from '@/lib/launch/chain-math'
 import { AnimatedNumber, BracketButton, Sparkline, StatusTag } from './shared'
 import { ProjectLogo } from './logos'
@@ -56,6 +57,7 @@ export function PortfolioView({ setView }: { setView: (v: AppView, id?: string) 
       poolEntries.push({ ticker: p.ticker, asset: p.pool.asset, dexFocusId: p.id })
     }
     for (const c of coins) {
+      if (isUnlistedTicker(c.ticker)) continue
       if (c.status !== 'migrated' || !c.pool?.asset || seenAssets.has(c.pool.asset)) continue
       seenAssets.add(c.pool.asset)
       poolEntries.push({
@@ -150,7 +152,8 @@ export function PortfolioView({ setView }: { setView: (v: AppView, id?: string) 
           coin,
           asset,
         }
-      }),
+      })
+      .filter((h) => !isUnlistedTicker(h.ticker) && (!h.coin || !isUnlistedTicker(h.coin.ticker))),
   ]
 
   const totalValue = holdings.reduce((a, h) => a + h.balance * h.price, 0)

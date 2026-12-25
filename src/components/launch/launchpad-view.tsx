@@ -14,6 +14,7 @@ import { useConnectModal } from '@/lib/launch/connect-modal'
 import { supportTx, reportTx, finalizeValidationTx, migrateTx, claimRefundTx } from '@/lib/launch/tx'
 import { shortenAddress } from '@/lib/xelis/types'
 import { explorerContractUrl } from '@/lib/launch/protocol'
+import { isUnlistedTicker } from '@/lib/launch/official'
 import { useToast } from '@/hooks/use-toast'
 import { AnimatedNumber, Bar, BracketButton, Countdown, StatusTag, Sparkline, SquareDot, pad2 } from './shared'
 import { CommunityRail } from './community-rail'
@@ -574,7 +575,7 @@ export function LaunchpadView({ setView }: { setView: (v: AppView, id?: string) 
   const [selected, setSelected] = useState<Project | null>(null)
 
   // the platform's official tokens — flagship slots on the project board
-  const officialCoins = coins.filter((c) => c.official)
+  const officialCoins = coins.filter((c) => c.official && !isUnlistedTicker(c.ticker))
 
   // the flagship's chart must exist for everyone: rebuild its history
   // from the chain when the local series is missing/short
@@ -602,6 +603,7 @@ export function LaunchpadView({ setView }: { setView: (v: AppView, id?: string) 
     dexCount += 1
   }
   for (const c of coins) {
+    if (isUnlistedTicker(c.ticker)) continue
     if (c.status !== 'migrated' || !c.pool) continue
     if (c.pool.asset && dexAssets.has(c.pool.asset)) continue
     if (c.pool.asset) dexAssets.add(c.pool.asset)
@@ -614,7 +616,7 @@ export function LaunchpadView({ setView }: { setView: (v: AppView, id?: string) 
   // the board's real activity: project track + community track in one
   // ledger line (the community factory is where the launches are — a
   // stats row of four serif zeros told the visitor nothing)
-  const communityCoins = coins.filter((c) => !c.official)
+  const communityCoins = coins.filter((c) => !c.official && !isUnlistedTicker(c.ticker))
   const allTrades = (stats?.totalTrades ?? 0) + (cStats?.totalTrades ?? 0)
   const allVolume = totalVol + (cStats ? Number(cStats.totalVolume) / 1e8 : 0)
 
@@ -635,7 +637,7 @@ export function LaunchpadView({ setView }: { setView: (v: AppView, id?: string) 
       <div className="mt-5 flex flex-wrap items-stretch gap-px border border-border/70 bg-border/70">
         {[
           { k: 'PROJECTS', v: `${projects.length}`, sub: `${validating.length} validating · ${bonding.length} on curve · ${dexCount} on dex` },
-          { k: 'COMMUNITY COINS', v: `${communityCoins.length}`, sub: `${cStats?.migratedCount ?? coins.filter((c) => c.status === 'migrated').length} migrated to the DEX` },
+          { k: 'COMMUNITY COINS', v: `${communityCoins.length}`, sub: `${communityCoins.filter((c) => c.status === 'migrated').length} migrated to the DEX` },
           { k: 'TRADES', v: allTrades.toLocaleString('en-US'), sub: 'both tracks · on-chain counters' },
           { k: 'TOTAL VOLUME', v: `${fmtXel(allVolume)} XEL`, sub: 'on-chain scoreboard' },
         ].map((s, i) => (

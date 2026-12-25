@@ -18,6 +18,7 @@ import { useCommunity } from '@/lib/launch/community-store'
 import { useToast } from '@/hooks/use-toast'
 import { useLaunchWallet } from '@/lib/launch/wallet'
 import { useConnectModal } from '@/lib/launch/connect-modal'
+import { isUnlistedTicker } from '@/lib/launch/official'
 import { fetchLpInfo } from '@/lib/launch/reader'
 import {
   swapXelForTokenTx, swapTokenForXelTx, addLiquidityTx, removeLiquidityTx, claimLpFeesTx,
@@ -618,9 +619,10 @@ export function LpPanel({ project }: { project: Project }) {
 // The view
 // ─────────────────────────────────────────────────────────────────
 
-export function DexView({ setView, focusId }: {
+export function DexView({ setView, focusId, allowUnlisted = false }: {
   setView: (v: AppView, id?: string) => void
   focusId?: string | null
+  allowUnlisted?: boolean
 }) {
   const projects = useMainnet((s) => s.projects)
   const coins = useCommunity((s) => s.coins)
@@ -638,6 +640,7 @@ export function DexView({ setView, focusId }: {
     pools.push(p)
   }
   for (const c of coins) {
+    if (!allowUnlisted && isUnlistedTicker(c.ticker)) continue
     if (c.status !== 'migrated' || !c.pool) continue
     if (c.pool.asset && seenAssets.has(c.pool.asset)) continue
     if (c.pool.asset) {
@@ -744,7 +747,7 @@ export function DexView({ setView, focusId }: {
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
           all pools
         </button>
-        {matchedCoin && (
+        {matchedCoin && !isUnlistedTicker(matchedCoin.ticker) && (
           <button
             type="button"
             onClick={() => setView(matchedCoin.official ? 'coin' : 'community', matchedCoin.official ? matchedCoin.ticker : matchedCoin.id)}

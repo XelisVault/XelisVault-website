@@ -47,6 +47,15 @@ export function isHiddenTicker(ticker: string): boolean {
   return HIDDEN_COIN_TICKERS.includes(ticker.toUpperCase())
 }
 
+/** Tickers kept in the store for direct internal/hidden-desk access,
+ *  but excluded from every public board, banner, rail, DEX grid,
+ *  portfolio, counter, toast, and public deep link. */
+export const UNLISTED_COIN_TICKERS: readonly string[] = ['XVLT']
+
+export function isUnlistedTicker(ticker: string): boolean {
+  return UNLISTED_COIN_TICKERS.includes(ticker.toUpperCase())
+}
+
 export function officialInfoOf(ticker: string): OfficialCoinInfo | null {
   return OFFICIAL_COINS[ticker.toUpperCase()] ?? null
 }

@@ -78,6 +78,7 @@ async function sendInvoke(args: {
   entryId: number
   params: ValueCell[]
   deposits?: Record<string, bigint>
+  maxGas?: number
   /** extra context for the success message */
   success: string
 }): Promise<TxResult> {
@@ -94,7 +95,7 @@ async function sendInvoke(args: {
       contract: args.contract,
       entryId: args.entryId,
       parameters: args.params,
-      maxGas: 10_000_000,
+      maxGas: args.maxGas ?? 10_000_000,
       ...(Object.keys(deposits).length ? { deposits } : {}),
       permission: 'all',
     })
@@ -286,6 +287,7 @@ export function swapXelForTokenTx(asset: string, xelAtomic: bigint, minTokensOut
     entryId: DEX_ENTRIES.swap_xel_for_token,
     params: [valHash(asset), valU64(minTokensOut)],
     deposits: { [XEL_ASSET]: xelAtomic },
+    maxGas: 3_000_000,
     success: 'Swap sent — tokens will arrive in your wallet',
   })
 }
@@ -297,6 +299,7 @@ export function swapTokenForXelTx(asset: string, tokensAtomic: bigint, minXelOut
     entryId: DEX_ENTRIES.swap_token_for_xel,
     params: [valHash(asset), valU64(minXelOut)],
     deposits: { [asset]: tokensAtomic },
+    maxGas: 3_000_000,
     success: 'Swap sent — XEL will arrive in your wallet',
   })
 }
@@ -308,6 +311,7 @@ export function addLiquidityTx(asset: string, xelAtomic: bigint, tokensAtomic: b
     entryId: DEX_ENTRIES.add_liquidity,
     params: [valHash(asset)],
     deposits: { [XEL_ASSET]: xelAtomic, [asset]: tokensAtomic },
+    maxGas: 3_000_000,
     success: 'Liquidity added — you now earn the provider share of fees',
   })
 }
@@ -320,6 +324,7 @@ export function removeLiquidityTx(
     contract: DEX_CONTRACT,
     entryId: DEX_ENTRIES.remove_liquidity,
     params: [valHash(asset), valU64(partsAtomic), valU64(minXelOut), valU64(minTokensOut)],
+    maxGas: 3_000_000,
     success: 'Liquidity removed — both sides paid to your wallet',
   })
 }
@@ -330,6 +335,7 @@ export function claimLpFeesTx(asset: string): Promise<TxResult> {
     contract: DEX_CONTRACT,
     entryId: DEX_ENTRIES.claim_lp_fees,
     params: [valHash(asset)],
+    maxGas: 3_000_000,
     success: 'Provider fees claimed',
   })
 }
