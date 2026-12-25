@@ -30,6 +30,7 @@ import type { CommunityCoin } from '@/lib/launch/types'
 interface LpRow {
   ticker: string
   asset: string
+  dexFocusId: string
   parts: bigint
   withdrawable: bigint
   claimableXel: bigint
@@ -47,16 +48,35 @@ export function PortfolioView({ setView }: { setView: (v: AppView, id?: string) 
   const address = wallet.address
   const refreshLps = useCallback(async () => {
     if (!address) { setLps([]); return }
-    const pools = projects.filter((p) => p.pool && p.pool.asset)
+    const seenAssets = new Set<string>()
+    const poolEntries: { ticker: string; asset: string; dexFocusId: string }[] = []
+    for (const p of projects) {
+      if (!p.pool?.asset || seenAssets.has(p.pool.asset)) continue
+      seenAssets.add(p.pool.asset)
+      poolEntries.push({ ticker: p.ticker, asset: p.pool.asset, dexFocusId: p.id })
+    }
+    for (const c of coins) {
+      if (c.status !== 'migrated' || !c.pool?.asset || seenAssets.has(c.pool.asset)) continue
+      seenAssets.add(c.pool.asset)
+      poolEntries.push({
+        ticker: c.ticker,
+        asset: c.pool.asset,
+        dexFocusId: c.official ? c.ticker : `coin-${c.id}`,
+      })
+    }
     const rows = await Promise.all(
-      pools.map(async (p) => {
+      poolEntries.map(async (entry) => {
         try {
-          const lp = await fetchLpInfo(p.pool!.asset, address)
+          const lp = await fetchLpInfo(entry.asset, address)
           if (lp.parts > 0n || lp.withdrawable > 0n) {
             return {
-              ticker: p.ticker, asset: p.pool!.asset,
-              parts: lp.parts, withdrawable: lp.withdrawable,
-              claimableXel: lp.claimableXel, claimableTokens: lp.claimableTokens,
+              ticker: entry.ticker,
+              asset: entry.asset,
+              dexFocusId: entry.dexFocusId,
+              parts: lp.parts,
+              withdrawable: lp.withdrawable,
+              claimableXel: lp.claimableXel,
+              claimableTokens: lp.claimableTokens,
             }
           }
         } catch { /* ignore */ }
@@ -64,7 +84,7 @@ export function PortfolioView({ setView }: { setView: (v: AppView, id?: string) 
       }),
     )
     setLps(rows.filter((r): r is LpRow => !!r))
-  }, [projects, address])
+  }, [projects, coins, address])
 
   useEffect(() => {
     void refreshLps()
@@ -256,28 +276,23 @@ export function PortfolioView({ setView }: { setView: (v: AppView, id?: string) 
         </h3>
         {lps.length > 0 ? (
           <div className="border border-border/70 bg-card/50">
-            {lps.map((lp, i) => {
-              const p = projects.find((x) => x.asset === lp.asset)
-              return (
-                <div key={lp.asset} className={cn('flex items-center gap-3 px-4 py-3', i > 0 && 'border-t border-border/60')}>
-                  <ProjectLogo ticker={lp.ticker} size="sm" />
-                  <div className="min-w-0 flex-1">
-                    <div className="font-semibold">XEL / {lp.ticker}</div>
-                    <div className="mt-0.5 font-mono text-[10px] text-muted-foreground">
-                      depth {fmtAtomic(lp.parts, 2)} · withdrawable {fmtAtomic(lp.withdrawable, 2)} · claimable {fmtAtomic(lp.claimableXel, 4)} XEL
-                    </div>
+            {lps.map((lp, i) => (
+              <div key={lp.asset} className={cn('flex items-center gap-3 px-4 py-3', i > 0 && 'border-t border-border/60')}>
+                <ProjectLogo ticker={lp.ticker} size="sm" />
+                <div className="min-w-0 flex-1">
+                  <div className="font-semibold">XEL / {lp.ticker}</div>
+                  <div className="mt-0.5 font-mono text-[10px] text-muted-foreground">
+                    depth {fmtAtomic(lp.parts, 2)} · withdrawable {fmtAtomic(lp.withdrawable, 2)} · claimable {fmtAtomic(lp.claimableXel, 4)} XEL
                   </div>
-                  {p && (
-                    <button
-                      onClick={() => setView('dex', p.id)}
-                      className="font-mono text-[10px] uppercase tracking-wider text-xusd hover:underline"
-                    >
-                      manage →
-                    </button>
-                  )}
                 </div>
-              )
-            })}
+                <button
+                  onClick={() => setView('dex', lp.dexFocusId)}
+                  className="font-mono text-[10px] uppercase tracking-wider text-xusd hover:underline"
+                >
+                  manage →
+                </button>
+              </div>
+            ))}
           </div>
         ) : (
           <div className="border border-dashed border-border p-8 text-center font-mono text-xs text-muted-foreground">

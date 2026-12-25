@@ -128,7 +128,7 @@ export function ShareCoinButton({ coin, size = 'sm' }: { coin: CommunityCoin; si
 // ─────────────────────────────────────────────────────────────────
 
 function coinChange(c: CommunityCoin): number {
-  const series = c.curve ?? c.pool
+  const series = c.status === 'migrated' ? (c.pool ?? c.curve) : (c.curve ?? c.pool)
   if (!series || series.history.length < 2) return 0
   const first = series.history[0]
   return first > 0 ? ((c.price - first) / first) * 100 : 0
@@ -166,7 +166,7 @@ function CoinCard({ c, rank, onOpen, params }: { c: CommunityCoin; rank: number;
           </div>
         </div>
         <Sparkline
-          data={(c.curve ?? c.pool)?.history.slice(-48) ?? []}
+          data={(c.status === 'migrated' ? (c.pool ?? c.curve) : (c.curve ?? c.pool))?.history.slice(-48) ?? []}
           width={78}
           height={26}
         />
@@ -232,8 +232,8 @@ function CoinCard({ c, rank, onOpen, params }: { c: CommunityCoin; rank: number;
 
       <div className="mt-4 grid grid-cols-3 gap-2">
         {[
-          ['VOLUME', fmtXel(c.curve?.volume ?? c.pool?.volume ?? 0)],
-          ['TRADES', String(c.curve?.trades ?? c.pool?.trades ?? 0)],
+          ['VOLUME', fmtXel(c.status === 'migrated' && c.pool ? c.pool.volume : (c.curve?.volume ?? c.pool?.volume ?? 0))],
+          ['TRADES', String(c.status === 'migrated' && c.pool ? c.pool.trades : (c.curve?.trades ?? c.pool?.trades ?? 0))],
           ['CREATOR', `${(c.teamBps / 100).toFixed(1)}%`],
         ].map(([k, v]) => (
           <div key={k} className="border border-border/70 bg-background/50 p-2.5 text-center">
@@ -245,7 +245,7 @@ function CoinCard({ c, rank, onOpen, params }: { c: CommunityCoin; rank: number;
 
       <div className="mt-4 flex items-center justify-between border-t border-border/60 pt-3 font-mono text-[10px] uppercase tracking-[0.16em]">
         <span className="text-muted-foreground">
-          fee {((c.curve?.feeBps ?? c.pool?.feeBps ?? params.curveFeeBps) / 100).toFixed(2)}% · {c.status === 'migrated' ? 'DEX pool' : 'bonding curve'}
+          fee {(((c.status === 'migrated' && c.pool ? c.pool.feeBps : (c.curve?.feeBps ?? c.pool?.feeBps)) ?? params.curveFeeBps) / 100).toFixed(2)}% · {c.status === 'migrated' ? 'DEX pool' : 'bonding curve'}
         </span>
         <span className="text-vlt opacity-0 transition-opacity group-hover:opacity-100">open coin →</span>
       </div>
@@ -543,7 +543,10 @@ function CoinTradePanel({ coin }: { coin: CommunityCoin }) {
 }
 
 /** Pool-era swap panel (migrated coins trade on LaunchDEX). */
-function CoinSwapPanel({ coin }: { coin: CommunityCoin }) {
+function CoinSwapPanel({ coin, setView }: {
+  coin: CommunityCoin
+  setView: (v: AppView, id?: string) => void
+}) {
   const { toast } = useToast()
   const wallet = useLaunchWallet()
   const openConnect = useConnectModal((s) => s.show)
@@ -582,7 +585,7 @@ function CoinSwapPanel({ coin }: { coin: CommunityCoin }) {
         ? await swapXelForTokenTx(coin.asset, toAtomic(buyAmt), minTokensOut)
         : await swapTokenForXelTx(coin.asset, toAtomic(sellAmt), minXelOut)
       toast({
-        title: res.ok ? (side === 'buy' ? 'Swap broadcast' : 'Swap broadcast') : 'Swap failed',
+        title: res.ok ? 'Swap broadcast' : 'Swap failed',
         description: res.message,
         variant: res.ok ? 'default' : 'destructive',
       })
@@ -591,10 +594,13 @@ function CoinSwapPanel({ coin }: { coin: CommunityCoin }) {
     }
   }
 
+  const buysPaused = side === 'buy' && Boolean(pool?.buysPaused)
   const insufficient = side === 'buy' ? buyAmt > xelBalance : sellAmt > owned
   // not connected → the button opens the connect modal instead of
   // being a disabled dead end
-  const disabled = !connected ? false : busy || (side === 'buy' ? buyAmt <= 0 : sellAmt <= 0) || insufficient
+  const disabled = !connected ? false : busy || buysPaused || (side === 'buy' ? buyAmt <= 0 : sellAmt <= 0) || insufficient
+  const lpPct = Math.round(params.dexFeeSplitBps / 100)
+  const protoPct = 100 - lpPct
 
   return (
     <div className="flex h-full flex-col border border-border/70 bg-card/50">
@@ -636,6 +642,25 @@ function CoinSwapPanel({ coin }: { coin: CommunityCoin }) {
             </span>
           </div>
           <div className="mt-2 flex gap-1.5">
+            {side === 'buy'
+              ? [1, 5, 10, 50].map((q) => (
+                  <button
+                    key={q}
+                    onClick={() => setBuyAmount(String(q))}
+                    className="flex-1 border border-border bg-background/50 py-1.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-vlt/40 hover:text-vlt"
+                  >
+                    {q}
+                  </button>
+                ))
+              : [25, 50, 75].map((pct) => (
+                  <button
+                    key={pct}
+                    onClick={() => setSellAmount(String(owned * pct / 100))}
+                    className="flex-1 border border-border bg-background/50 py-1.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-destructive/40 hover:text-destructive"
+                  >
+                    {pct}%
+                  </button>
+                ))}
             <button
               onClick={() => side === 'buy' ? setBuyAmount(String(Math.floor(xelBalance * 100) / 100)) : setSellAmount(String(owned))}
               className="flex-1 border border-border bg-background/50 py-1.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-vlt/40 hover:text-vlt"
@@ -691,6 +716,16 @@ function CoinSwapPanel({ coin }: { coin: CommunityCoin }) {
                 {fmtAtomic(sellQuote, 4)} <span className="text-xs">XEL</span>
               </span>
             </div>
+            <div className="grid grid-cols-2 gap-2 border-t border-destructive/15 pt-2.5 font-mono text-[10px]">
+              <div>
+                <div className="text-muted-foreground">MIN OUT</div>
+                <div className="mt-0.5 tabular-nums text-foreground">{toHuman(minXelOut).toFixed(4)}</div>
+              </div>
+              <div>
+                <div className="text-muted-foreground">FEE {(feeBps / 100).toFixed(2)}%</div>
+                <div className="mt-0.5 text-foreground">included</div>
+              </div>
+            </div>
           </div>
         )}
 
@@ -706,14 +741,25 @@ function CoinSwapPanel({ coin }: { coin: CommunityCoin }) {
         >
           {!connected
             ? 'connect wallet to swap'
-            : insufficient
-              ? `insufficient ${side === 'buy' ? 'XEL' : coin.ticker}`
-              : side === 'buy' ? `Buy ${coin.ticker}` : `Sell ${coin.ticker}`}
+            : buysPaused
+              ? 'buys paused'
+              : insufficient
+                ? `insufficient ${side === 'buy' ? 'XEL' : coin.ticker}`
+                : side === 'buy' ? `Buy ${coin.ticker}` : `Sell ${coin.ticker}`}
+        </BracketButton>
+
+        <BracketButton
+          variant="quiet"
+          size="sm"
+          className="w-full"
+          onClick={() => setView('dex', coin.official ? coin.ticker : `coin-${coin.id}`)}
+        >
+          Manage liquidity on LaunchDEX →
         </BracketButton>
 
         <div className="border border-border/60 bg-background/40 p-3 font-mono text-[10px] leading-relaxed text-muted-foreground">
           The curve is closed forever — the permanent LaunchDEX pool owns this market now. Swaps at{' '}
-          {(feeBps / 100).toFixed(2)}%, split 50/50 between the protocol and liquidity providers; the
+          {(feeBps / 100).toFixed(2)}%, split {protoPct}/{lpPct} between the protocol and liquidity providers; the
           seed floor is protocol-locked and can never be pulled.
         </div>
       </div>
@@ -1336,8 +1382,8 @@ export function CommunityView({ setView, focusId }: {
               {/* stats row */}
               <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {[
-                  ['VOLUME', `${fmtXel(coin.curve?.volume ?? coin.pool?.volume ?? 0)} XEL`],
-                  ['TRADES', String(coin.curve?.trades ?? coin.pool?.trades ?? 0)],
+                  ['VOLUME', `${fmtXel((era === 'pool' ? coin.pool?.volume : coin.curve?.volume) ?? coin.pool?.volume ?? coin.curve?.volume ?? 0)} XEL`],
+                  ['TRADES', String((era === 'pool' ? coin.pool?.trades : coin.curve?.trades) ?? coin.pool?.trades ?? coin.curve?.trades ?? 0)],
                   ['MARKET CAP', `${fmtXel(coin.marketCap)} XEL`],
                   [coin.status === 'migrated' ? 'POOL DEPTH' : 'CURVE INVENTORY',
                     coin.status === 'migrated'
@@ -1357,8 +1403,11 @@ export function CommunityView({ setView, focusId }: {
 
           {/* Trade + actions */}
           <div className="min-w-0 space-y-4">
-            {coin.curve && <CoinTradePanel coin={coin} />}
-            {!coin.curve && coin.pool && <CoinSwapPanel coin={coin} />}
+            {coin.status === 'migrated' && coin.pool ? (
+              <CoinSwapPanel coin={coin} setView={setView} />
+            ) : coin.curve && !coin.curve.frozen ? (
+              <CoinTradePanel coin={coin} />
+            ) : null}
             <CoinActions coin={coin} />
           </div>
         </div>

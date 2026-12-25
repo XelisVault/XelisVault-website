@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowLeft } from 'lucide-react'
 import { useMainnet } from '@/lib/launch/mainnet-store'
+import { useCommunity } from '@/lib/launch/community-store'
 import { useToast } from '@/hooks/use-toast'
 import { useLaunchWallet } from '@/lib/launch/wallet'
 import { useConnectModal } from '@/lib/launch/connect-modal'
@@ -28,9 +29,43 @@ import { Sparkline, AnimatedNumber, BracketButton, PanelHead, StatusTag, CHART_T
 import { ProjectLogo, PairLogo } from './logos'
 import { PriceChart } from './chart'
 import { fmtXel, fmtPrice, fmtPct } from '@/lib/launch/math'
-import type { Project } from '@/lib/launch/types'
+import type { CommunityCoin, Project } from '@/lib/launch/types'
 import { cn } from '@/lib/utils'
 import type { AppView } from './launchpad-view'
+
+function coinToDexProject(c: CommunityCoin): Project {
+  return {
+    id: c.official ? c.ticker : `coin-${c.id}`,
+    pid: -1 - c.cid,
+    name: c.name,
+    ticker: c.ticker,
+    description: c.description,
+    longDescription: c.description,
+    creator: c.creator,
+    creatorAddress: c.creator,
+    website: c.website,
+    logo: c.logo,
+    twitter: c.twitter,
+    telegram: c.telegram,
+    discord: c.discord,
+    hue: c.hue,
+    avatar: c.avatar,
+    status: c.pool?.buysPaused ? 'untrusted' : 'graduated',
+    directListing: false,
+    graduated: true,
+    migrated: true,
+    asset: c.asset,
+    proposedAtTopo: c.createdTopo,
+    pool: c.pool,
+    trust: { up: 0, down: 0 },
+    tags: c.tags,
+    vestingPlanTopos: 0,
+    teamBps: c.teamBps,
+    totalSupply: c.totalSupply,
+    dexSynced: true,
+    refundClaimed: false,
+  }
+}
 
 // ─────────────────────────────────────────────────────────────────
 // Live LP position (on-chain provider slots, polled)
@@ -160,9 +195,10 @@ function SwapWidget({ project }: { project: Project }) {
   const out = buyQuote ?? sellQuote ?? 0n
   const minOut = out > 0n ? withSlippage(out, Math.round(slippagePct * 100)) : 0n
 
+  const buysPaused = direction === 'toToken' && Boolean(pool.buysPaused)
   const insufficient = direction === 'toToken' ? amt > xelBalance : amt > ownedToken
   // not connected → opens the connect modal (no dead ends)
-  const disabled = !connected ? false : busy || amt <= 0 || out <= 0n || insufficient
+  const disabled = !connected ? false : busy || buysPaused || amt <= 0 || out <= 0n || insufficient
 
   async function execute() {
     setBusy(true)
@@ -294,6 +330,7 @@ function SwapWidget({ project }: { project: Project }) {
           onClick={!connected ? openConnect : execute}
         >
           {!connected ? 'connect wallet to swap'
+            : buysPaused ? 'buys paused'
             : insufficient ? `insufficient ${fromLabel}`
             : busy ? 'signing…'
             : `Swap ${fromLabel} for ${toLabel}`}
@@ -533,12 +570,34 @@ export function DexView({ setView, focusId }: {
   focusId?: string | null
 }) {
   const projects = useMainnet((s) => s.projects)
+  const coins = useCommunity((s) => s.coins)
   const params = useMainnet((s) => s.params)
   const status = useMainnet((s) => s.status)
-  const pools = projects.filter((p) => !!p.pool)
+
+  const seenAssets = new Set<string>()
+  const pools: Project[] = []
+  for (const p of projects) {
+    if (!p.pool) continue
+    if (p.pool.asset) seenAssets.add(p.pool.asset)
+    pools.push(p)
+  }
+  for (const c of coins) {
+    if (c.status !== 'migrated' || !c.pool) continue
+    if (c.pool.asset && seenAssets.has(c.pool.asset)) continue
+    if (c.pool.asset) seenAssets.add(c.pool.asset)
+    pools.push(coinToDexProject(c))
+  }
 
   // Derived selection: focused pool if it exists, else grid mode.
-  const project = pools.find((p) => p.id === focusId && p.pool)
+  const project = focusId
+    ? pools.find((p) =>
+        p.pool && (
+          p.id === focusId
+          || p.ticker.toUpperCase() === focusId.toUpperCase()
+          || p.pool.asset === focusId
+        ),
+      )
+    : undefined
 
   // ── GRID MODE: global stats + every pool ──
   if (!focusId || !project || !project.pool) {

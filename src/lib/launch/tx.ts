@@ -28,6 +28,7 @@ import {
 } from './protocol'
 import { useMainnet } from './mainnet-store'
 import { useCommunity } from './community-store'
+import { useLaunchWallet } from './wallet'
 
 export interface TxResult {
   ok: boolean
@@ -52,7 +53,15 @@ async function waitConfirmed(hash: string): Promise<boolean> {
       const res = await rpcCall<any>(
         'get_transaction', { hash }, { retries: 1, network: 'mainnet' },
       )
-      if (res && (res.topoheight != null || res.block_hash || res.blocks)) return true
+      if (
+        res &&
+        (Boolean(res.executed_in_block) ||
+          res.topoheight != null ||
+          Boolean(res.block_hash) ||
+          (Array.isArray(res.blocks) && res.blocks.length > 0))
+      ) {
+        return true
+      }
     } catch {
       // not found yet — still in the mempool
     }
@@ -85,6 +94,7 @@ async function sendInvoke(args: {
       contract: args.contract,
       entryId: args.entryId,
       parameters: args.params,
+      maxGas: 10_000_000,
       ...(Object.keys(deposits).length ? { deposits } : {}),
       permission: 'all',
     })
@@ -95,6 +105,7 @@ async function sendInvoke(args: {
     const confirmed = await waitConfirmed(hash)
     void useMainnet.getState().refresh(true)
     void useCommunity.getState().refresh(true)
+    void useLaunchWallet.getState().refreshBalances()
     return ok(hash, confirmed ? args.success : `${args.success} — confirming on-chain…`)
   } catch (e: any) {
     const raw = e instanceof Error ? e.message : 'Transaction failed'
