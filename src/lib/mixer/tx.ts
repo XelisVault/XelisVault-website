@@ -12,6 +12,8 @@ import {
   DENOMS,
   MIXER_V6_CONTRACT,
   MIXER_V6_ENTRIES,
+  V6_READ_ONLY,
+  V6_WARNING,
   XEL_ASSET,
   explorerTxUrl,
   gasForRing,
@@ -52,6 +54,7 @@ async function waitConfirmed(hash: string, maxAttempts = 30): Promise<boolean> {
 }
 
 export async function depositMixerTx(denomIdx: 0 | 1 | 2 | 3, pkHex: string): Promise<MixerTxResult> {
+  if (V6_READ_ONLY) return { ok: false, hash: null, confirmed: false, message: V6_WARNING, explorerUrl: null }
   const client = getLaunchXSWDClient()
   if (client.state !== 'connected') {
     return {
@@ -115,6 +118,7 @@ export interface ReleaseTxArgs {
 }
 
 export async function releaseMixerTx(args: ReleaseTxArgs): Promise<MixerTxResult> {
+  if (V6_READ_ONLY) return { ok: false, hash: null, confirmed: false, message: V6_WARNING, explorerUrl: null }
   const client = getLaunchXSWDClient()
   if (client.state !== 'connected') {
     return {
@@ -211,6 +215,7 @@ export interface RelayPayload {
 }
 
 export async function submitViaRelayer(payload: RelayPayload, race = false): Promise<MixerTxResult> {
+  if (V6_READ_ONLY) return { ok: false, hash: null, confirmed: false, message: V6_WARNING, explorerUrl: null }
   try {
     const res = await fetch(race ? '/api/mixer/relayer?race=1' : '/api/mixer/relayer', {
       method: 'POST',

@@ -57,7 +57,7 @@ export function LiveNetworkStrip() {
             <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-emerald-600" />
           </span>
           <span className="text-[9px] font-mono font-semibold uppercase tracking-[0.18em] text-emerald-800">
-            Live mainnet
+            Mixer paused
           </span>
         </span>
         {parts.map((p, i) => (

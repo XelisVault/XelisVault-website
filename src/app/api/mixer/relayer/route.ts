@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { MIXER_V6_CONTRACT } from '@/lib/mixer/protocol'
+import { MIXER_V6_CONTRACT, V6_READ_ONLY, V6_WARNING } from '@/lib/mixer/protocol'
 import { endpoints, ready, submit, validProof } from '@/lib/mixer/relay-pool'
 
 export const runtime = 'nodejs'
@@ -17,6 +17,7 @@ async function healthy(urls: string[]) {
 }
 
 export async function GET() {
+  if (V6_READ_ONLY) return NextResponse.json({ configured: false, online: false, relayCount: 0, error: V6_WARNING })
   const urls = configured()
   const active = await healthy(urls)
   return NextResponse.json({configured: !!urls.length, online: !!active.length, relayCount: active.length})
@@ -24,6 +25,7 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   const error = (message:string,status:number) => NextResponse.json({ok:false,error:message},{status})
+  if (V6_READ_ONLY) return error(V6_WARNING, 410)
   let proof: unknown
   try {
     const body = await req.text()

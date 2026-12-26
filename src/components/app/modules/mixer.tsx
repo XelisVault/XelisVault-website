@@ -198,17 +198,17 @@ export function Mixer() {
       <div className="flex flex-wrap items-center justify-between gap-3 border border-emerald-400/40 bg-emerald-500/10 p-4">
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-300 font-semibold">
-            Live on XELIS Mainnet · PrivacyMixer V6.1
+            Emergency mode · PrivacyMixer V6.1
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            This testnet preview runs V4. For real mainnet mixing with Ristretto255 ring signatures (k=4–32), open the dedicated V6.1 app.
+            This testnet preview runs V4. Mainnet V6.1 is in emergency mode. Do not submit a withdrawal.
           </p>
         </div>
         <a
           href="/mixer"
           className="inline-flex h-9 items-center gap-1.5 border border-vault bg-vault px-4 font-mono text-[11px] font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
         >
-          Open Mainnet Mixer →
+          Mainnet status →
         </a>
       </div>
 
