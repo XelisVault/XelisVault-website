@@ -14,6 +14,7 @@ import { NextRequest, NextResponse } from 'next/server'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 
 function getUpstreamUrl(): string {
   const configured = process.env.MIXER_RELAYER_URL?.trim()
@@ -101,7 +102,7 @@ export async function POST(req: NextRequest) {
   }
 
   const ctl = new AbortController()
-  const timer = setTimeout(() => ctl.abort(), 30_000)
+  const timer = setTimeout(() => ctl.abort(), 55_000)
   try {
     const res = await fetch(`${upstream}/relay`, {
       method: 'POST',
@@ -115,6 +116,15 @@ export async function POST(req: NextRequest) {
     const data = await res.json().catch(() => ({ ok: false, error: `Upstream HTTP ${res.status}` }))
     return NextResponse.json(data, { status: res.status })
   } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      return NextResponse.json(
+        {
+          ok: false,
+          error: 'Relayer timed out — your note is still unspent. Please retry in a few seconds.',
+        },
+        { status: 504 },
+      )
+    }
     return NextResponse.json(
       {
         ok: false,
