@@ -259,32 +259,26 @@ export const useLaunchWallet = create<LaunchWalletStore>((set, get) => ({
     // 2. Only import/track if the user genuinely holds > 0 (or just
     //    confirmed a buy/swap/claim TX on-chain).
     if (opts?.afterConfirmedAcquire) {
+      // Wait briefly for the wallet to receive the confirmed block, then
+      // track unconditionally (on XELIS/Genesix an untracked asset can
+      // return 0 on get_balance until wallet.track_asset is called).
       await new Promise((r) => setTimeout(r, 1500))
-      let readableBal: bigint | null = null
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          readableBal = await client.getBalance(norm)
-          if (readableBal > 0n) break
-        } catch {
-          // Untracked asset cannot be read until tracked — proceed below
-          readableBal = null
-          break
-        }
-        await new Promise((r) => setTimeout(r, 1500))
-      }
-      if (readableBal === 0n) {
-        return
-      }
-    } else {
-      let bal: bigint | null = null
-      try {
-        bal = await client.getBalance(norm)
-      } catch {
-        bal = null
-      }
-      if (bal == null || bal <= 0n) {
-        return
-      }
+      await client.trackAsset(norm)
+      tracked.add(norm)
+      set({ tracked })
+      await get().refreshBalances()
+      setTimeout(() => { void get().refreshBalances() }, 3000)
+      return
+    }
+
+    let bal: bigint | null = null
+    try {
+      bal = await client.getBalance(norm)
+    } catch {
+      bal = null
+    }
+    if (bal == null || bal <= 0n) {
+      return
     }
 
     await client.trackAsset(norm)
