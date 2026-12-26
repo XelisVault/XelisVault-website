@@ -1,12 +1,17 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { QuestOverlay } from './quest-overlay'
+import dynamic from 'next/dynamic'
+
+// Lazy-load the Quest overlay so zero Quest UI code ships on initial page load
+const QuestOverlay = dynamic(
+  () => import('./quest-overlay').then((m) => m.QuestOverlay),
+  { ssr: false },
+)
 
 export function Quest() {
   const [open, setOpen] = useState(false)
 
-  // Open via #quest hash
   useEffect(() => {
     const checkHash = () => {
       if (window.location.hash === '#quest') {
@@ -18,7 +23,6 @@ export function Quest() {
     return () => window.removeEventListener('hashchange', checkHash)
   }, [])
 
-  // Clean hash on close
   const handleClose = () => {
     setOpen(false)
     if (window.location.hash === '#quest') {
@@ -26,7 +30,6 @@ export function Quest() {
     }
   }
 
-  // Expose a global trigger (for logo click handler)
   useEffect(() => {
     ;(window as unknown as { __openQuest?: () => void }).__openQuest = () => setOpen(true)
     return () => {
@@ -34,5 +37,6 @@ export function Quest() {
     }
   }, [])
 
+  if (!open) return null
   return <QuestOverlay open={open} onClose={handleClose} />
 }

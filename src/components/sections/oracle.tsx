@@ -47,7 +47,7 @@ export function Oracle() {
       className="relative py-20 md:py-28 px-5 md:px-8 bg-background overflow-hidden"
     >
       <div className="absolute inset-0 bg-grid opacity-25" />
-      <div className="absolute top-0 right-1/4 w-[500px] h-[500px] rounded-full bg-vault/7 blur-[140px]" />
+      <div className="pointer-events-none absolute top-0 right-1/4 w-[520px] h-[520px] glow-vault" />
 
       <div className="relative max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-[1.15fr_0.85fr] gap-12 items-center">

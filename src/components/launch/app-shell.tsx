@@ -451,9 +451,16 @@ export function ConnectModal({ open, onClose }: { open: boolean; onClose: () => 
             </div>
 
             {wallet.state === 'error' && wallet.message && (
-              <p className="mb-4 border border-destructive/40 bg-destructive/10 p-3 font-mono text-[11px] leading-relaxed text-destructive">
-                {wallet.message}
-              </p>
+              <div className="mb-4 border border-destructive/40 bg-destructive/10 p-3 font-mono text-[11px] leading-relaxed text-destructive">
+                <p>{wallet.message}</p>
+                <button
+                  type="button"
+                  onClick={() => setMode('relay')}
+                  className="mt-2 inline-flex items-center gap-1 border border-vault/50 bg-vault/15 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-vault hover:bg-vault hover:text-primary-foreground transition-colors"
+                >
+                  Try Web &amp; Mobile Relay (QR) →
+                </button>
+              </div>
             )}
             {wallet.state === 'awaiting-approval' && (
               <p className="mb-4 border border-vault/40 bg-vault/10 p-3 font-mono text-[11px] text-vault">

@@ -37,6 +37,10 @@ export interface Level {
   facts: string[]
   /** 0..1 readiness for the progress bar (roadmap-derived) */
   progress: number
+  /** optional direct route to the live page */
+  href?: string
+  /** optional custom CTA label */
+  ctaLabel?: string
 }
 
 export interface World {
@@ -69,10 +73,10 @@ export const WORLDS: World[] = [
     levels: [
       {
         id: 'vault-engine',
-        name: 'Vault Engine',
+        name: 'VaultEngine v4',
         sprite: 'gauge',
         status: 'building',
-        progress: 0.85,
+        progress: 0.92,
         hook: 'Overcollateralized loans with encrypted positions',
         what:
           'The heart of the protocol: deposit collateral, borrow against it, and every amount — your balance, your health factor, even your liquidation — stays encrypted on-chain. Nobody can see your position, copy your strategy, or front-run your liquidation.',
@@ -89,7 +93,7 @@ export const WORLDS: World[] = [
         name: 'VaultSwap',
         sprite: 'swap',
         status: 'building',
-        progress: 0.7,
+        progress: 0.82,
         hook: 'The MEV-resistant AMM — swaps nobody can front-run',
         what:
           'An automated market maker where reserves and trade sizes are hidden. There is no mempool window to spy on, so sandwich bots and front-runners have nothing to attack — swaps settle privately with XELIS 5-second finality.',
@@ -121,7 +125,7 @@ export const WORLDS: World[] = [
         name: 'xUSD Stablecoin',
         sprite: 'bank',
         status: 'building',
-        progress: 0.8,
+        progress: 0.85,
         hook: 'The private dollar — minted 1:1, always $1',
         what:
           'A privacy-preserving stablecoin. Mint xUSD by depositing XEL through the Peg Stability Module at a strict 1:1 ratio, redeem it back anytime, and pay with it anywhere — without exposing your balance to anyone.',
@@ -157,6 +161,8 @@ export const WORLDS: World[] = [
           'Use Self-Release (0 XEL fee) or permissionless gasless relayers',
         ],
         facts: ['LIVE ON MAINNET', '1 / 10 / 100 / 1,000 XEL', 'RISTRETTO255 RING 4–32'],
+        href: '/mixer',
+        ctaLabel: '>> OPEN PRIVACYMIXER V6',
       },
       {
         id: 'auctions',
@@ -215,10 +221,10 @@ export const WORLDS: World[] = [
     levels: [
       {
         id: 'oracle',
-        name: 'StakedOracle',
+        name: 'StakedOracle v2',
         sprite: 'eye',
         status: 'building',
-        progress: 0.7,
+        progress: 0.9,
         hook: 'A price feed with skin in the game',
         what:
           'Price data by median-of-stakers: providers stake 1,000 VLT to participate, answers aggregate to the median, and provably bad answers get slashed. Honest feeds pay, dishonest ones burn.',
@@ -231,10 +237,10 @@ export const WORLDS: World[] = [
       },
       {
         id: 'governance',
-        name: 'Governance',
+        name: 'Governance v2',
         sprite: 'vote',
         status: 'building',
-        progress: 0.65,
+        progress: 0.88,
         hook: 'Private ballots, public outcomes',
         what:
           'On-chain proposals and voting weighted by VLT stake. Your ballot stays private; the result is public and binding. The protocol evolves without anyone seeing who voted which way.',
@@ -299,10 +305,12 @@ export const WORLDS: World[] = [
           'Watch projects graduate at 2× seed liquidity',
         ],
         facts: ['LIVE 23.09.2026', '526 XEL MIN', 'GRADUATE AT 2×'],
+        href: '/launch',
+        ctaLabel: '>> OPEN LAUNCHPAD',
       },
       {
         id: 'dex',
-        name: 'LaunchDEX',
+        name: 'LaunchDEX v2',
         sprite: 'swap',
         status: 'live',
         progress: 1,
@@ -314,6 +322,8 @@ export const WORLDS: World[] = [
           'Provide liquidity and claim your 50% fee share',
         ],
         facts: ['0.30% SWAPS', '50% TO LPs', 'LOCKED SEED'],
+        href: '/launch',
+        ctaLabel: '>> OPEN LAUNCHDEX',
       },
       {
         id: 'community',
@@ -330,6 +340,8 @@ export const WORLDS: World[] = [
           'Graduate into a permanent DEX pool',
         ],
         facts: ['~2 XEL PER LAUNCH', 'NO VALIDATION', 'MIGRATE AT 50 XEL'],
+        href: '/launch?view=community',
+        ctaLabel: '>> OPEN COMMUNITY COINS',
       },
     ],
   },
@@ -343,10 +355,10 @@ export const WORLDS: World[] = [
     levels: [
       {
         id: 'vaultchat',
-        name: 'VaultChat',
+        name: 'VaultChat v2',
         sprite: 'chat',
         status: 'building',
-        progress: 0.6,
+        progress: 0.88,
         hook: 'Encrypted wallet-to-wallet messaging',
         what:
           'Chat directly from wallet to wallet, end-to-end encrypted with keys derived from your wallet (HKDF-SHA256). No servers, no metadata — talk money with the wallet you already pay with.',
@@ -376,7 +388,7 @@ export const WORLDS: World[] = [
         name: 'Developer SDK',
         sprite: 'code',
         status: 'live',
-        progress: 0.8,
+        progress: 0.95,
         hook: 'Silex contracts, SDK and full docs',
         what:
           'Everything is open: the Silex contract source, the SDK, structured docs, and the on-chain explorer. Build on XelisVault without asking permission.',
@@ -385,6 +397,8 @@ export const WORLDS: World[] = [
           'Integrate the launchpad from your own app',
         ],
         facts: ['OPEN SOURCE', 'SDK + DOCS'],
+        href: '/docs',
+        ctaLabel: '>> OPEN DOCS',
       },
       {
         id: 'simulator',
@@ -400,6 +414,8 @@ export const WORLDS: World[] = [
           'Be ready the hour mainnet opens',
         ],
         facts: ['TESTNET', 'ZERO RISK'],
+        href: '/vault-simulator',
+        ctaLabel: '>> OPEN SIMULATOR',
       },
     ],
   },
@@ -416,25 +432,25 @@ export interface Quest {
 }
 
 export const QUESTS: Quest[] = [
-  { id: 'q1', name: 'v11.5 core complete', date: 'Q1–Q2 2026', state: 'done', note: 'the 51-contract legacy core' },
-  { id: 'q2', name: 'v5.0 audit remediation', date: 'Q2 2026', state: 'done', note: 'findings closed' },
-  { id: 'q3', name: 'Testnet deployment', date: '30 AUG 2026 · 14:00 UTC', state: 'done', note: 'the vault opened' },
-  { id: 'q4', name: 'v13→v18 consolidation', date: 'Q3 2026', state: 'done', note: 'legacy → protocol repo' },
-  { id: 'q5', name: 'VaultLaunch + LaunchDEX on mainnet', date: '23 SEP 2026', state: 'done', note: 'live and trading' },
-  { id: 'q6', name: 'External security audit', date: 'H1 2027', state: 'active', note: 'the gate before launch' },
-  { id: 'q7', name: 'FULL PROTOCOL ON MAINNET', date: 'JUN–JUL 2027', state: 'locked', note: 'the mission' },
+  { id: 'q1', name: 'v11.5 core architecture', date: 'Q1–Q2 2026', state: 'done', note: 'the 51-contract legacy core' },
+  { id: 'q2', name: 'v5.0 security remediation', date: 'Q2 2026', state: 'done', note: 'findings closed & hardened' },
+  { id: 'q3', name: 'Testnet + XSWD + SDK live', date: '30 AUG 2026', state: 'done', note: 'the vault opened' },
+  { id: 'q4', name: 'VaultLaunch + LaunchDEX on mainnet', date: '23 SEP 2026', state: 'done', note: 'live and trading' },
+  { id: 'q5', name: 'PrivacyMixer V6.1 LIVE on mainnet', date: '26 DEC 2026', state: 'done', note: 'Ristretto255 rings 4–32 · 1/10/100/1,000 XEL' },
+  { id: 'q6', name: 'XELIS v1.25.0 full suite overhaul', date: 'DEC 2026', state: 'done', note: 'LaunchDEX v2 · VaultEngine v4 · Oracle v2 · Chat v2 · Gov v2' },
+  { id: 'q7', name: 'External audit & full mainnet drop', date: 'H1–JUN 2027', state: 'active', note: 'final gate before full launch' },
 ]
 
-/** 5 of 7 milestones cleared. */
-export const MISSION_PROGRESS = 5 / 7
+/** 6 of 7 milestones cleared (86%). */
+export const MISSION_PROGRESS = 6 / 7
 
 // ── The marquee ─────────────────────────────────────────────────────
 
 export const MARQUEE_ITEMS = [
-  'FULL PROTOCOL MAINNET: JUNE 2027',
-  'PRIVACYMIXER V4: AUDITED ✓',
-  'VAULTLAUNCH: LIVE ON MAINNET SINCE 23.09.2026',
-  'EXTERNAL AUDIT: H1 2027',
-  '5-SECOND FINALITY ON THE XELIS BLOCKDAG',
-  '0 LINKABLE DATA POINTS',
+  'PRIVACYMIXER V6.1: LIVE ON MAINNET',
+  'VAULTLAUNCH + LAUNCHDEX: LIVE',
+  '6/7 MILESTONES CLEARED · 86%',
+  'XELIS v1.25.0 SUITE OVERHAUL COMPLETE',
+  'RISTRETTO255 RINGS 4–32 · 0 LINKABLE POINTS',
+  'FULL PROTOCOL DROP: JUNE 2027',
 ]

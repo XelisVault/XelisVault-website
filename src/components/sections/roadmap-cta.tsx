@@ -123,7 +123,7 @@ export function Roadmap() {
       className="relative py-20 md:py-28 px-5 md:px-8 bg-background overflow-hidden"
     >
       <div className="absolute inset-0 bg-grid opacity-25" />
-      <div className="absolute top-1/3 left-1/4 w-[500px] h-[500px] rounded-full bg-vault/7 blur-[140px]" />
+      <div className="pointer-events-none absolute top-1/3 left-1/4 w-[520px] h-[520px] glow-vault" />
 
       <div className="relative max-w-7xl mx-auto">
         <div className="max-w-3xl">
@@ -198,8 +198,8 @@ export function CTA() {
         />
       </div>
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-oklch(0.16 0.008 80 / 0.6)" />
-      {/* Champagne breath */}
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[500px] rounded-full bg-vault/12 blur-[160px] animate-pulse-glow" />
+      {/* Champagne breath (zero GPU blur) */}
+      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[520px] glow-dark-vault" />
 
       <div className="relative max-w-5xl mx-auto text-center">
         <Reveal>
@@ -277,10 +277,10 @@ export function CTA() {
         {/* Quick stats: hairline band on ink */}
         <RevealStagger className="mt-16 grid grid-cols-2 md:grid-cols-4 border-t border-b border-ink-foreground/15 max-w-4xl mx-auto">
           {[
-            { value: '2', label: 'Mainnet Contracts Live' },
-            { value: '526', label: 'XEL Minimum Launch' },
+            { value: '4', label: 'Mainnet Contracts Live' },
+            { value: '4', label: 'Anonymity Pools' },
             { value: '50%', label: 'DEX Fees To Providers' },
-            { value: '0', label: 'Rug Paths' },
+            { value: '0', label: 'Linkable Points' },
           ].map((s, i) => (
             <RevealItem key={`cta-stat-${i}`}>
               <div className="py-6 px-5 md:border-l md:first:border-l-0 border-ink-foreground/12">
@@ -304,6 +304,8 @@ export function Footer() {
     {
       title: 'Protocol',
       links: [
+        { label: 'PrivacyMixer V6.1', href: '/mixer' },
+        { label: 'VaultLaunch', href: '/launch' },
         { label: 'Vision', href: '/#vision' },
         { label: 'Architecture', href: '/#architecture' },
         { label: 'xUSD', href: '/#xusd' },

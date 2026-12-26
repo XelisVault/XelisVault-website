@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import dynamic from 'next/dynamic'
 import { Nav } from '@/components/site/nav'
 import { ScrollProgress } from '@/components/site/scroll-progress'
 import { Hero } from '@/components/sections/hero'
@@ -19,16 +20,19 @@ import { Contracts } from '@/components/sections/contracts'
 import { VaultChatSection } from '@/components/sections/vaultchat-section'
 import { VaultLaunchSection } from '@/components/sections/vaultlaunch-section'
 import { Roadmap, CTA, Footer } from '@/components/sections/roadmap-cta'
-import { DemoApp } from '@/components/app/demo-app'
 import { Quest } from '@/components/quest/quest'
 import { useDemo } from '@/lib/demo-store'
 
+// Lazy-load the heavy testnet preview app so it never slows down initial page load
+const DemoApp = dynamic(
+  () => import('@/components/app/demo-app').then((m) => m.DemoApp),
+  { ssr: false },
+)
+
 export default function Home() {
-  // Hidden console message for quest puzzle #1
-  // ENIGMATIC — does NOT give the answer, just points toward the concept
+  const demoOpen = useDemo((s) => s.open)
+
   useEffect(() => {
-    // Auto-open the app when arriving via /?openApp=1 (e.g. from the launch
-    // celebration CTA on another page)
     try {
       const url = new URL(window.location.href)
       if (url.searchParams.get('openApp') === '1') {
@@ -39,19 +43,6 @@ export default function Home() {
     } catch {
       /* noop */
     }
-
-    // The message is base64-encoded to prevent casual reading
-    // Decoded: "Every chain begins with a block. Every block has a name. What is the name of the first?"
-    const encoded = 'RXZlcnkgY2hhaW4gYmVnaW5zIHdpdGggYSBibG9jay4gRXZlcnkgYmxvY2sgaGFzIGEgbmFtZS4gV2hhdCBpcyB0aGUgbmFtZSBvZiB0aGUgZmlyc3Q/'
-    console.log(
-      '%c⚠️ %s',
-      'color: #a855f7; font-size: 14px; font-weight: bold; font-family: monospace;',
-      atob(encoded)
-    )
-    console.log(
-      '%c— The vault keeps its secrets. The worthy seek #quest.',
-      'color: #6b7280; font-size: 11px; font-style: italic; font-family: monospace;'
-    )
   }, [])
 
   return (
@@ -63,68 +54,26 @@ export default function Home() {
         <Hero />
         <MixerSection />
         <MainnetBand />
-        <Problem />
-        <Solution />
-        <Architecture />
-        <Features />
-        <ProtocolVideo />
-        <Xusd />
-        <Vlt />
-        <Oracle />
-        <MiningDelegation />
-        <Contracts />
-        <VaultChatSection />
-        <VaultLaunchSection />
-        <Roadmap />
+        <div className="section-perf"><Problem /></div>
+        <div className="section-perf"><Solution /></div>
+        <div className="section-perf"><Architecture /></div>
+        <div className="section-perf"><Features /></div>
+        <div className="section-perf"><ProtocolVideo /></div>
+        <div className="section-perf"><Xusd /></div>
+        <div className="section-perf"><Vlt /></div>
+        <div className="section-perf"><Oracle /></div>
+        <div className="section-perf"><MiningDelegation /></div>
+        <div className="section-perf"><Contracts /></div>
+        <div className="section-perf"><VaultChatSection /></div>
+        <div className="section-perf"><VaultLaunchSection /></div>
+        <div className="section-perf"><Roadmap /></div>
         <CTA />
       </main>
 
       <Footer />
 
-      {/* Demo App Overlay */}
-      <DemoApp />
-
-      {/* The Vault Quest */}
+      {demoOpen && <DemoApp />}
       <Quest />
-
-      {/* Hidden quest entry hint for source-code explorers */}
-      <span
-        className="sr-only"
-        aria-hidden="true"
-        data-quest-hint="The vault keeps its secrets. The worthy seek #quest or click the footer logo 7 times."
-      />
-
-      {/* Hidden text for puzzle #4, invisible (same color as background) */}
-      <span
-        style={{ color: 'oklch(0.04 0.02 280)', backgroundColor: 'oklch(0.04 0.02 280)' }}
-        aria-hidden="true"
-        className="fixed bottom-0 left-0 text-[8px] select-none pointer-events-none"
-      >
-        rhizome
-      </span>
-
-      {/* Hidden data attribute for puzzle #2, does NOT contain the answer, just a cryptic clue */}
-      <span
-        data-xelis-secret="a stone that sparks fire, four letters, french for flint"
-        aria-hidden="true"
-        className="sr-only"
-      />
-
-      {/* Hidden text for puzzle #3, invisible (same color as background) */}
-      <span
-        style={{ color: 'oklch(0.04 0.02 280)', backgroundColor: 'oklch(0.04 0.02 280)' }}
-        aria-hidden="true"
-        className="fixed bottom-0 left-0 text-[8px] select-none pointer-events-none"
-      >
-        rhizome
-      </span>
-
-      {/* Hidden data attribute for puzzle #19, base64-encoded, NOT the answer directly */}
-      <span
-        data-quest-final="aW1wb3NzaWJsZQ=="
-        aria-hidden="true"
-        className="sr-only"
-      />
     </div>
   )
 }

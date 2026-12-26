@@ -23,13 +23,22 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
-import { PixelSprite, type SpriteName } from './pixel-sprites'
+import {
+  AnimatedPixelMixer,
+  AnimatedPixelRocket,
+  AnimatedPixelVault,
+  PixelCitadelHorizon,
+  PixelSprite,
+  PixelStarfield,
+} from './pixel-sprites'
 import {
   WORLDS, QUESTS, STATUS_META, MARQUEE_ITEMS,
   MAINNET_WINDOW_MS, MAINNET_WINDOW_SUB, MISSION_PROGRESS,
   type Level, type World,
 } from './pixel-data'
 import { FONT_PIXEL, FONT_VT } from '@/lib/pixel-fonts'
+import { fetchMixerStats, type MixerStats } from '@/lib/mixer/reader'
+import { formatXel } from '@/lib/mixer/protocol'
 
 // ── CRT palette ─────────────────────────────────────────────────────
 
@@ -193,83 +202,26 @@ function useBlips(enabled: boolean) {
 function CRTLayer({ motionOk }: { motionOk: boolean }) {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 z-40">
-      {/* scanlines — light enough to keep small text crisp */}
+      {/* Lightweight scanlines (no mix-blend-mode for silky 120 FPS compositing) */}
       <div
         className="absolute inset-0"
         style={{
-          background: 'repeating-linear-gradient(0deg, rgba(5,7,12,0.15) 0px, rgba(5,7,12,0.15) 1px, transparent 1px, transparent 3px)',
-          mixBlendMode: 'multiply',
+          background: 'repeating-linear-gradient(0deg, rgba(5,7,12,0.12) 0px, rgba(5,7,12,0.12) 1px, transparent 1px, transparent 3px)',
         }}
       />
-      {/* vignette */}
       <div
         className="absolute inset-0"
-        style={{ background: 'radial-gradient(ellipse 120% 105% at 50% 42%, transparent 55%, rgba(4,6,10,0.55) 100%)' }}
+        style={{ background: 'radial-gradient(ellipse 120% 105% at 50% 42%, transparent 56%, rgba(4,6,10,0.48) 100%)' }}
       />
-      {/* breathing flicker — 3%, safe */}
       {motionOk && (
         <div
           className="absolute inset-0"
           style={{
-            background: 'rgba(150,190,255,0.03)',
-            animation: 'xv-crt-flicker 4.2s steps(3) infinite',
+            background: 'rgba(150,190,255,0.02)',
+            animation: 'xv-crt-flicker 5s steps(3) infinite',
           }}
         />
       )}
-    </div>
-  )
-}
-
-/** Two parallax star layers drawn with box-shadow pixel stars. */
-function Starfield({ motionOk }: { motionOk: boolean }) {
-  const layers = useMemo(() => {
-    const rnd = (seed: number) => {
-      let x = seed
-      return () => { x = (x * 16807) % 2147483647; return x / 2147483647 }
-    }
-    const make = (seed: number, n: number, colors: string[]) => {
-      const r = rnd(seed)
-      const shadows: string[] = []
-      for (let i = 0; i < n; i++) {
-        const left = Math.floor(r() * 2000)
-        const top = Math.floor(r() * 1600)
-        shadows.push(`${left}px ${top}px 0 ${colors[Math.floor(r() * colors.length)]}`)
-      }
-      return shadows.join(', ')
-    }
-    return [
-      { shadow: make(42, 70, ['#39436b', '#2c3454']), dur: 90, size: 2 },
-      { shadow: make(7, 26, ['#8a93b0', '#f0b35c', '#5cc8d7']), dur: 55, size: 2 },
-    ]
-  }, [])
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      {layers.map((l, i) => (
-        <div
-          key={i}
-          className="absolute -inset-y-[1600px] inset-x-0"
-          style={{
-            height: 'auto',
-            width: '100%',
-          }}
-        >
-          <div
-            className="h-[1600px] w-full"
-            style={{
-              backgroundImage: 'none',
-              boxShadow: l.shadow,
-              transform: 'translateY(-50%)',
-              ...(motionOk
-                ? { animation: `xv-stars-${i} ${l.dur}s linear infinite` }
-                : {}),
-            }}
-          />
-        </div>
-      ))}
-      <style>{`
-        @keyframes xv-stars-0 { from { transform: translateY(0); } to { transform: translateY(800px); } }
-        @keyframes xv-stars-1 { from { transform: translateY(0); } to { transform: translateY(800px); } }
-      `}</style>
     </div>
   )
 }
@@ -278,9 +230,10 @@ function Starfield({ motionOk }: { motionOk: boolean }) {
 
 const BOOT_LINES = [
   'XELISVAULT OS  v2027.6',
-  'ARCHIVE LINK ......... OK',
-  'PRIVACY MODULE ....... OK',
-  'MAINNET COUNTDOWN .... LOADED',
+  'PRIVACYMIXER V6.1 .... LIVE',
+  'VAULTLAUNCH + DEX .... LIVE',
+  'SUITE v1.25.0 ........ READY',
+  'MISSION PROGRESS ..... 86%',
 ]
 
 function BootSequence({ onDone, sound }: { onDone: () => void; sound: () => void }) {
@@ -505,12 +458,16 @@ function LevelCard({
     >
       {selected && <CornerTicks color={accent} />}
       <span className="flex w-full items-start justify-between gap-2">
-        <PixelSprite
-          name={level.sprite}
-          px={4}
-          title={level.name}
-          style={motionOk ? { animation: `xv-bob 1.4s steps(2) infinite` } : undefined}
-        />
+        {level.id === 'mixer' ? (
+          <AnimatedPixelMixer px={3} motionOk={motionOk} />
+        ) : (
+          <PixelSprite
+            name={level.sprite}
+            px={4}
+            title={level.name}
+            style={motionOk ? { animation: `xv-bob 1.4s steps(2) infinite` } : undefined}
+          />
+        )}
         <StatusChip status={level.status} />
       </span>
       <span className={cn(FONT_PIXEL, 'leading-relaxed')} style={{ fontSize: 10, color: C.paper }}>
@@ -612,11 +569,11 @@ function LevelDetail({ level, onClose }: { level: Level; onClose: () => void }) 
 
       {(level.status === 'live' || level.status === 'audited') && (
         <div className="mt-6 flex flex-wrap items-center gap-3 border-t-2 pt-5" style={{ borderColor: C.line }}>
-          <PixelButton href="/launch" filled small>
-            {level.status === 'live' ? '>> PLAY IT NOW' : '>> SEE IT IN THE APP'}
+          <PixelButton href={level.href ?? '/launch'} filled small>
+            {level.ctaLabel ?? (level.status === 'live' ? '>> PLAY IT NOW' : '>> SEE IT IN THE APP')}
           </PixelButton>
           <span className={cn(FONT_VT)} style={{ fontSize: 16, color: C.dim }}>
-            {level.status === 'live' ? 'live on the XELIS mainnet — real wallet, real chain' : 'the audited module, ready for the drop'}
+            {level.status === 'live' ? 'live on the XELIS mainnet — real wallet, real chain' : 'ready for the mainnet drop'}
           </span>
         </div>
       )}
@@ -651,11 +608,19 @@ function WorldCard({
       {active && <CornerTicks color={accent} />}
       <span className="flex items-center justify-between">
         <span className={cn(FONT_PIXEL)} style={{ fontSize: 8, color: accent }}>{world.code}</span>
-        {world.id === 'floor' && (
+        {world.levels.some((l) => l.status === 'live') && (
           <span className={cn(FONT_PIXEL, 'inline-block h-2 w-2 rounded-none')} style={{ background: C.emerald, animation: 'xv-blink 1.1s steps(2) infinite' }} aria-label="live" />
         )}
       </span>
-      <PixelSprite name={world.sprite} px={5} title={world.name} style={{ animation: 'xv-bob 1.8s steps(2) infinite' }} />
+      {world.id === 'shadows' ? (
+        <AnimatedPixelMixer px={4} />
+      ) : world.id === 'floor' ? (
+        <AnimatedPixelRocket px={4} />
+      ) : world.id === 'vault' ? (
+        <AnimatedPixelVault px={4} />
+      ) : (
+        <PixelSprite name={world.sprite} px={5} title={world.name} style={{ animation: 'xv-bob 1.8s steps(2) infinite' }} />
+      )}
       <span className={cn(FONT_PIXEL, 'leading-relaxed')} style={{ fontSize: 11, color: active ? accent : C.paper }}>
         {world.name}
       </span>
@@ -725,8 +690,22 @@ export function MainnetHQ() {
   const [soundOn, setSoundOn] = useState(false)
   const [world, setWorld] = useState<World>(WORLDS[0])
   const [openLevel, setOpenLevel] = useState<Level | null>(null)
+  const [liveStats, setLiveStats] = useState<MixerStats | null>(null)
   const sound = useBlips(soundOn)
   const gridRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    let alive = true
+    const load = async () => {
+      try {
+        const s = await fetchMixerStats()
+        if (alive) setLiveStats(s)
+      } catch { /* ignore */ }
+    }
+    void load()
+    const id = setInterval(() => void load(), 20_000)
+    return () => { alive = false; clearInterval(id) }
+  }, [])
 
   // boot once per session (skipped entirely under reduced motion)
   useEffect(() => {
@@ -787,7 +766,7 @@ export function MainnetHQ() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip" style={{ background: C.void }}>
-      <Starfield motionOk={motionOk} />
+      <PixelStarfield motionOk={motionOk} />
       <CRTLayer motionOk={motionOk} />
       <AnimatePresence>
         {needBoot && !booted && (
@@ -795,15 +774,22 @@ export function MainnetHQ() {
         )}
       </AnimatePresence>
 
-      {/* keyframes (scoped, no global css touched) */}
+      {/* keyframes (scoped, GPU-smooth steps()) */}
       <style>{`
-        @keyframes xv-blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0.06; } }
+        @keyframes xv-blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0.08; } }
         @keyframes xv-blink-soft { 0%,54% { opacity: 1; } 55%,100% { opacity: 0.35; } }
         @keyframes xv-bob { 0% { transform: translateY(0); } 50% { transform: translateY(-3px); } 100% { transform: translateY(0); } }
         @keyframes xv-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-        @keyframes xv-crt-flicker { 0%,100% { opacity: 0.35; } 50% { opacity: 1; } }
+        @keyframes xv-crt-flicker { 0%,100% { opacity: 0.35; } 50% { opacity: 0.8; } }
         @keyframes xv-load { from { width: 0 !important; } }
-        @keyframes xv-glitch { 0%,100% { text-shadow: 3px 0 rgba(217,87,99,0.55), -3px 0 rgba(92,200,215,0.55); } 50% { text-shadow: -3px 0 rgba(217,87,99,0.55), 3px 0 rgba(92,200,215,0.55); } }
+        @keyframes xv-glitch { 0%,100% { text-shadow: 3px 0 rgba(217,87,99,0.5), -3px 0 rgba(92,200,215,0.5); } 50% { text-shadow: -3px 0 rgba(217,87,99,0.5), 3px 0 rgba(92,200,215,0.5); } }
+        @keyframes xv-px-bob { 0% { transform: translateY(0); } 50% { transform: translateY(-4px); } 100% { transform: translateY(0); } }
+        @keyframes xv-px-twinkle { 0%,49% { opacity: 0.95; } 50%,100% { opacity: 0.2; } }
+        @keyframes xv-px-flame-a { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
+        @keyframes xv-px-flame-b { 0%,49% { opacity: 0; } 50%,100% { opacity: 1; } }
+        @keyframes xv-px-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes xv-px-shoot { 0% { transform: translate(0, 0); opacity: 0; } 5% { opacity: 0.9; } 24% { transform: translate(115vw, 48px); opacity: 0; } 100% { transform: translate(115vw, 48px); opacity: 0; } }
+        @keyframes xv-px-packet { 0% { transform: translateX(0); } 100% { transform: translateX(670px); } }
       `}</style>
 
       {/* HUD */}
@@ -837,18 +823,15 @@ export function MainnetHQ() {
       <main className="relative z-10 mx-auto flex max-w-6xl flex-col gap-14 px-4 pb-24 pt-10 sm:pt-16">
         {/* HERO */}
         <section className="relative flex flex-col items-center gap-5 text-center">
-          <div className={cn('flex items-center gap-2 px-3 py-2', FONT_PIXEL)} style={{ ...pixelBox(C.emerald, `${C.emerald}12`), fontSize: 9, color: C.emerald }}>
-            <span className="inline-block h-[6px] w-[6px]" style={{ background: C.emerald, animation: 'xv-blink 1.2s steps(2) infinite' }} />
-            THE LAUNCH FLOOR IS LIVE · MAINNET 23.09.2026
+          <div className={cn('flex items-center gap-2 px-3 py-2', FONT_PIXEL)} style={{ ...pixelBox(C.emerald, `${C.emerald}14`), fontSize: 9, color: C.emerald }}>
+            <span className="inline-block h-[6px] w-[6px]" style={{ background: C.emerald, animation: 'xv-blink 1.1s steps(2) infinite' }} />
+            PRIVACYMIXER V6.1 + LAUNCHPAD · LIVE ON MAINNET
           </div>
 
-          <div className="relative flex flex-col items-center">
-            <PixelSprite
-              name="rocket"
-              px={6}
-              title="the mainnet rocket"
-              style={motionOk ? { animation: 'xv-bob 1.3s steps(2) infinite', filter: 'drop-shadow(0 10px 24px rgba(240,179,92,0.18))' } : undefined}
-            />
+          <div className="relative flex items-center justify-center gap-6 sm:gap-10 py-2">
+            <AnimatedPixelVault px={4} motionOk={motionOk} className="hidden sm:inline-flex" />
+            <AnimatedPixelRocket px={6} motionOk={motionOk} />
+            <AnimatedPixelMixer px={4} motionOk={motionOk} className="hidden sm:inline-flex" />
           </div>
 
           <h1 className={cn('mx-auto max-w-4xl leading-[1.4]', FONT_PIXEL)} style={{ fontSize: 'clamp(17px, 3.4vw, 34px)', color: C.paper }}>
@@ -862,17 +845,36 @@ export function MainnetHQ() {
           </h1>
 
           <p className={cn('max-w-2xl leading-snug', FONT_VT)} style={{ fontSize: 20, color: C.steel }}>
-            The audited engines of XelisVault — confidential lending, the private dollar, the
-            mixer, the oracle — land on the XELIS mainnet in one drop. Explore every level of
-            what&apos;s coming, then watch the clock with us.
+            PrivacyMixer V6.1 and VaultLaunch + LaunchDEX are already LIVE on mainnet.
+            Every v1.25.0 engine is built — watch the clock &amp; explore every world below.
           </p>
 
-          {/* hero stat chips — the protocol in four numbers */}
+          {/* LIVE MAINNET TELEMETRY STRIP */}
+          <div
+            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-4 py-2.5"
+            style={pixelBox(C.teal, '#0d1324')}
+          >
+            <span className={cn('inline-flex items-center gap-1.5', FONT_PIXEL)} style={{ fontSize: 7, color: C.emerald }}>
+              <span className="inline-block h-[5px] w-[5px]" style={{ background: C.emerald, animation: 'xv-blink 1s steps(2) infinite' }} />
+              LIVE RPC
+            </span>
+            <span className={cn(FONT_VT, 'tabular-nums')} style={{ fontSize: 18, color: C.paper }}>
+              TOPO <span style={{ color: C.teal }}>{liveStats?.topoheight ? `#${liveStats.topoheight.toLocaleString('en-US')}` : '···'}</span>
+            </span>
+            <span className={cn(FONT_VT, 'tabular-nums')} style={{ fontSize: 18, color: C.paper }}>
+              MIXER TVL <span style={{ color: C.gold }}>{liveStats ? `${formatXel(liveStats.pendingPoolAtomic, 2)} XEL` : '···'}</span>
+            </span>
+            <span className={cn(FONT_VT, 'tabular-nums')} style={{ fontSize: 18, color: C.paper }}>
+              NOTES <span style={{ color: C.emerald }}>{liveStats ? liveStats.activeNotes : '···'}</span>
+            </span>
+          </div>
+
+          {/* hero stat chips */}
           <div className="flex flex-wrap items-center justify-center gap-2.5">
             {[
-              ['1', 'AUDITED MIXER'],
+              ['4', 'LIVE CONTRACTS'],
+              [`${QUESTS.filter((q) => q.state === 'done').length}/${QUESTS.length}`, 'MILESTONES'],
               ['5s', 'FINALITY'],
-              ['51', 'CONTRACTS BUILT'],
               ['0', 'LINKABLE POINTS'],
             ].map(([v, l]) => (
               <span
@@ -902,25 +904,26 @@ export function MainnetHQ() {
           <div className="flex w-full max-w-xl flex-col items-center gap-2">
             <div className="flex w-full items-center justify-between">
               <span className={cn(FONT_PIXEL)} style={{ fontSize: 8, color: C.steel }}>MISSION PROGRESS</span>
-              <span className={cn(FONT_PIXEL, 'tabular-nums')} style={{ fontSize: 8, color: C.emerald, textShadow: '0 0 10px rgba(110,231,160,0.35)' }}>
-                5/7 MILESTONES · {Math.round(MISSION_PROGRESS * 100)}%
+              <span className={cn(FONT_PIXEL, 'tabular-nums')} style={{ fontSize: 8, color: C.emerald }}>
+                {QUESTS.filter((q) => q.state === 'done').length}/{QUESTS.length} MILESTONES · {Math.round(MISSION_PROGRESS * 100)}%
               </span>
             </div>
-            <div className="relative h-[14px] w-full" style={{ border: `2px solid ${C.line}`, background: C.void }}>
+            <div className="relative h-[16px] w-full" style={{ border: `2px solid ${C.line}`, background: C.void }}>
               <div
                 className="absolute inset-0"
                 style={{
                   width: `${Math.round(MISSION_PROGRESS * 100)}%`,
-                  background: `repeating-linear-gradient(90deg, ${C.emerald} 0 6px, transparent 6px 9px)`,
-                  ...(motionOk ? { animation: 'xv-load 1.2s steps(10)' } : {}),
+                  background: `repeating-linear-gradient(90deg, ${C.emerald} 0 8px, transparent 8px 11px)`,
+                  ...(motionOk ? { animation: 'xv-load 1.1s steps(10)' } : {}),
                 }}
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <PixelButton href="/launch" filled>&gt;&gt; ENTER THE LIVE LAUNCHPAD</PixelButton>
-            <PixelButton href="#worlds" accent={C.teal}>EXPLORE THE WORLDS</PixelButton>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <PixelButton href="/mixer" accent={C.teal} filled>&gt;&gt; OPEN PRIVACYMIXER V6</PixelButton>
+            <PixelButton href="/launch" filled>&gt;&gt; ENTER LAUNCHPAD</PixelButton>
+            <PixelButton href="#worlds" accent={C.gold}>EXPLORE WORLDS</PixelButton>
           </div>
         </section>
 
@@ -943,7 +946,7 @@ export function MainnetHQ() {
               <PixelSprite name="scroll" px={5} title="quest log" />
               <span className={cn(FONT_PIXEL, 'leading-relaxed')} style={{ fontSize: 11, color: C.paper }}>QUEST LOG</span>
               <span className={cn(FONT_VT, 'leading-snug')} style={{ fontSize: 16, color: C.steel }}>
-                the roadmap so far — 5 of 7 cleared
+                the roadmap so far — {QUESTS.filter((q) => q.state === 'done').length} of {QUESTS.length} cleared · {Math.round(MISSION_PROGRESS * 100)}%
               </span>
               <span className={cn('mt-auto pt-1', FONT_PIXEL)} style={{ fontSize: 7, color: C.dim }}>
                 SCROLL ↓
@@ -1000,25 +1003,27 @@ export function MainnetHQ() {
         </section>
 
         {/* CLOSER */}
-        <section className="relative flex flex-col items-center gap-7 p-8 text-center sm:p-12" style={pixelBox(C.gold, C.panel)}>
+        <section className="relative overflow-hidden flex flex-col items-center gap-7 p-8 pb-20 text-center sm:p-12 sm:pb-24" style={pixelBox(C.gold, C.panel)}>
           <CornerTicks color={C.gold} />
-          <PixelSprite name="vault" px={6} title="the vault" style={{ animation: 'xv-bob 2s steps(2) infinite' }} />
+          <AnimatedPixelVault px={5} motionOk={motionOk} />
           <h2 className={cn(FONT_PIXEL, 'leading-relaxed')} style={{ fontSize: 'clamp(13px, 2.2vw, 21px)', color: C.paper }}>
             SAVE THE DATE.
             <br />
             <span style={{ color: C.gold }}>JUNE 2027.</span>
           </h2>
           <p className={cn('max-w-xl leading-snug', FONT_VT)} style={{ fontSize: 20, color: C.steel }}>
-            The vault opens once. Everything you explored here goes live in one drop — and the
-            floor is already open today while you wait.
+            PrivacyMixer V6.1 and the Launchpad are live today. The rest of the v1.25.0
+            confidential suite lands together in one drop after the external audit.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <PixelButton href="/launch" filled>&gt;&gt; PLAY THE LAUNCHPAD NOW</PixelButton>
-            <PixelButton href="https://discord.gg/UHpYAWbG" accent={C.teal}>JOIN THE COMMUNITY</PixelButton>
+          <div className="relative z-10 flex flex-wrap items-center justify-center gap-4">
+            <PixelButton href="/mixer" accent={C.teal} filled>&gt;&gt; OPEN PRIVACYMIXER V6</PixelButton>
+            <PixelButton href="/launch" filled>&gt;&gt; PLAY THE LAUNCHPAD</PixelButton>
+            <PixelButton href="https://discord.gg/UHpYAWbG" accent={C.gold}>JOIN COMMUNITY</PixelButton>
           </div>
-          <div className={cn(FONT_VT)} style={{ fontSize: 15, color: C.dim }}>
+          <div className={cn('relative z-10', FONT_VT)} style={{ fontSize: 15, color: C.dim }}>
             xelisvault.xyz · the site never holds keys · everything client-side
           </div>
+          <PixelCitadelHorizon motionOk={motionOk} className="absolute inset-x-0 bottom-0 h-[56px] opacity-75" />
         </section>
       </main>
     </div>

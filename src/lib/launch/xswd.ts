@@ -41,8 +41,8 @@ export function getLaunchXSWDClient(): XSWDClient {
 /** Mainnet-flavoured connection error (shown in the connect modal). */
 export function mainnetConnectError(err: unknown): string {
   const raw = err instanceof Error ? err.message : 'Connection failed'
-  if (raw.includes('127.0.0.1:44325') || raw.toLowerCase().includes('reach the wallet')) {
-    return 'Cannot reach the wallet on ws://127.0.0.1:44325. Is Genesix (or xelis_wallet) running on MAINNET with XSWD enabled?'
+  if (raw.includes('127.0.0.1:44325') || raw.includes('localhost:44325') || raw.toLowerCase().includes('reach the wallet')) {
+    return 'Cannot reach the wallet on ws://127.0.0.1:44325 or ws://localhost:44325. Make sure Genesix (or xelis_wallet) is running on MAINNET with XSWD enabled. Note: Safari, Brave Shields, or macOS Local Network Access can block ws:// from https:// — use the "web & mobile" QR relay tab (encrypted wss://relay.xelis.io) if blocked.'
   }
   return raw
 }

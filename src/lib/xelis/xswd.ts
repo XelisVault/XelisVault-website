@@ -58,7 +58,10 @@ type PendingRequest = {
   timer: ReturnType<typeof setTimeout> | null
 }
 
-const XSWD_URL = 'ws://127.0.0.1:44325/xswd'
+const XSWD_LOCAL_URLS = [
+  'ws://127.0.0.1:44325/xswd',
+  'ws://localhost:44325/xswd',
+] as const
 
 // Valid wallet RPC methods we use (all verified against xelis_wallet/src/api/rpc.rs).
 // 'subscribe' / 'unsubscribe' are required for balance_changed notifications.
@@ -81,8 +84,8 @@ export const XSWD_PERMISSIONS = [
 ]
 
 // Phase 1 — reaching the wallet daemon (WebSocket open only).
-// If Genesix is not running there is nothing to wait for: fail fast.
-const OPEN_TIMEOUT_MS = 10_000
+// Fast per-endpoint timeout so fallback from 127.0.0.1 → localhost finishes swiftly.
+const OPEN_TIMEOUT_MS = 4_500
 
 // Phase 2 — the user reads the approval popup in the wallet and clicks Accept.
 // This is a HUMAN action: it must NOT be time-boxed like a network timeout.
@@ -184,30 +187,14 @@ export class XSWDClient {
 
     await new Promise<void>((resolve, reject) => {
       let settled = false
-      const ws = externalSocket ?? new WebSocket(XSWD_URL)
-      this.ws = ws
-
-      // Phase 1: the socket itself — short timeout, wallet not running?
-      // (skipped for an external tunnel: it is already open)
-      const openTimer = externalSocket
-        ? null
-        : setTimeout(() => {
-            if (!settled) {
-              settled = true
-              this.cleanupSocket()
-              this.setState('error', 'Wallet not detected')
-              reject(new Error(
-                'Cannot reach the wallet on ws://127.0.0.1:44325. Is Genesix (or xelis_wallet) running with XSWD enabled?'
-              ))
-            }
-          }, OPEN_TIMEOUT_MS)
-
-      // Phase 2: armed once the socket is open — generous window for the user
-      // to read and accept the approval popup in the wallet.
+      let localUrlIdx = 0
+      let openTimer: ReturnType<typeof setTimeout> | null = null
       let approvalTimer: ReturnType<typeof setTimeout> | null = null
+      let activeWs: XSWDSocket | null = null
+
       const clearTimers = () => {
-        if (openTimer) clearTimeout(openTimer)
-        if (approvalTimer) clearTimeout(approvalTimer)
+        if (openTimer) { clearTimeout(openTimer); openTimer = null }
+        if (approvalTimer) { clearTimeout(approvalTimer); approvalTimer = null }
       }
 
       // Registration / handshake response evaluation — shared by the
@@ -252,20 +239,14 @@ export class XSWDClient {
         return false
       }
 
-      const startHandshake = () => {
-        if (openTimer) clearTimeout(openTimer)
+      const startHandshake = (ws: XSWDSocket) => {
+        if (openTimer) { clearTimeout(openTimer); openTimer = null }
         this.setState('awaiting-approval', externalSocket ? 'Confirming the connection…' : 'Waiting for wallet approval…')
         if (!externalSocket) {
           // LOCAL path: identify ourselves — the wallet shows the approval
           // popup and replies with the registration response.
           ws.send(JSON.stringify(data))
         }
-        // RELAY path: the wallet already has our identity from the QR and
-        // the user approved it there — the wallet's FIRST frame IS the
-        // registration response. Sending the ApplicationData on the
-        // tunnel would be rejected with 'Invalid body in request' (the
-        // wallet only accepts JSON-RPC after registration), so we just
-        // wait for the frame (or consume the captured one right now).
         approvalTimer = setTimeout(() => {
           if (!settled) {
             settled = true
@@ -284,46 +265,91 @@ export class XSWDClient {
         }
       }
 
-      if (externalSocket) {
-        startHandshake()
-      } else {
-        ws.onopen = startHandshake
+      const detachAndClose = (ws: XSWDSocket | null) => {
+        if (!ws) return
+        try { ws.onopen = null; ws.onmessage = null; ws.onclose = null; ws.onerror = null } catch {}
+        try { ws.close() } catch {}
       }
 
-      ws.onerror = () => {
-        if (!settled) {
-          settled = true
-          clearTimers()
-          this.cleanupSocket()
-          this.setState('error', 'Wallet not detected')
-          reject(new Error(
-            externalSocket
-              ? 'The relay connection failed. Try again or use the desktop wallet.'
-              : 'Cannot reach the wallet on ws://127.0.0.1:44325. Is Genesix (or xelis_wallet) running with XSWD enabled?'
-          ))
+      const failOpen = () => {
+        if (settled) return
+        // Automatic fallback from ws://127.0.0.1:44325/xswd → ws://localhost:44325/xswd
+        if (!externalSocket && localUrlIdx + 1 < XSWD_LOCAL_URLS.length) {
+          detachAndClose(activeWs)
+          if (openTimer) { clearTimeout(openTimer); openTimer = null }
+          localUrlIdx += 1
+          attachAttempt()
+          return
         }
-      }
-
-      ws.onclose = () => {
+        settled = true
         clearTimers()
-        if (!settled) {
-          settled = true
-          this.setState('disconnected')
-          reject(new Error('Wallet refused the connection. If a popup is still open, accept it and click Retry.'))
+        this.cleanupSocket()
+        this.setState('error', 'Wallet not detected')
+        reject(new Error(
+          externalSocket
+            ? 'The relay connection failed. Try again or use the desktop wallet.'
+            : 'Cannot reach the wallet on ws://127.0.0.1:44325 or ws://localhost:44325. Is Genesix (or xelis_wallet) running with XSWD enabled?'
+        ))
+      }
+
+      const attachAttempt = () => {
+        const ws = externalSocket ?? new WebSocket(XSWD_LOCAL_URLS[localUrlIdx])
+        activeWs = ws
+        this.ws = ws
+        let opened = Boolean(externalSocket)
+
+        if (!externalSocket) {
+          openTimer = setTimeout(() => {
+            if (!opened) failOpen()
+          }, OPEN_TIMEOUT_MS)
+          ws.onopen = () => {
+            opened = true
+            startHandshake(ws)
+          }
         } else {
-          this.handleDisconnect()
+          startHandshake(ws)
+        }
+
+        ws.onerror = () => {
+          if (!opened) {
+            failOpen()
+          } else if (!settled) {
+            settled = true
+            clearTimers()
+            this.cleanupSocket()
+            this.setState('error', 'Wallet not detected')
+            reject(new Error(
+              externalSocket
+                ? 'The relay connection failed. Try again or use the desktop wallet.'
+                : 'Cannot reach the wallet on ws://127.0.0.1:44325 or ws://localhost:44325. Is Genesix (or xelis_wallet) running with XSWD enabled?'
+            ))
+          }
+        }
+
+        ws.onclose = () => {
+          if (!opened) {
+            failOpen()
+            return
+          }
+          clearTimers()
+          if (!settled) {
+            settled = true
+            this.setState('disconnected')
+            reject(new Error('Wallet refused the connection. If a popup is still open, accept it and click Retry.'))
+          } else {
+            this.handleDisconnect()
+          }
+        }
+
+        ws.onmessage = (ev) => {
+          let msg: any
+          try { msg = JSON.parse(String(ev.data)) } catch { return }
+          if (!settled && consumeRegistrationMessage(msg)) return
+          this.handleMessage(msg)
         }
       }
 
-      ws.onmessage = (ev) => {
-        let msg: any
-        try { msg = JSON.parse(String(ev.data)) } catch { return }
-        // Pre-registration traffic settles the connection attempt
-        if (!settled && consumeRegistrationMessage(msg)) return
-
-        // Post-registration traffic
-        this.handleMessage(msg)
-      }
+      attachAttempt()
     })
   }
 

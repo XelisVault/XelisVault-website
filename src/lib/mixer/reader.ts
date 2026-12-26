@@ -84,75 +84,95 @@ const STAT_KEYS = [
   'cnt:0', 'cnt:1', 'cnt:2', 'cnt:3',
 ] as const
 
-export async function fetchMixerStats(): Promise<MixerStats> {
-  const calls: BatchCall[] = STAT_KEYS.map((k) => ({
-    method: 'get_contract_data',
-    params: { contract: MIXER_V6_CONTRACT, key: keyStr(k) },
-  }))
+const STATS_CACHE_TTL_MS = 10_000
+let statsCache: { value: MixerStats; expires: number } | null = null
+let statsInFlight: Promise<MixerStats> | null = null
 
-  const [infoRes, balRes, dataRes] = await Promise.all([
-    rpcCall<{ topoheight?: number }>('get_info', undefined, {
-      network: 'mainnet',
-      retries: 2,
-      cacheTtlMs: 4000,
-    }),
-    rpcCall<{ data?: unknown; balance?: unknown } | unknown>(
-      'get_contract_balance',
-      { contract: MIXER_V6_CONTRACT, asset: XEL_ASSET },
-      { network: 'mainnet', retries: 2, cacheTtlMs: 4000 },
-    ).catch(() => null),
-    rpcBatchCached(calls, { network: 'mainnet', retries: 2 }),
-  ])
-
-  const get = (key: (typeof STAT_KEYS)[number]): unknown => {
-    const i = STAT_KEYS.indexOf(key)
-    const entry = dataRes[i]
-    if (!entry || entry.error || !entry.result?.data) return null
-    return parseCell(entry.result.data)
+export function fetchMixerStats(force = false): Promise<MixerStats> {
+  if (!force && statsCache && statsCache.expires > Date.now()) {
+    return Promise.resolve(statsCache.value)
+  }
+  if (!force && statsInFlight) {
+    return statsInFlight
   }
 
-  let contractBalanceAtomic = 0n
-  if (balRes && typeof balRes === 'object') {
-    const obj = balRes as { data?: unknown; balance?: unknown }
-    if (obj.data != null) contractBalanceAtomic = asBig(obj.data)
-    else if (obj.balance != null) contractBalanceAtomic = asBig(obj.balance)
-  } else if (balRes != null) {
-    contractBalanceAtomic = asBig(balRes)
+  const run = async (): Promise<MixerStats> => {
+    const calls: BatchCall[] = STAT_KEYS.map((k) => ({
+      method: 'get_contract_data',
+      params: { contract: MIXER_V6_CONTRACT, key: keyStr(k) },
+    }))
+
+    const [infoRes, balRes, dataRes] = await Promise.all([
+      rpcCall<{ topoheight?: number }>('get_info', undefined, {
+        network: 'mainnet',
+        retries: 2,
+        cacheTtlMs: 4000,
+      }),
+      rpcCall<{ data?: unknown; balance?: unknown } | unknown>(
+        'get_contract_balance',
+        { contract: MIXER_V6_CONTRACT, asset: XEL_ASSET },
+        { network: 'mainnet', retries: 2, cacheTtlMs: 4000 },
+      ).catch(() => null),
+      rpcBatchCached(calls, { network: 'mainnet', retries: 2 }),
+    ])
+
+    const get = (key: (typeof STAT_KEYS)[number]): unknown => {
+      const i = STAT_KEYS.indexOf(key)
+      const entry = dataRes[i]
+      if (!entry || entry.error || !entry.result?.data) return null
+      return parseCell(entry.result.data)
+    }
+
+    let contractBalanceAtomic = 0n
+    if (balRes && typeof balRes === 'object') {
+      const obj = balRes as { data?: unknown; balance?: unknown }
+      if (obj.data != null) contractBalanceAtomic = asBig(obj.data)
+      else if (obj.balance != null) contractBalanceAtomic = asBig(obj.balance)
+    } else if (balRes != null) {
+      contractBalanceAtomic = asBig(balRes)
+    }
+
+    const totalDepositedAtomic = asBig(get('td'))
+    const totalReleasedAtomic = asBig(get('tr'))
+    const pendingPoolAtomic = asBig(get('pd'))
+    const notesIssued = asNum(get('ni'))
+    const notesSpent = asNum(get('ns'))
+    const poolCounts: [number, number, number, number] = [
+      asNum(get('cnt:0')),
+      asNum(get('cnt:1')),
+      asNum(get('cnt:2')),
+      asNum(get('cnt:3')),
+    ]
+
+    const result: MixerStats = {
+      topoheight: asNum(infoRes?.topoheight),
+      contractBalanceAtomic,
+      totalDepositedAtomic,
+      totalReleasedAtomic,
+      pendingPoolAtomic,
+      notesIssued,
+      notesSpent,
+      activeNotes: Math.max(0, notesIssued - notesSpent),
+      bountyPaidAtomic: asBig(get('bp')),
+      feesOwedAtomic: asBig(get('fo')),
+      feeBps: asNum(get('fb'), DEFAULT_FEE_BPS),
+      cooldownTopos: asNum(get('cd'), DEFAULT_COOLDOWN_TOPOS),
+      paused: asBool(get('pz')),
+      emode: asBool(get('em')),
+      owner: asStr(get('own')),
+      feeRecipient: asStr(get('frc')),
+      poolCounts,
+      solvencyOk: contractBalanceAtomic >= pendingPoolAtomic,
+      fetchedAt: Date.now(),
+    }
+    statsCache = { value: result, expires: Date.now() + STATS_CACHE_TTL_MS }
+    return result
   }
 
-  const totalDepositedAtomic = asBig(get('td'))
-  const totalReleasedAtomic = asBig(get('tr'))
-  const pendingPoolAtomic = asBig(get('pd'))
-  const notesIssued = asNum(get('ni'))
-  const notesSpent = asNum(get('ns'))
-  const poolCounts: [number, number, number, number] = [
-    asNum(get('cnt:0')),
-    asNum(get('cnt:1')),
-    asNum(get('cnt:2')),
-    asNum(get('cnt:3')),
-  ]
-
-  return {
-    topoheight: asNum(infoRes?.topoheight),
-    contractBalanceAtomic,
-    totalDepositedAtomic,
-    totalReleasedAtomic,
-    pendingPoolAtomic,
-    notesIssued,
-    notesSpent,
-    activeNotes: Math.max(0, notesIssued - notesSpent),
-    bountyPaidAtomic: asBig(get('bp')),
-    feesOwedAtomic: asBig(get('fo')),
-    feeBps: asNum(get('fb'), DEFAULT_FEE_BPS),
-    cooldownTopos: asNum(get('cd'), DEFAULT_COOLDOWN_TOPOS),
-    paused: asBool(get('pz')),
-    emode: asBool(get('em')),
-    owner: asStr(get('own')),
-    feeRecipient: asStr(get('frc')),
-    poolCounts,
-    solvencyOk: contractBalanceAtomic >= pendingPoolAtomic,
-    fetchedAt: Date.now(),
-  }
+  statsInFlight = run().finally(() => {
+    statsInFlight = null
+  })
+  return statsInFlight
 }
 
 export async function fetchPoolNotes(denomIdx: number, count: number): Promise<PoolNote[]> {

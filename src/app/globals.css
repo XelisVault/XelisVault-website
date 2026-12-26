@@ -273,19 +273,6 @@
   50% { transform: translate(var(--drift, 12px), -18px); opacity: 0.85; }
 }
 
-/* Boot veil — painted before React hydrates (class is added by the
-   inline script in the root layout on fresh sessions, lifted by
-   <BootVeil /> once the side gate has painted). Same color as the
-   gate background so the handoff is invisible. */
-html.xv-booting::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  background: oklch(0.045 0.015 270);
-  pointer-events: none;
-}
-
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -372,10 +359,33 @@ html.xv-booting::before {
 /* Header glass — frosted white keeps nav links legible over hero imagery */
 @utility glass-nav {
   background: linear-gradient(180deg, oklch(1 0 0 / 0.96) 0%, oklch(0.99 0.002 85 / 0.93) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid oklch(0.225 0.008 80 / 0.11);
   box-shadow: 0 1px 0 oklch(0.52 0.09 70 / 0.12), 0 10px 30px -20px oklch(0.225 0.008 80 / 0.2);
+}
+
+/* Zero-GPU-blur ambient radial glows (replaces heavy blur-[120..160px] layers) */
+@utility glow-vault {
+  background: radial-gradient(circle, oklch(0.52 0.09 70 / 0.12) 0%, oklch(0.52 0.09 70 / 0.04) 40%, transparent 70%);
+}
+@utility glow-xusd {
+  background: radial-gradient(circle, oklch(0.47 0.07 210 / 0.11) 0%, oklch(0.47 0.07 210 / 0.03) 40%, transparent 70%);
+}
+@utility glow-vlt {
+  background: radial-gradient(circle, oklch(0.47 0.12 5 / 0.10) 0%, oklch(0.47 0.12 5 / 0.03) 40%, transparent 70%);
+}
+@utility glow-dark-vault {
+  background: radial-gradient(circle, oklch(0.79 0.095 78 / 0.14) 0%, oklch(0.79 0.095 78 / 0.04) 42%, transparent 72%);
+}
+@utility glow-dark-xusd {
+  background: radial-gradient(circle, oklch(0.78 0.09 195 / 0.10) 0%, oklch(0.78 0.09 195 / 0.03) 42%, transparent 72%);
+}
+
+/* Offscreen section rendering optimization */
+.section-perf {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 /* Soft institutional card shadow */
@@ -527,8 +537,9 @@ html.xv-booting::before {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 }
 
-/* Paper grain for the ivory skin — far subtler than bg-noise */
+/* Paper grain for the ivory skin — zero-filter lightweight dot texture */
 .bg-paper {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='0.28'/%3E%3C/svg%3E");
-  opacity: 0.035;
+  background-image: radial-gradient(oklch(0.225 0.008 80 / 0.045) 0.75px, transparent 0.75px);
+  background-size: 16px 16px;
+  opacity: 0.65;
 }

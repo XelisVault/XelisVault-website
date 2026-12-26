@@ -361,8 +361,8 @@ export function VaultLaunchSection() {
       className="relative py-20 md:py-28 px-5 md:px-8 bg-background overflow-hidden"
     >
       <div className="absolute inset-0 bg-dots opacity-30" />
-      <div className="absolute top-1/4 right-1/4 w-[520px] h-[520px] rounded-full bg-vault/6 blur-[150px]" />
-      <div className="absolute bottom-1/4 left-1/5 w-[420px] h-[420px] rounded-full bg-xusd/6 blur-[130px]" />
+      <div className="pointer-events-none absolute top-1/4 right-1/4 w-[520px] h-[520px] glow-vault" />
+      <div className="pointer-events-none absolute bottom-1/4 left-1/5 w-[440px] h-[440px] glow-xusd" />
 
       <div className="relative max-w-6xl mx-auto">
         {/* Header */}

@@ -462,10 +462,10 @@ export function MixerApp() {
 
   return (
     <div className="app-dark min-h-screen bg-background text-foreground selection:bg-vault/30 selection:text-foreground">
-      {/* Subtle institutional ambient lighting */}
+      {/* Subtle institutional ambient lighting (zero GPU blur) */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/2 h-[520px] w-[1000px] -translate-x-1/2 rounded-full bg-vault/8 blur-[160px]" />
-        <div className="absolute bottom-0 right-0 h-[420px] w-[620px] rounded-full bg-xusd/6 blur-[150px]" />
+        <div className="absolute -top-48 left-1/2 h-[540px] w-[1040px] -translate-x-1/2 glow-dark-vault" />
+        <div className="absolute bottom-0 right-0 h-[440px] w-[660px] glow-dark-xusd" />
       </div>
 
       {/* Top Navigation Bar */}

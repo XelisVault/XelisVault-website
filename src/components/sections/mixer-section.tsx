@@ -56,7 +56,7 @@ export function MixerSection() {
       className="relative overflow-hidden border-y border-foreground/10 bg-background py-20 md:py-28 px-5 md:px-8"
     >
       <div className="pointer-events-none absolute inset-0 bg-grid opacity-30" />
-      <div className="pointer-events-none absolute -top-24 right-0 h-[520px] w-[520px] rounded-full bg-vault/10 blur-[140px]" />
+      <div className="pointer-events-none absolute -top-24 right-0 h-[520px] w-[520px] glow-vault" />
 
       <div className="relative mx-auto max-w-7xl">
         {/* Announcement pill */}

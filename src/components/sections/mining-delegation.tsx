@@ -71,8 +71,8 @@ export function MiningDelegation() {
       className="relative py-20 md:py-28 px-5 md:px-8 bg-background overflow-hidden"
     >
       <div className="absolute inset-0 bg-grid opacity-25" />
-      <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-vault/7 blur-[140px]" />
-      <div className="absolute bottom-1/4 left-1/4 w-[400px] h-[400px] rounded-full bg-vlt/7 blur-[120px]" />
+      <div className="pointer-events-none absolute top-1/4 right-1/4 w-[520px] h-[520px] glow-vault" />
+      <div className="pointer-events-none absolute bottom-1/4 left-1/4 w-[440px] h-[440px] glow-vlt" />
 
       <div className="relative max-w-7xl mx-auto">
         {/* Header: copy + steady-waters imagery */}

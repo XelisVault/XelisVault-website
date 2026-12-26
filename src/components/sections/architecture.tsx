@@ -1,7 +1,7 @@
 'use client'
 
-import { motion, useScroll, useTransform } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { motion } from 'framer-motion'
+import { useState } from 'react'
 import { Reveal, SectionLabel } from '@/components/site/reveal'
 
 const LAYERS = [
@@ -63,22 +63,15 @@ const COLOR_MAP: Record<string, { text: string }> = {
 
 export function Architecture() {
   const [active, setActive] = useState(0)
-  const ref = useRef<HTMLDivElement>(null)
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  })
-  const layerY = useTransform(scrollYProgress, [0, 1], [60, -60])
 
   return (
     <section
-      ref={ref}
       id="architecture"
       className="relative py-20 md:py-28 px-5 md:px-8 bg-background overflow-hidden"
     >
-      <div className="absolute inset-0 bg-dots opacity-30" />
-      <div className="absolute top-1/4 left-0 w-[400px] h-[400px] rounded-full bg-vault/8 blur-[120px]" />
-      <div className="absolute bottom-1/4 right-0 w-[400px] h-[400px] rounded-full bg-vlt/8 blur-[120px]" />
+      <div className="pointer-events-none absolute inset-0 bg-dots opacity-25" />
+      <div className="pointer-events-none absolute top-1/4 left-0 w-[440px] h-[440px] glow-vault" />
+      <div className="pointer-events-none absolute bottom-1/4 right-0 w-[440px] h-[440px] glow-vlt" />
 
       <div className="relative max-w-7xl mx-auto">
         <div className="max-w-3xl">
@@ -153,7 +146,7 @@ export function Architecture() {
           </Reveal>
 
           {/* Visual stack */}
-          <motion.div style={{ y: layerY }} className="relative">
+          <div className="relative">
             <Reveal>
               <div className="relative pt-7 border-t border-foreground/12">
                 <div className="flex items-baseline justify-between mb-6">
@@ -244,7 +237,7 @@ export function Architecture() {
                 </p>
               </div>
             </Reveal>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

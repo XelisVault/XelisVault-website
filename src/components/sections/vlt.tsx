@@ -48,7 +48,7 @@ export function Vlt() {
       className="relative py-20 md:py-28 px-5 md:px-8 bg-background overflow-hidden"
     >
       <div className="absolute inset-0 bg-grid opacity-25" />
-      <div className="absolute top-1/3 right-0 w-[500px] h-[500px] rounded-full bg-vlt/7 blur-[140px]" />
+      <div className="pointer-events-none absolute top-1/3 right-0 w-[520px] h-[520px] glow-vlt" />
 
       <div className="relative max-w-7xl mx-auto">
         {/* Header: copy + scarce-asset imagery */}

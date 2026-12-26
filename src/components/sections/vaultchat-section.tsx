@@ -20,8 +20,8 @@ export function VaultChatSection() {
       className="relative py-20 md:py-28 px-5 md:px-8 bg-background overflow-hidden"
     >
       <div className="absolute inset-0 bg-dots opacity-30" />
-      <div className="absolute top-1/3 left-1/4 w-[500px] h-[500px] rounded-full bg-vlt/8 blur-[140px]" />
-      <div className="absolute bottom-1/3 right-1/4 w-[400px] h-[400px] rounded-full bg-xusd/8 blur-[120px]" />
+      <div className="pointer-events-none absolute top-1/3 left-1/4 w-[520px] h-[520px] glow-vlt" />
+      <div className="pointer-events-none absolute bottom-1/3 right-1/4 w-[440px] h-[440px] glow-xusd" />
 
       <div className="relative max-w-6xl mx-auto">
         {/* Header */}

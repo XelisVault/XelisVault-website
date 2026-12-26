@@ -10,7 +10,7 @@ export function Xusd() {
     >
       {/* Background: cyan/teal accent for xUSD */}
       <div className="absolute inset-0 bg-grid opacity-30" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full bg-xusd/8 blur-[140px]" />
+      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] glow-xusd" />
 
       <div className="relative max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-[1fr_1.1fr] gap-12 lg:gap-20 items-center">

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Fraunces } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
-import { GlobalChrome } from "@/components/side/global-chrome";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -26,7 +25,7 @@ const fraunces = Fraunces({
   axes: ["opsz", "SOFT", "WONK"],
 });
 
-export const SITE_URL = "https://xelisvault.xyz";
+const SITE_URL = "https://xelisvault.xyz";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -140,24 +139,8 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${jetbrains.variable} ${fraunces.variable} antialiased bg-background text-foreground`}
       >
-        {/* Pre-paint veil: on a fresh session this covers the very first
-            paint (before React hydrates) so the Choose Your Side gate never
-            reveals the page underneath. The xv-booting class is lifted by
-            <BootVeil /> once the gate has painted. Keep the storage key and
-            the /nerva/pay path check in sync with src/lib/side-store.ts —
-            shared payment links skip the veil (and the gate) entirely.
-            Crawlers and social preview bots skip it: they should see the
-            page content immediately, not a theatrical veil. */}
-        <script
-          id="xv-boot-veil"
-          dangerouslySetInnerHTML={{
-            __html:
-              "(function(){try{var p=location.pathname.replace(/\\/+$/,'');if(p==='/nerva/pay'||p==='/antumbra'||p==='/launch'||p==='/mixer')return;var ua=navigator.userAgent;var bot=/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|twitterbot|linkedinbot|discordbot|telegrambot|whatsapp|slackbot|google-inspectiontool|lighthouse|headlesschrome|puppeteer|playwright|chrome-lighthouse/i;if(bot.test(ua))return;if(!sessionStorage.getItem('xv-side-session-v1')){document.documentElement.classList.add('xv-booting');setTimeout(function(){document.documentElement.classList.remove('xv-booting')},4000)}}catch(e){}})();",
-          }}
-        />
         {children}
         <Toaster />
-        <GlobalChrome />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
