@@ -845,7 +845,7 @@ export function MainnetHQ() {
           </h1>
 
           <p className={cn('max-w-2xl leading-snug', FONT_VT)} style={{ fontSize: 20, color: C.steel }}>
-            PrivacyMixer V6.1 and VaultLaunch + LaunchDEX are already LIVE on mainnet.
+            PrivacyMixer V6.1 is paused. VaultLaunch and LaunchDEX are live.
             Every v1.25.0 engine is built — watch the clock &amp; explore every world below.
           </p>
 
@@ -1012,7 +1012,7 @@ export function MainnetHQ() {
             <span style={{ color: C.gold }}>JUNE 2027.</span>
           </h2>
           <p className={cn('max-w-xl leading-snug', FONT_VT)} style={{ fontSize: 20, color: C.steel }}>
-            PrivacyMixer V6.1 and the Launchpad are live today. The rest of the v1.25.0
+            PrivacyMixer V6.1 is paused. The Launchpad is live. The rest of the v1.25.0
             confidential suite lands together in one drop after the external audit.
           </p>
           <div className="relative z-10 flex flex-wrap items-center justify-center gap-4">

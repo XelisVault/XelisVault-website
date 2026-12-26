@@ -7,6 +7,8 @@ import { Reveal, SectionLabel } from '@/components/site/reveal'
 import { RingVisualizer } from '@/components/mixer/ring-visualizer'
 import {
   DENOMS,
+  V6_READ_ONLY,
+  V6_WARNING,
   MIN_RING_SIZE,
   MIXER_V6_CONTRACT,
   MIXER_V6_VERSION,
@@ -17,6 +19,19 @@ import {
 import { fetchMixerStats, type MixerStats } from '@/lib/mixer/reader'
 
 export function MixerSection() {
+  if (!V6_READ_ONLY) return <PoolSection />
+  return (
+    <section id="mixer" className="border-y border-foreground/10 px-6 py-16">
+      <div className="mx-auto max-w-4xl">
+        <h2 className="font-display text-3xl font-semibold">PrivacyMixer V6.1 · Migration in progress</h2>
+        <p className="my-4 max-w-2xl leading-relaxed">{V6_WARNING}</p>
+        <Link className="text-vault underline underline-offset-4" href="/mixer">View contract status →</Link>
+      </div>
+    </section>
+  )
+}
+
+function PoolSection() {
   const [stats, setStats] = useState<MixerStats | null>(null)
   const [copied, setCopied] = useState(false)
 

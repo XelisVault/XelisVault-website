@@ -122,6 +122,7 @@ export function MixerApp() {
   const [inspected, setInspected] = useState<InspectedNote | null>(null)
   const [recipient, setRecipient] = useState('')
   const [ringSize, setRingSize] = useState<number>(4)
+  const [race, setRace] = useState(false)
   const [method, setMethod] = useState<WithdrawMethod>('self')
   const [builtProof, setBuiltProof] = useState<BuiltProof | null>(null)
   const [withdrawBusy, setWithdrawBusy] = useState(false)
@@ -410,7 +411,7 @@ export function MixerApp() {
           })
           return
         }
-        const res = await submitViaRelayer(proof.payload)
+        const res = await submitViaRelayer(proof.payload, race && (relayer.relayCount ?? 0) > 1)
         setWithdrawTx({ ok: res.ok, hash: res.hash, message: res.message })
         if (res.ok) setTimeout(() => void refreshStats(), 2500)
       } else {
@@ -507,7 +508,7 @@ export function MixerApp() {
                   ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-300'
                   : 'border-border bg-card/70 text-muted-foreground'
               }`}
-              title={relayer.online ? `Relayer online (${relayer.relayer_balance_xel ?? '0'} XEL gas)` : 'HTTP relayer not configured — Self-Release via XSWD works with 0 XEL fee'}
+              title={relayer.online ? `${relayer.relayCount ?? 1} synchronized relay(s)` : 'HTTP relayer not configured — Self-Release via XSWD works with 0 XEL fee'}
             >
               <Radio className={`w-3 h-3 ${relayer.online ? 'text-emerald-400 animate-pulse' : 'text-muted-foreground/70'}`} />
               {relayer.online ? 'Relayer Live' : 'Self-Release Ready'}
@@ -1102,11 +1103,17 @@ export function MixerApp() {
                         </span>
                       </div>
                       <p className="mt-1 text-[11px] text-muted-foreground">
-                        Min fee {formatXel(minRelayerFeeForRing(effectiveRingSize), 2)} XEL · zero wallet link.
+                        Min fee {formatXel(minRelayerFeeForRing(effectiveRingSize), 2)} XEL · first successful on-chain relay earns the fee.
                       </p>
                     </button>
                   </div>
 
+                  {method === 'relayer' && (relayer.relayCount ?? 0) > 1 && (
+                    <label className="flex items-start gap-2 text-xs text-muted-foreground">
+                      <input type="checkbox" checked={race} onChange={e => setRace(e.target.checked)} />
+                      Share my signed proof and recipient with all available relays to compete for one fee.
+                    </label>
+                  )}
                   {/* Dynamic reassuring anchoring / cooldown notices */}
                   {inspected && !inspected.matched && (
                     <div className="flex items-start gap-2.5 border border-vault/40 bg-vault/10 p-3.5 text-xs leading-relaxed">
