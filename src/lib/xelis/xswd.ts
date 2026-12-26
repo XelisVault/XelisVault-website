@@ -450,6 +450,31 @@ export class XSWDClient {
     return BigInt(res ?? 0)
   }
 
+  async getTrackedAssets(): Promise<string[] | null> {
+    try {
+      const res = await this.call('wallet.get_tracked_assets')
+      if (Array.isArray(res)) {
+        return res
+          .filter((a): a is string => typeof a === 'string' && a.length > 0)
+          .map((a) => a.toLowerCase())
+      }
+      if (res && typeof res === 'object') {
+        const list = (res as { assets?: unknown }).assets
+        if (Array.isArray(list)) {
+          return list
+            .filter((a): a is string => typeof a === 'string' && a.length > 0)
+            .map((a) => a.toLowerCase())
+        }
+        return Object.keys(res)
+          .filter((k) => /^[0-9a-fA-F]{64}$/.test(k))
+          .map((k) => k.toLowerCase())
+      }
+      return []
+    } catch {
+      return null
+    }
+  }
+
   async trackAsset(asset: string): Promise<void> {
     try { await this.call('wallet.track_asset', { asset }) } catch { /* already tracked or prompt refused */ }
   }

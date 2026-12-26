@@ -132,9 +132,7 @@ export const useWallet = create<WalletState>((set, get) => {
           softError = String(e?.message || 'Could not read the wallet address')
         }
 
-        // Track custom assets so the wallet can spend received VLT / xUSD
-        await Promise.all([xswd.trackAsset(VLT_ASSET), xswd.trackAsset(XUSD_ASSET)])
-
+        // Do not auto-track 0-balance assets on connect (causes wallet glitches)
         set({ connectionType: 'xswd', connectionState: 'connected', address, error: softError })
 
         // Subscribe to balance updates (needs the 'subscribe' permission,
@@ -174,10 +172,17 @@ export const useWallet = create<WalletState>((set, get) => {
 
       if (connectionType !== 'xswd' || !address) return
       try {
+        const readSafe = async (asset: string): Promise<bigint> => {
+          try {
+            return await xswd.getBalance(asset)
+          } catch {
+            return 0n
+          }
+        }
         const [xel, vlt, xusd] = await Promise.all([
           xswd.getBalance(XEL_ASSET),
-          xswd.getBalance(VLT_ASSET),
-          xswd.getBalance(XUSD_ASSET),
+          readSafe(VLT_ASSET),
+          readSafe(XUSD_ASSET),
         ])
         set({
           xelBalance: fromAtomic(xel),

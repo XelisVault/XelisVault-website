@@ -79,6 +79,8 @@ async function sendInvoke(args: {
   params: ValueCell[]
   deposits?: Record<string, bigint>
   maxGas?: number
+  /** track this asset only after the TX confirms on-chain (positive balance) */
+  trackAssetAfter?: string
   /** extra context for the success message */
   success: string
 }): Promise<TxResult> {
@@ -106,7 +108,11 @@ async function sendInvoke(args: {
     const confirmed = await waitConfirmed(hash)
     void useMainnet.getState().refresh(true)
     void useCommunity.getState().refresh(true)
-    void useLaunchWallet.getState().refreshBalances()
+    if (confirmed && args.trackAssetAfter) {
+      await useLaunchWallet.getState().ensureAsset(args.trackAssetAfter, { afterConfirmedAcquire: true })
+    } else {
+      void useLaunchWallet.getState().refreshBalances()
+    }
     return ok(hash, confirmed ? args.success : `${args.success} — confirming on-chain…`)
   } catch (e: any) {
     const raw = e instanceof Error ? e.message : 'Transaction failed'
@@ -190,12 +196,13 @@ export function finalizeValidationTx(pid: number): Promise<TxResult> {
 }
 
 /** buy (24) — buy on the curve, attaching XEL (min 0.01 XEL). */
-export function buyCurveTx(pid: number, xelAtomic: bigint, minTokensOut: bigint): Promise<TxResult> {
+export function buyCurveTx(pid: number, xelAtomic: bigint, minTokensOut: bigint, asset?: string): Promise<TxResult> {
   return sendInvoke({
     contract: VAULT_CONTRACT,
     entryId: VAULT_ENTRIES.buy,
     params: [valU64(pid)],
     deposits: { [XEL_ASSET]: xelAtomic },
+    trackAssetAfter: asset,
     success: 'Buy sent — tokens will arrive in your wallet',
   })
 }
@@ -288,6 +295,7 @@ export function swapXelForTokenTx(asset: string, xelAtomic: bigint, minTokensOut
     params: [valHash(asset), valU64(minTokensOut)],
     deposits: { [XEL_ASSET]: xelAtomic },
     maxGas: 3_000_000,
+    trackAssetAfter: asset,
     success: 'Swap sent — tokens will arrive in your wallet',
   })
 }
@@ -325,6 +333,7 @@ export function removeLiquidityTx(
     entryId: DEX_ENTRIES.remove_liquidity,
     params: [valHash(asset), valU64(partsAtomic), valU64(minXelOut), valU64(minTokensOut)],
     maxGas: 3_000_000,
+    trackAssetAfter: asset,
     success: 'Liquidity removed — both sides paid to your wallet',
   })
 }
@@ -336,6 +345,7 @@ export function claimLpFeesTx(asset: string): Promise<TxResult> {
     entryId: DEX_ENTRIES.claim_lp_fees,
     params: [valHash(asset)],
     maxGas: 3_000_000,
+    trackAssetAfter: asset,
     success: 'Provider fees claimed',
   })
 }
@@ -385,12 +395,13 @@ export function launchCoinTx(input: LaunchCoinInput): Promise<TxResult> {
 /** buy (16) — buy REAL tokens on the bonding curve, attaching XEL.
  *  Graduation fires inside this entry when the trade crosses BOTH
  *  conditions (depth ≥ gdx AND price continuity). */
-export function buyCoinTx(cid: number, xelAtomic: bigint, minTokensOut: bigint): Promise<TxResult> {
+export function buyCoinTx(cid: number, xelAtomic: bigint, minTokensOut: bigint, asset?: string): Promise<TxResult> {
   return sendInvoke({
     contract: COMMUNITY_CONTRACT,
     entryId: COMMUNITY_ENTRIES.buy,
     params: [valU64(cid), valU64(minTokensOut)],
     deposits: { [XEL_ASSET]: xelAtomic },
+    trackAssetAfter: asset,
     success: 'Buy sent — tokens will arrive in your wallet',
   })
 }

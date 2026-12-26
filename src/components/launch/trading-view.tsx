@@ -175,11 +175,6 @@ function TradePanel({ project }: { project: Project }) {
   const owned = project.asset ? (wallet.assetBalances[project.asset] ?? 0) : 0
   const xelBalance = wallet.xelBalance ?? 0
 
-  // make sure the wallet tracks this project's asset (to read the balance)
-  useEffect(() => {
-    if (connected && project.asset) void wallet.ensureAsset(project.asset)
-  }, [connected, project.asset])
-
   const buyAmt = Math.max(0, Number(buyAmount) || 0)
   const sellAmt = Math.max(0, Number(sellAmount) || 0)
 
@@ -201,7 +196,7 @@ function TradePanel({ project }: { project: Project }) {
     setBusy(true)
     try {
       const res = side === 'buy'
-        ? await buyCurveTx(project.pid, toAtomic(buyAmt), minOut)
+        ? await buyCurveTx(project.pid, toAtomic(buyAmt), minOut, project.asset ?? undefined)
         : await sellCurveTx(project.pid, project.asset!, toAtomic(sellAmt))
       toast({
         title: res.ok ? (side === 'buy' ? 'Buy broadcast' : 'Sell broadcast') : 'Transaction failed',

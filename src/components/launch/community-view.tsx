@@ -308,10 +308,6 @@ function CoinTradePanel({ coin }: { coin: CommunityCoin }) {
   const owned = coin.asset ? (wallet.assetBalances[coin.asset] ?? 0) : 0
   const xelBalance = wallet.xelBalance ?? 0
 
-  useEffect(() => {
-    if (connected && coin.asset) void wallet.ensureAsset(coin.asset)
-  }, [connected, coin.asset])
-
   const buyAmt = Math.max(0, Number(buyAmount) || 0)
   const sellAmt = Math.max(0, Number(sellAmount) || 0)
 
@@ -343,7 +339,7 @@ function CoinTradePanel({ coin }: { coin: CommunityCoin }) {
     setBusy(true)
     try {
       const res = side === 'buy'
-        ? await buyCoinTx(coin.cid, toAtomic(buyAmt), minTokensOut)
+        ? await buyCoinTx(coin.cid, toAtomic(buyAmt), minTokensOut, coin.asset)
         : await sellCoinTx(coin.cid, coin.asset, toAtomic(sellAmt), minXelOut)
       toast({
         title: res.ok ? (side === 'buy' ? 'Buy broadcast' : 'Sell broadcast') : 'Transaction failed',
@@ -563,10 +559,6 @@ function CoinSwapPanel({ coin, setView }: {
   const connected = wallet.state === 'connected'
   const owned = coin.asset ? (wallet.assetBalances[coin.asset] ?? 0) : 0
   const xelBalance = wallet.xelBalance ?? 0
-
-  useEffect(() => {
-    if (connected && coin.asset) void wallet.ensureAsset(coin.asset)
-  }, [connected, coin.asset])
 
   const buyAmt = Math.max(0, Number(buyAmount) || 0)
   const sellAmt = Math.max(0, Number(sellAmount) || 0)

@@ -15,7 +15,6 @@ import {
   startLaunchRelaySession, type LaunchRelaySession,
 } from './xswd'
 import { useMainnet } from './mainnet-store'
-import { useCommunity } from './community-store'
 import type { XSWDState } from '@/lib/xelis/xswd'
 
 const XEL_ASSET_HEX = '0'.repeat(64)
@@ -51,8 +50,9 @@ interface LaunchWalletStore {
    *  answered). Trading NEVER needs the address — signing goes through
    *  the wallet — so its absence must never block the trade panels. */
   ensureAddress: () => Promise<void>
-  /** make sure the wallet tracks a launched asset, then read its balance */
-  ensureAsset: (asset: string) => Promise<void>
+  /** Track a launched asset ONLY when the wallet actually holds > 0 of it
+   *  (or immediately after a confirmed buy/swap/claim TX credited it). */
+  ensureAsset: (asset: string, opts?: { afterConfirmedAcquire?: boolean }) => Promise<void>
 }
 
 function toXel(v: any): number | null {
@@ -181,14 +181,21 @@ export const useLaunchWallet = create<LaunchWalletStore>((set, get) => ({
       const bal = await client.getBalance(XEL_ASSET_HEX)
       set({ xelBalance: toXel(bal) })
     } catch { /* user may skip the balance prompt */ }
-    // launched assets the wallet tracks (or that exist in the stores)
-    const assets = new Set(tracked)
-    for (const p of useMainnet.getState().projects) {
-      if (p.asset) assets.add(p.asset)
+
+    // Only read balances for assets the wallet already tracks — never
+    // query or import 0-balance community coins just because the user
+    // visited a page.
+    const walletTracked = await client.getTrackedAssets()
+    const assets = new Set<string>(tracked)
+    if (walletTracked) {
+      for (const a of walletTracked) {
+        if (a && a !== XEL_ASSET_HEX) assets.add(a)
+      }
+      if (assets.size !== tracked.size) {
+        set({ tracked: new Set(assets) })
+      }
     }
-    for (const c of useCommunity.getState().coins) {
-      if (c.asset) assets.add(c.asset)
-    }
+
     const updates: Record<string, number> = { ...get().assetBalances }
     await Promise.all(
       [...assets].map(async (asset) => {
@@ -232,15 +239,57 @@ export const useLaunchWallet = create<LaunchWalletStore>((set, get) => ({
     }
   },
 
-  ensureAsset: async (asset) => {
+  ensureAsset: async (asset, opts) => {
     const client = getLaunchXSWDClient()
     if (client.state !== 'connected' || !asset) return
+    const norm = asset.toLowerCase()
     const tracked = new Set(get().tracked)
-    if (!tracked.has(asset)) {
-      tracked.add(asset)
-      set({ tracked })
-      await client.trackAsset(asset)
+
+    // 1. Check if the wallet already tracks this asset (avoid duplicate popups)
+    const walletTracked = await client.getTrackedAssets()
+    if (walletTracked?.includes(norm)) {
+      if (!tracked.has(norm)) {
+        tracked.add(norm)
+        set({ tracked })
+      }
+      await get().refreshBalances()
+      return
     }
+
+    // 2. Only import/track if the user genuinely holds > 0 (or just
+    //    confirmed a buy/swap/claim TX on-chain).
+    if (opts?.afterConfirmedAcquire) {
+      await new Promise((r) => setTimeout(r, 1500))
+      let readableBal: bigint | null = null
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          readableBal = await client.getBalance(norm)
+          if (readableBal > 0n) break
+        } catch {
+          // Untracked asset cannot be read until tracked — proceed below
+          readableBal = null
+          break
+        }
+        await new Promise((r) => setTimeout(r, 1500))
+      }
+      if (readableBal === 0n) {
+        return
+      }
+    } else {
+      let bal: bigint | null = null
+      try {
+        bal = await client.getBalance(norm)
+      } catch {
+        bal = null
+      }
+      if (bal == null || bal <= 0n) {
+        return
+      }
+    }
+
+    await client.trackAsset(norm)
+    tracked.add(norm)
+    set({ tracked })
     await get().refreshBalances()
   },
 }))

@@ -179,10 +179,6 @@ function SwapWidget({ project }: { project: Project }) {
   const ownedToken = project.asset ? (wallet.assetBalances[project.asset] ?? 0) : 0
   const xelBalance = wallet.xelBalance ?? 0
 
-  useEffect(() => {
-    if (connected && project.asset) void wallet.ensureAsset(project.asset)
-  }, [connected, project.asset])
-
   // EXACT integer quotes (the contract's formulas)
   const xA = toAtomic(pool.xel)
   const yA = toAtomic(pool.token)
@@ -364,10 +360,6 @@ export function LpPanel({ project }: { project: Project }) {
   const addAmt = Math.max(0, Number(addAmount) || 0)
   const xelBalance = wallet.xelBalance ?? 0
   const ownedToken = project.asset ? (wallet.assetBalances[project.asset] ?? 0) : 0
-
-  useEffect(() => {
-    if (connected && pool.asset) void wallet.ensureAsset(pool.asset)
-  }, [connected, pool.asset])
 
   // Exact contract-matching ratio math (LaunchDEX.add_liquidity)
   const xelInAtomic = addAmt > 0 ? toAtomic(addAmt) : 0n
