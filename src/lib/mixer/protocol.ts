@@ -132,4 +132,5 @@ export function formatDurationTopos(topos: number): string {
 // even when the RPC is unavailable or returns cached pre-rescue data.
 export const V6_RESCUE_TX = '1b56d0b3c873892220c436bdd117073559ad377b0cd6e829b1418fe40fc0ee56'
 export const V6_READ_ONLY = MIXER_V6_CONTRACT === '6a1f7c7e99d63db0d4839b569426107d576382f4cda39ee7dc1c69fc8c6231e8'
-export const V6_WARNING = 'Emergency mode. A withdrawal can consume your note without paying you. Keep your note private and do not submit a proof.'
+export const MIXER_UPDATE = 'We’re preparing an upgrade to PrivacyMixer that will use upcoming XELIS features.'
+export const V6_WARNING = 'PrivacyMixer is unavailable while we prepare the upgrade.'

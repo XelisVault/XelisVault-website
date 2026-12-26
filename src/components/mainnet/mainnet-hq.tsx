@@ -38,7 +38,6 @@ import {
 } from './pixel-data'
 import { FONT_PIXEL, FONT_VT } from '@/lib/pixel-fonts'
 import { fetchMixerStats, type MixerStats } from '@/lib/mixer/reader'
-import { formatXel } from '@/lib/mixer/protocol'
 
 // ── CRT palette ─────────────────────────────────────────────────────
 
@@ -845,7 +844,7 @@ export function MainnetHQ() {
           </h1>
 
           <p className={cn('max-w-2xl leading-snug', FONT_VT)} style={{ fontSize: 20, color: C.steel }}>
-            PrivacyMixer V6.1 is paused. VaultLaunch and LaunchDEX are live.
+            An upgrade to PrivacyMixer is in the works. VaultLaunch and LaunchDEX are live.
             Every v1.25.0 engine is built — watch the clock &amp; explore every world below.
           </p>
 
@@ -860,12 +859,6 @@ export function MainnetHQ() {
             </span>
             <span className={cn(FONT_VT, 'tabular-nums')} style={{ fontSize: 18, color: C.paper }}>
               TOPO <span style={{ color: C.teal }}>{liveStats?.topoheight ? `#${liveStats.topoheight.toLocaleString('en-US')}` : '···'}</span>
-            </span>
-            <span className={cn(FONT_VT, 'tabular-nums')} style={{ fontSize: 18, color: C.paper }}>
-              MIXER TVL <span style={{ color: C.gold }}>{liveStats ? `${formatXel(liveStats.pendingPoolAtomic, 2)} XEL` : '···'}</span>
-            </span>
-            <span className={cn(FONT_VT, 'tabular-nums')} style={{ fontSize: 18, color: C.paper }}>
-              NOTES <span style={{ color: C.emerald }}>{liveStats ? liveStats.activeNotes : '···'}</span>
             </span>
           </div>
 
@@ -1012,7 +1005,7 @@ export function MainnetHQ() {
             <span style={{ color: C.gold }}>JUNE 2027.</span>
           </h2>
           <p className={cn('max-w-xl leading-snug', FONT_VT)} style={{ fontSize: 20, color: C.steel }}>
-            PrivacyMixer V6.1 is paused. The Launchpad is live. The rest of the v1.25.0
+            An upgrade to PrivacyMixer is in the works. The Launchpad is live. The rest of the v1.25.0
             confidential suite lands together in one drop after the external audit.
           </p>
           <div className="relative z-10 flex flex-wrap items-center justify-center gap-4">

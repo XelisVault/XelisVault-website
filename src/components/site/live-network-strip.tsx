@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { fetchMixerStats, type MixerStats } from '@/lib/mixer/reader'
-import { formatXel } from '@/lib/mixer/protocol'
 
 /**
  * Live XELIS Mainnet telemetry strip for the hero.
@@ -34,8 +33,6 @@ export function LiveNetworkStrip() {
 
   const parts = [
     stats && stats.topoheight > 0 && { label: 'Topoheight', value: `#${stats.topoheight.toLocaleString('en-US')}` },
-    stats && { label: 'Mixer TVL', value: `${formatXel(stats.pendingPoolAtomic, 2)} XEL` },
-    stats && { label: 'Active notes', value: String(stats.activeNotes) },
     { label: 'Finality', value: '5s' },
   ].filter(Boolean) as { label: string; value: string }[]
 
@@ -49,7 +46,7 @@ export function LiveNetworkStrip() {
       <Link
         href="/mixer"
         className="group flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1.5 max-w-xl"
-        aria-label="Open PrivacyMixer V6.1 mainnet telemetry"
+        aria-label="View the PrivacyMixer upgrade"
       >
         <span className="flex items-center gap-2 shrink-0">
           <span className="relative flex w-1.5 h-1.5">
@@ -57,7 +54,7 @@ export function LiveNetworkStrip() {
             <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-emerald-600" />
           </span>
           <span className="text-[9px] font-mono font-semibold uppercase tracking-[0.18em] text-emerald-800">
-            Mixer paused
+            PrivacyMixer upgrade
           </span>
         </span>
         {parts.map((p, i) => (

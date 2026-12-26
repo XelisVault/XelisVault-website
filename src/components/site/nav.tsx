@@ -40,7 +40,7 @@ const NAV_GROUPS = [
   {
     label: 'Products',
     items: [
-      { label: 'PrivacyMixer V6.1 · Emergency mode', href: '/mixer' },
+      { label: 'PrivacyMixer · Upcoming upgrade', href: '/mixer' },
       { label: 'xUSD · Stablecoin', href: '/#xusd' },
       { label: 'VLT · Governance', href: '/#vlt' },
       { label: 'StakedOracle', href: '/#oracle' },
@@ -105,7 +105,7 @@ export function Nav() {
                 <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70 animate-ping" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
               </span>
-              {isLaunched ? 'PrivacyMixer paused · VaultLaunch live' : 'Testnet launches Aug 30 · 14:00 UTC'}
+              {isLaunched ? 'PrivacyMixer upgrade · VaultLaunch live' : 'Testnet launches Aug 30 · 14:00 UTC'}
               <span className="hidden sm:inline text-ink-foreground/30">·</span>
               <span className="hidden sm:inline">XELIS BlockDAG · 5s finality</span>
               <span className="hidden md:inline text-ink-foreground/30">·</span>
@@ -412,7 +412,7 @@ export function Nav() {
                     <span className="absolute inline-flex h-full w-full rounded-full bg-primary-foreground/90 opacity-80 animate-ping" />
                     <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary-foreground" />
                   </span>
-                  PrivacyMixer V6.1 — Emergency mode
+                  PrivacyMixer · Upcoming upgrade
                 </a>
                 <a
                   href="/launch"

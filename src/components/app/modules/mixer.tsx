@@ -198,17 +198,17 @@ export function Mixer() {
       <div className="flex flex-wrap items-center justify-between gap-3 border border-emerald-400/40 bg-emerald-500/10 p-4">
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-300 font-semibold">
-            Emergency mode · PrivacyMixer V6.1
+            PrivacyMixer upgrade
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            This testnet preview runs V4. Mainnet V6.1 is in emergency mode. Do not submit a withdrawal.
+            This testnet preview runs V4. We’re preparing a mainnet upgrade with upcoming XELIS features.
           </p>
         </div>
         <a
           href="/mixer"
           className="inline-flex h-9 items-center gap-1.5 border border-vault bg-vault px-4 font-mono text-[11px] font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
         >
-          Mainnet status →
+          View update →
         </a>
       </div>
 
