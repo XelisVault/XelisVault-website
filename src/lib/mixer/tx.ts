@@ -176,6 +176,7 @@ export async function releaseMixerTx(args: ReleaseTxArgs): Promise<MixerTxResult
 export interface RelayerHealth {
   configured: boolean
   online: boolean
+  relayCount?: number
   contract?: string
   relayer_address?: string
   relayer_balance_xel?: string
@@ -209,9 +210,9 @@ export interface RelayPayload {
   not_before_topo: number
 }
 
-export async function submitViaRelayer(payload: RelayPayload): Promise<MixerTxResult> {
+export async function submitViaRelayer(payload: RelayPayload, race = false): Promise<MixerTxResult> {
   try {
-    const res = await fetch('/api/mixer/relayer', {
+    const res = await fetch(race ? '/api/mixer/relayer?race=1' : '/api/mixer/relayer', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -233,15 +234,23 @@ export async function submitViaRelayer(payload: RelayPayload): Promise<MixerTxRe
       }
     }
     const txHash = data.tx_hash || data.hash || null
-    const confirmed = txHash ? await waitConfirmed(txHash, 20) : false
+    const { checkKeyImageSpent } = await import('./reader')
+    let confirmed = false
+    for (let i = 0; txHash && i < 15; i++) {
+      await new Promise(resolve => setTimeout(resolve, 3000))
+      if (await checkKeyImageSpent(payload.key_image)) {
+        confirmed = true
+        break
+      }
+    }
     return {
       ok: Boolean(txHash),
       hash: txHash,
       confirmed,
       message: confirmed
-        ? 'Gasless relay confirmed on-chain — zero wallet link to withdrawal.'
+        ? 'Note spent on-chain. The reported transaction may differ from the winning relay.'
         : txHash
-          ? 'Relayer submitted transaction — confirming on-chain…'
+          ? 'Relay reported submission. Spend unconfirmed. Check note status before retrying.'
           : 'Relayer accepted proof.',
       explorerUrl: txHash ? explorerTxUrl(txHash) : null,
     }
