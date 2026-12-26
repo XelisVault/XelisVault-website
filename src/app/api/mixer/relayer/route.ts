@@ -33,6 +33,7 @@ export async function GET() {
   try {
     const res = await fetch(`${upstream}/health`, {
       method: 'GET',
+      headers: { 'ngrok-skip-browser-warning': '1' },
       cache: 'no-store',
       signal: ctl.signal,
     })
@@ -104,7 +105,10 @@ export async function POST(req: NextRequest) {
   try {
     const res = await fetch(`${upstream}/relay`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'ngrok-skip-browser-warning': '1',
+      },
       body: JSON.stringify(body),
       signal: ctl.signal,
     })
