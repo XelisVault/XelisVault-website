@@ -104,9 +104,9 @@ export function MainnetBand() {
         </div>
 
         <p className={cn('max-w-2xl leading-snug', FONT_VT)} style={{ fontSize: 21, color: C.steel }}>
-          Confidential lending, the private xUSD dollar, the audited PrivacyMixer and the
-          StakedOracle land together in one drop. Explore every world, every level —
-          explained plainly, no jargon walls.
+          PrivacyMixer V6.1, VaultLaunch and LaunchDEX are already live on mainnet. Confidential
+          lending, the private xUSD dollar and the StakedOracle land next in one drop — explore
+          every world, explained plainly.
         </p>
 
         {/* mini countdown + progress */}
@@ -122,11 +122,27 @@ export function MainnetBand() {
           </span>
           <span aria-hidden className="hidden h-6 w-[2px] sm:block" style={{ background: C.line }} />
           <span className={cn(FONT_PIXEL)} style={{ fontSize: 8, color: C.emerald, letterSpacing: '0.16em' }}>
-            5/7 MILESTONES CLEARED
+            6/7 MILESTONES CLEARED
           </span>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-4">
+          <Link
+            href="/mixer"
+            className={cn('inline-flex items-center gap-2 px-6 py-3.5 select-none', FONT_PIXEL)}
+            style={{
+              border: `2px solid ${C.teal}`,
+              background: C.teal,
+              color: C.void,
+              fontSize: 10,
+              boxShadow: '4px 4px 0 rgba(0,0,0,0.55)',
+              transition: 'transform 70ms steps(2), box-shadow 70ms steps(2)',
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.transform = 'translate(-2px,-2px)'; e.currentTarget.style.boxShadow = '6px 6px 0 rgba(0,0,0,0.6)' }}
+            onMouseLeave={(e) => { e.currentTarget.style.transform = 'none'; e.currentTarget.style.boxShadow = '4px 4px 0 rgba(0,0,0,0.55)' }}
+          >
+            &gt;&gt; OPEN PRIVACYMIXER V6
+          </Link>
           <Link
             href="/mainnet"
             className={cn('inline-flex items-center gap-2 px-6 py-3.5 select-none', FONT_PIXEL)}
@@ -162,7 +178,7 @@ export function MainnetBand() {
         </div>
 
         <p className={cn(FONT_VT)} style={{ fontSize: 16, color: C.dim }}>
-          VaultLaunch + LaunchDEX already trade on mainnet since 23.09.2026 — the rest ships in the June 2027 window
+          PrivacyMixer V6.1, VaultLaunch and LaunchDEX are LIVE on mainnet — the rest ships in the June 2027 window
         </p>
       </div>
 

@@ -194,6 +194,24 @@ export function Mixer() {
 
   return (
     <div className="space-y-6 max-w-3xl">
+      {/* Live Mainnet V6.1 banner */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border border-emerald-400/40 bg-emerald-500/10 p-4">
+        <div>
+          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-300 font-semibold">
+            Live on XELIS Mainnet · PrivacyMixer V6.1
+          </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            This testnet preview runs V4. For real mainnet mixing with Ristretto255 ring signatures (k=4–32), open the dedicated V6.1 app.
+          </p>
+        </div>
+        <a
+          href="/mixer"
+          className="inline-flex h-9 items-center gap-1.5 border border-vault bg-vault px-4 font-mono text-[11px] font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+        >
+          Open Mainnet Mixer →
+        </a>
+      </div>
+
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <StatCard label="XEL pool" value={formatAmount(info?.poolXel)} sub="live shared pool" loading={loading && !info} />
@@ -217,7 +235,7 @@ export function Mixer() {
                 <button
                   key={t.id}
                   onClick={() => { setTab(t.id); setTx({ state: 'idle' }); setNoteChecked(false) }}
-                  className={`flex items-center gap-1.5 rounded-none px-3.5 py-1.5 text-xs font-semibold transition-all${tab === t.id ? 'bg-vault text-background' : 'text-muted-foreground hover:text-foreground'}`}
+                  className={`flex items-center gap-1.5 rounded-none px-3.5 py-1.5 text-xs font-semibold transition-all ${tab === t.id ? 'bg-vault text-background' : 'text-muted-foreground hover:text-foreground'}`}
                 >
                   {t.label}
                 </button>
@@ -230,7 +248,7 @@ export function Mixer() {
                 <button
                   key={a}
                   onClick={() => setAsset(a)}
-                  className={`flex items-center gap-1.5 rounded-none border px-4 py-2 text-sm font-medium transition-all${
+                  className={`flex items-center gap-1.5 rounded-none border px-4 py-2 text-sm font-medium transition-all ${
                     asset === a ? 'border-vault/40 bg-vault/10' : 'border-border bg-card/40 hover:bg-card/60'
                   }`}
                 >

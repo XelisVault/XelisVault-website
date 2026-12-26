@@ -72,11 +72,24 @@ const MILESTONES = [
     date: 'Sep 23, 2026 · Live',
   },
   {
+    phase: 'Live',
+    status: 'active',
+    title: 'PrivacyMixer V6.1 — Mainnet',
+    items: [
+      'Deployed live on XELIS mainnet (contract 6a1f7c7e…31e8) — fixed-base DLEQ linkable ring signatures over Ristretto255',
+      'Merlin v3 (STROBE-128) Fiat-Shamir transcripts binding contract, denomination, recipient, fee, and ring members',
+      'Four fixed anonymity pools: 1 / 10 / 100 / 1,000 XEL with ring sizes 4–32 and uniform ~10 min cooldown',
+      '0.30% withdraw fee (hard cap 1.00%), 0% deposit fee, client-side proof generation & verification',
+      'Permissionless gasless relayer architecture + Self-Release via XSWD (0 XEL relayer fee)',
+    ],
+    date: 'Dec 2026 · Live',
+  },
+  {
     phase: 'Planned',
     status: 'pending',
     title: 'External Security Audit',
     items: [
-      'Trail of Bits / OpenZeppelin / Hacken review of the live launchpad + DEX',
+      'Trail of Bits / OpenZeppelin / Hacken review of the live launchpad + DEX + PrivacyMixer V6.1',
       'Immunefi bug bounty program',
       'Community review period',
       'Final parameter calibration from live mainnet data',
@@ -88,7 +101,6 @@ const MILESTONES = [
     status: 'pending',
     title: 'Full Protocol on Mainnet',
     items: [
-      'PrivacyMixer V5 mainnet deployment',
       'xUSD, the vault engine and the oracle stack',
       'Public mining & provider onboarding',
       'VaultChat, governance and the VLT economy',
@@ -120,7 +132,7 @@ export function Roadmap() {
           </Reveal>
           <Reveal delay={0.1}>
             <h2 className="mt-6 font-display text-4xl md:text-6xl lg:text-7xl font-medium tracking-[-0.02em] leading-[1.02]">
-              Launchpad live on mainnet.
+              Launchpad &amp; PrivacyMixer live on mainnet.
               <br />
               <span className="italic font-light text-gradient-vault">The rest follows in 2027.</span>
             </h2>
@@ -140,7 +152,7 @@ export function Roadmap() {
                       <div className="flex items-baseline gap-3 md:block">
                         <span className="text-sm font-mono text-foreground/80 tabular-nums">{m.date}</span>
                         <div className={`mt-1.5 flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.18em] ${s.text}`}>
-                          <span className={`w-1.5 h-1.5 rounded-full${s.dot}`} />
+                          <span className={`w-1.5 h-1.5 rounded-full ${s.dot}`} />
                           {m.phase}
                         </div>
                       </div>
@@ -193,7 +205,7 @@ export function CTA() {
         <Reveal>
           <div className="inline-flex items-center gap-2 rounded-none border border-ink-foreground/15 bg-ink-foreground/5 px-4 py-1.5 text-[11px] font-mono uppercase tracking-[0.2em] text-vault-soft mb-8">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            VaultLaunch is LIVE on the XELIS mainnet
+            PrivacyMixer V6.1 + VaultLaunch LIVE on XELIS Mainnet
           </div>
         </Reveal>
 
@@ -207,18 +219,24 @@ export function CTA() {
 
         <Reveal delay={0.2}>
           <p className="mt-8 max-w-2xl mx-auto text-lg md:text-xl text-ink-foreground/70 leading-relaxed">
-            The community launchpad is live on mainnet — real confidential assets,
-            locked seeds, no rug geometry. The full confidential platform follows
-            in 2027. Become a price provider, build on the SDK, or launch the
-            next community coin today.
+            PrivacyMixer V6.1 and the community launchpad are live on mainnet —
+            unlinkable Ristretto255 ring signatures, real confidential assets,
+            locked seeds, and no rug geometry. The full confidential platform
+            follows in 2027.
           </p>
         </Reveal>
 
         <Reveal delay={0.3}>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <a
+              href="/mixer"
+              className="btn-maison-primary group inline-flex h-13 items-center rounded-[2px] px-8 py-3.5 text-base font-semibold"
+            >
+              Launch PrivacyMixer V6
+            </a>
+            <a
               href="/launch"
-              className="group inline-flex h-13 items-center rounded-none bg-vault px-8 py-3.5 text-base font-semibold text-primary-foreground hover:bg-vault/90 transition-all hover:shadow-[0_12px_40px_-10px_var(--vault)]"
+              className="group inline-flex h-13 items-center rounded-[2px] border border-vault/50 bg-vault/15 px-8 py-3.5 text-base font-semibold text-vault-soft hover:bg-vault/25 transition-all"
             >
               Open the Launchpad
             </a>
@@ -252,7 +270,7 @@ export function CTA() {
         {/* Trust line */}
         <Reveal delay={0.4}>
           <div className="mt-8 text-xs font-mono text-ink-foreground/70">
-            VaultLaunch + LaunchDEX live on the XELIS mainnet since 23.09.2026 · full protocol on mainnet June–July 2027
+            PrivacyMixer V6.1 + VaultLaunch + LaunchDEX live on the XELIS mainnet · full protocol June–July 2027
           </div>
         </Reveal>
 

@@ -94,11 +94,12 @@ export function Architecture() {
           </Reveal>
           <Reveal delay={0.2}>
             <p className="mt-8 text-lg text-muted-foreground leading-relaxed">
-              One audited mixer live today — PrivacyMixer V4, mainnet-ready. The
-              51 contracts of the original suite are preserved under the v13
-              reorganization and consolidating behind it; the map below traces
-              the full legacy stack, where every byte of state is encrypted at
-              the XELIS BlockDAG level long before it ever reaches a contract.
+              PrivacyMixer V6.1 and VaultLaunch + LaunchDEX are live on the XELIS
+              mainnet today. The 51 contracts of the original suite are preserved
+              under the v13 reorganization and consolidating behind them; the map
+              below traces the full legacy stack, where every byte of state is
+              encrypted at the XELIS BlockDAG level long before it ever reaches a
+              contract.
             </p>
           </Reveal>
         </div>

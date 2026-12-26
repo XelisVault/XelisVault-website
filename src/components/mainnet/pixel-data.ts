@@ -144,19 +144,19 @@ export const WORLDS: World[] = [
     levels: [
       {
         id: 'mixer',
-        name: 'PrivacyMixer V4',
+        name: 'PrivacyMixer V6.1',
         sprite: 'mixer',
-        status: 'audited',
+        status: 'live',
         progress: 1,
-        hook: 'The audited confidential mixer — first to land',
+        hook: 'Ring Dead-Drop privacy mixer — live on mainnet',
         what:
-          'Deposits enter a shared pool, withdrawals leave from a fresh address with no on-chain link between them. This is the one contract already cleared by audit and mainnet-ready — expect it early in the drop.',
+          'Deposits commit only a fresh Ristretto255 public key P = x·G into shared XEL pools (1, 10, 100, 1,000 XEL). Withdrawals prove membership with a fixed-base DLEQ linkable ring signature and Merlin v3 transcript verified natively on XELIS mainnet.',
         youWill: [
-          'Deposit XEL or xUSD in fixed denominations',
-          'Withdraw to a fresh address — untraceable by design',
-          'Prove pool membership without revealing which deposit is yours',
+          'Deposit XEL into 1 / 10 / 100 / 1,000 XEL anonymity pools',
+          'Withdraw to a fresh address with zero sender link (ring 4–32)',
+          'Use Self-Release (0 XEL fee) or permissionless gasless relayers',
         ],
-        facts: ['AUDITED ✓', 'FIXED DENOMS', '0 LINKABLE POINTS'],
+        facts: ['LIVE ON MAINNET', '1 / 10 / 100 / 1,000 XEL', 'RISTRETTO255 RING 4–32'],
       },
       {
         id: 'auctions',

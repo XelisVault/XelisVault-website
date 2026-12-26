@@ -68,25 +68,26 @@ export function Hero() {
           {/* LEFT: the statement */}
           <div className="text-center lg:text-left flex flex-col items-center lg:items-start">
             {/* Live badge */}
-            <motion.div
+            <motion.a
+              href="/mixer"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.2 }}
-              className={`inline-flex items-center gap-2 px-4 py-1.5 text-[11px] font-mono uppercase tracking-[0.18em] mb-7 ${
+              className={`inline-flex items-center gap-2.5 border px-4 py-1.5 text-[11px] font-mono uppercase tracking-[0.16em] mb-7 transition-colors ${
                 isLaunched
-                  ? 'text-emerald-800'
-                  : 'text-muted-foreground'
+                  ? 'border-emerald-700/20 bg-emerald-50/80 text-emerald-800 hover:border-emerald-700/40'
+                  : 'border-border bg-card/70 text-muted-foreground'
               }`}
             >
               <motion.span
                 animate={{ opacity: [0.4, 1, 0.4] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
-                className={`w-1.5 h-1.5 rounded-full${isLaunched ? 'bg-emerald-500' : 'bg-vault'}`}
+                className={`w-1.5 h-1.5 rounded-full ${isLaunched ? 'bg-emerald-500' : 'bg-vault'}`}
               />
               {isLaunched
-                ? 'VaultLaunch live on mainnet · since 23.09.2026'
+                ? 'PrivacyMixer V6.1 + VaultLaunch · LIVE on Mainnet'
                 : 'v13 · 1 audited mixer live · core in consolidation'}
-            </motion.div>
+            </motion.a>
 
             {/* Headline: the private-bank statement */}
             <motion.h1
@@ -127,42 +128,41 @@ export function Hero() {
               </motion.div>
             )}
 
-            {/* CTA row: the MAINNET launchpad is THE action — gold, pulsing,
-                unmistakably above the quiet testnet preview link */}
+            {/* CTA row: PrivacyMixer V6.1 primary + Launchpad secondary */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: isLaunched ? 0.75 : 1 }}
-              className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-x-7 gap-y-4"
+              className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-3.5"
             >
               <motion.a
-                href="/launch"
-                whileHover={{ scale: 1.03 }}
+                href="/mixer"
+                whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="group relative inline-flex h-12 items-center gap-3 rounded-none bg-vault px-7 text-sm font-semibold text-primary-foreground transition-shadow duration-300 hover:shadow-[0_16px_48px_-12px_var(--vault)] overflow-hidden"
+                className="btn-maison-primary group relative inline-flex h-12 items-center gap-3 rounded-[2px] px-7 text-sm font-semibold overflow-hidden"
               >
-                {/* sheen sweep */}
                 <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-primary-foreground/15 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="absolute inline-flex h-full w-full rounded-full bg-primary-foreground/90 opacity-80 animate-ping" />
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary-foreground" />
                 </span>
-                <span>Open the Launchpad</span>
+                <span>Launch PrivacyMixer V6</span>
                 <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] bg-primary-foreground/20 px-1.5 py-[3px] rounded-[2px]">
-                  Mainnet · Live
+                  New · Mainnet
                 </span>
                 <span className="font-mono transition-transform group-hover:translate-x-1">→</span>
               </motion.a>
-              <button
-                type="button"
-                onClick={() => openApp()}
-                className="group inline-flex items-center gap-2 text-sm font-medium text-foreground/55 hover:text-foreground transition-colors"
-                title="Protocol preview modules — the rest ships to mainnet June–July 2027"
+              <motion.a
+                href="/launch"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="btn-maison-ink group inline-flex h-12 items-center gap-2.5 rounded-[2px] px-6 text-sm font-semibold"
               >
-                <span className="border-b border-foreground/25 group-hover:border-foreground transition-colors pb-0.5">
-                  Testnet app · protocol preview
+                <span>Open the Launchpad</span>
+                <span className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] bg-emerald-400/20 text-emerald-300 px-1.5 py-[3px] rounded-[2px]">
+                  Live
                 </span>
-              </button>
+              </motion.a>
               <a
                 href="#protocol"
                 className="group inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-vault transition-colors"
@@ -171,6 +171,16 @@ export function Hero() {
                   Explore the Protocol
                 </span>
               </a>
+              <button
+                type="button"
+                onClick={() => openApp()}
+                className="group inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.12em] text-foreground/55 hover:text-foreground transition-colors"
+                title="Protocol preview modules — the rest ships to mainnet June–July 2027"
+              >
+                <span className="border-b border-foreground/20 group-hover:border-foreground transition-colors pb-0.5">
+                  Testnet preview
+                </span>
+              </button>
             </motion.div>
 
             {/* Live network figures: a discreet editorial ticker, no boxes */}
@@ -218,12 +228,12 @@ export function Hero() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 1.3 }}
-          className="mt-16 md:mt-20 border-t border-b border-foreground/10 grid grid-cols-2 md:grid-cols-5"
+          className="mt-16 md:mt-20 border-t border-b border-foreground/12 grid grid-cols-2 md:grid-cols-5 md:divide-x md:divide-foreground/10"
         >
-          <Figure value={1} label="Audited Contract" sub="PrivacyMixer V4 · live" />
-          <Figure value={51} label="Legacy Contracts" sub="Consolidating · v13" />
-          <Figure value={5} suffix="s" label="Block Time" sub="XELIS BlockDAG" />
-          <Figure value={200} suffix="%" label="Min Collateral" sub="VaultEngine" />
+          <Figure value={2} label="Mainnet Suites Live" sub="PrivacyMixer V6.1 + VaultLaunch" />
+          <Figure value={4} label="Anonymity Pools" sub="1 · 10 · 100 · 1,000 XEL" />
+          <Figure value={32} label="Max Ring Size" sub="Ristretto255 · Merlin v3" />
+          <Figure value={5} suffix="s" label="Block Finality" sub="XELIS BlockDAG" />
           <Figure value={0} label="Linkable Data Points" sub="Encrypted by default" delay={0.15} />
         </motion.div>
       </div>

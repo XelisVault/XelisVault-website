@@ -9,6 +9,7 @@ import { SoundToggle } from '@/components/site/launch-audio'
 import { useSide } from '@/lib/side-store'
 
 const LINKS = [
+  { label: 'PrivacyMixer', href: '/mixer', live: true },
   { label: 'Explorer', href: '/explorer', live: true },
   { label: 'Vision', href: '/#vision' },
   { label: 'Protocol', href: '/#protocol' },
@@ -40,6 +41,7 @@ const NAV_GROUPS = [
   {
     label: 'Products',
     items: [
+      { label: 'PrivacyMixer V6.1 · LIVE Mainnet', href: '/mixer' },
       { label: 'xUSD · Stablecoin', href: '/#xusd' },
       { label: 'VLT · Governance', href: '/#vlt' },
       { label: 'StakedOracle', href: '/#oracle' },
@@ -122,12 +124,16 @@ export function Nav() {
                 <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70 animate-ping" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
               </span>
-              {isLaunched ? 'VaultLaunch is LIVE on mainnet · since 23.09.2026' : 'Testnet launches Aug 30 · 14:00 UTC'}
+              {isLaunched ? 'PrivacyMixer V6.1 + VaultLaunch LIVE on mainnet' : 'Testnet launches Aug 30 · 14:00 UTC'}
               <span className="hidden sm:inline text-ink-foreground/30">·</span>
               <span className="hidden sm:inline">XELIS BlockDAG · 5s finality</span>
               <span className="hidden md:inline text-ink-foreground/30">·</span>
-              <a href="/launch" className="hidden md:inline text-vault-soft hover:text-vault transition-colors uppercase tracking-[0.14em]">
-                Open the launchpad →
+              <a href="/mixer" className="hidden md:inline text-emerald-300 hover:text-emerald-200 transition-colors uppercase tracking-[0.14em]">
+                Launch PrivacyMixer →
+              </a>
+              <span className="hidden lg:inline text-ink-foreground/30">·</span>
+              <a href="/launch" className="hidden lg:inline text-vault-soft hover:text-vault transition-colors uppercase tracking-[0.14em]">
+                Launchpad →
               </a>
             </div>
             <nav className="flex items-center gap-4" aria-label="Utility">
@@ -178,6 +184,18 @@ export function Nav() {
             </a>
 
             <nav className="hidden lg:flex items-center gap-1" aria-label="Main">
+              {/* Live PrivacyMixer, direct link */}
+              <a
+                href="/mixer"
+                className="relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] text-[13px] font-semibold text-emerald-800 bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-700/15 transition-colors mr-1"
+              >
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75 animate-ping" />
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-600" />
+                </span>
+                PrivacyMixer
+              </a>
+
               {/* Live Explorer, direct link */}
               <a
                 href="/explorer"
@@ -199,7 +217,7 @@ export function Nav() {
                   onMouseLeave={() => setOpenGroup(null)}
                 >
                   <button
-                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-none text-[13px] font-medium transition-colors${
+                    className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-none text-[13px] font-medium transition-colors ${
                       openGroup === g.label
                         ? 'text-foreground bg-foreground/6'
                         : 'text-foreground/70 hover:text-foreground hover:bg-foreground/4'
@@ -242,7 +260,7 @@ export function Nav() {
                 onMouseLeave={() => setResourcesOpen(false)}
               >
                 <button
-                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-none text-[13px] font-medium transition-colors${
+                  className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-none text-[13px] font-medium transition-colors ${
                     resourcesOpen
                       ? 'text-foreground bg-foreground/6'
                       : 'text-foreground/70 hover:text-foreground hover:bg-foreground/4'
@@ -329,7 +347,7 @@ export function Nav() {
               {/* THE mainnet call-to-action — gold, pulsing, unmistakable */}
               <a
                 href="/launch"
-                className="inline-flex h-9 items-center gap-2 rounded-none bg-vault px-3.5 sm:px-4 text-[13px] font-semibold text-primary-foreground transition-all hover:bg-vault/90 hover:shadow-[0_10px_32px_-8px_var(--vault)]"
+                className="btn-maison-primary inline-flex h-9 items-center gap-2 rounded-[2px] px-3.5 sm:px-4 text-[13px] font-semibold"
               >
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="absolute inline-flex h-full w-full rounded-full bg-primary-foreground/90 opacity-80 animate-ping" />
@@ -405,16 +423,23 @@ export function Nav() {
               ))}
 
               <div className="flex flex-col gap-3 mt-8 mb-12">
-                {/* Mainnet first — the gold action */}
+                {/* Mainnet first — PrivacyMixer + VaultLaunch */}
                 <a
-                  href="/launch"
+                  href="/mixer"
                   onClick={() => setOpen(false)}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-none bg-vault text-[15px] font-semibold text-primary-foreground"
+                  className="btn-maison-primary inline-flex h-12 items-center justify-center gap-2 rounded-[2px] text-[15px] font-semibold"
                 >
                   <span className="relative flex h-1.5 w-1.5">
                     <span className="absolute inline-flex h-full w-full rounded-full bg-primary-foreground/90 opacity-80 animate-ping" />
                     <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary-foreground" />
                   </span>
+                  PrivacyMixer V6.1 — Mainnet LIVE
+                </a>
+                <a
+                  href="/launch"
+                  onClick={() => setOpen(false)}
+                  className="btn-maison-ink inline-flex h-12 items-center justify-center gap-2 rounded-[2px] text-[15px] font-semibold"
+                >
                   Launchpad — Mainnet LIVE
                 </a>
                 <a

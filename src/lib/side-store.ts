@@ -99,6 +99,15 @@ export function isLaunchPreviewPath(): boolean {
   }
 }
 
+export function isMixerPath(): boolean {
+  try {
+    return typeof window !== 'undefined'
+      && window.location.pathname.replace(/\/+$/, '') === '/mixer'
+  } catch {
+    return false
+  }
+}
+
 /**
  * Crawlers and social preview bots never see the entry ritual: their job is
  * to read the page content, so the gate stays closed for them. The page
@@ -144,7 +153,7 @@ export const useSide = create<SideState>((set) => ({
     }
     // The VaultLaunch private preview: opened with an access key, straight
     // to the application. No side gate, no ritual (the app has its own).
-    if (isLaunchPreviewPath()) {
+    if (isLaunchPreviewPath() || isMixerPath()) {
       writeSessionSide('xelis')
       set({ side: 'xelis', gateOpen: false, hydrated: true })
       return

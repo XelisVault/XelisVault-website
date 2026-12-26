@@ -153,7 +153,7 @@ const CATEGORIES: Category[] = [
     name: 'Privacy',
     color: 'vault',
     contracts: [
-      { name: 'PrivacyMixer', file: 'contracts/mixer/PrivacyMixerV4.slx', desc: 'Recipient-bound bearer notes in a shared XEL pool · Merkle tree depth 20 · 10/100/1000 XEL denominations · 0.3% withdraw fee (V4, protocol v13)', phase: 'core' },
+      { name: 'PrivacyMixerV6', file: 'contracts/mixer/PrivacyMixerV6.slx', desc: 'LIVE on mainnet (6a1f7c7e…) · Ring Dead-Drop · Ristretto255 DLEQ linkable ring signatures (k=4–32) · Merlin v3 · 1/10/100/1,000 XEL pools · 0.30% withdraw fee', phase: 'core' },
     ],
   },
   {
