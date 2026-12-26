@@ -862,6 +862,19 @@ export function MixerApp() {
                           View TX {shortHash(depositTx.hash, 10)} on Explorer <ArrowUpRight className="h-3 w-3" />
                         </a>
                       )}
+                      {depositTx.ok && (
+                        <div className="mt-3 flex items-start gap-2.5 border border-vault/40 bg-vault/10 p-3 text-[11px] leading-relaxed text-foreground/90">
+                          <Clock className="h-4 w-4 shrink-0 mt-0.5 text-vault" />
+                          <div>
+                            <div className="font-semibold text-vault">
+                              Mandatory Privacy Cooldown (~{stats ? formatDurationTopos(stats.cooldownTopos) : '10m'} · {stats?.cooldownTopos ?? 120} blocks)
+                            </div>
+                            <p className="mt-1 font-sans text-muted-foreground">
+                              Your funds are safely anchored on-chain. Wait ~{stats ? formatDurationTopos(stats.cooldownTopos) : '10 minutes'} ({stats?.cooldownTopos ?? 120} blocks) before withdrawing so your deposit blends into the anonymity set. Withdraw will stay locked until the countdown ends — this is normal and protects your privacy.
+                            </p>
+                          </div>
+                        </div>
+                      )}
                     </motion.div>
                   )}
                 </div>
@@ -927,6 +940,17 @@ export function MixerApp() {
                       Paste your <code className="font-mono text-vault">xvmix6:</code> backup token, upload its JSON file, or paste a raw 64-hex secret scalar.
                       The ring proof is generated and verified locally in your browser.
                     </p>
+                    <div className="mt-3 flex items-start gap-2.5 border border-vault/35 bg-vault/8 p-3.5 text-xs leading-relaxed">
+                      <Clock className="h-4 w-4 shrink-0 mt-0.5 text-vault" />
+                      <div>
+                        <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-vault">
+                          Just deposited? Please wait ~{stats ? formatDurationTopos(stats.cooldownTopos) : '10 minutes'} before withdrawing.
+                        </div>
+                        <p className="mt-1 text-muted-foreground">
+                          New deposits take ~10–15s to anchor on the BlockDAG, followed by a mandatory {stats?.cooldownTopos ?? 120}-block (~{stats ? formatDurationTopos(stats.cooldownTopos) : '10 min'}) privacy cooldown. Your funds are safe — withdrawal unlocks automatically once the cooldown completes.
+                        </p>
+                      </div>
+                    </div>
                   </div>
 
                   {/* Note input */}
@@ -1083,6 +1107,59 @@ export function MixerApp() {
                     </button>
                   </div>
 
+                  {/* Dynamic reassuring anchoring / cooldown notices */}
+                  {inspected && !inspected.matched && (
+                    <div className="flex items-start gap-2.5 border border-vault/40 bg-vault/10 p-3.5 text-xs leading-relaxed">
+                      <Clock className="h-4 w-4 shrink-0 mt-0.5 text-vault" />
+                      <div>
+                        <div className="font-mono text-[11px] font-semibold text-vault">
+                          Deposit not found on-chain yet?
+                        </div>
+                        <p className="mt-1 text-muted-foreground">
+                          If you just deposited, wait 10–15 seconds for BlockDAG confirmation and click <strong>Inspect Note On-Chain</strong> again. Your funds are safe.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {inspected && inspected.matched && !inspected.spent && !inspected.isCooldownDone && (() => {
+                    const cooldownTotal = stats?.cooldownTopos || 120
+                    const pct = Math.max(4, Math.min(100, ((cooldownTotal - inspected.remainingTopos) / cooldownTotal) * 100))
+                    return (
+                      <div className="border border-vault/50 bg-vault/10 p-4 space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 font-mono text-xs font-semibold text-vault">
+                            <Clock className="h-4 w-4 shrink-0" />
+                            <span>Your funds are safe on-chain — Privacy Cooldown active</span>
+                          </div>
+                          <span className="border border-vault/40 bg-background/60 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-vault tabular-nums">
+                            {inspected.remainingTopos} blocks left (~{formatDurationTopos(inspected.remainingTopos)})
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full bg-background/80 overflow-hidden">
+                          <div
+                            className="h-full bg-vault transition-all duration-500"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <p className="flex-1 min-w-[220px] text-[11px] leading-relaxed text-foreground/85">
+                            Every deposit waits ~{formatDurationTopos(cooldownTotal)} ({cooldownTotal} blocks) so withdrawals cannot be correlated by timing. Everything is working normally — click Refresh once the countdown reaches 0.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => void handleInspectWithdraw()}
+                            disabled={inspecting}
+                            className="inline-flex h-8 shrink-0 items-center gap-1.5 border border-vault/60 bg-background/70 px-3 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-vault hover:bg-vault hover:text-primary-foreground transition-colors disabled:opacity-45"
+                          >
+                            <RefreshCw className={`h-3 w-3 ${inspecting ? 'animate-spin' : ''}`} />
+                            Refresh
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })()}
+
                   {/* Action buttons */}
                   <div className="flex flex-wrap gap-2.5">
                     <button
@@ -1094,6 +1171,10 @@ export function MixerApp() {
                       {withdrawBusy ? (
                         <>
                           <RefreshCw className="h-4 w-4 animate-spin" /> Generating proof & sending…
+                        </>
+                      ) : inspected && inspected.matched && !inspected.spent && !inspected.isCooldownDone ? (
+                        <>
+                          <Clock className="h-4 w-4" /> Cooldown Active · Wait ~{formatDurationTopos(inspected.remainingTopos)}
                         </>
                       ) : method === 'relayer' ? (
                         <>
@@ -1179,15 +1260,27 @@ export function MixerApp() {
                             {inspected.spent ? 'Already spent' : 'Unspent'}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-muted-foreground">Cooldown</span>
-                          <span className={inspected.isCooldownDone ? 'text-emerald-400' : 'text-vault'}>
-                            {inspected.matched
-                              ? inspected.isCooldownDone
-                                ? 'Unlocked'
-                                : `${inspected.remainingTopos} topos (~${formatDurationTopos(inspected.remainingTopos)})`
-                              : '—'}
-                          </span>
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-muted-foreground">Cooldown</span>
+                            <span className={inspected.isCooldownDone ? 'text-emerald-400' : 'text-vault'}>
+                              {inspected.matched
+                                ? inspected.isCooldownDone
+                                  ? 'Unlocked'
+                                  : `${inspected.remainingTopos} topos (~${formatDurationTopos(inspected.remainingTopos)})`
+                                : '—'}
+                            </span>
+                          </div>
+                          {inspected.matched && !inspected.isCooldownDone && (
+                            <div className="h-1 w-full bg-background/80 overflow-hidden">
+                              <div
+                                className="h-full bg-vault transition-all duration-500"
+                                style={{
+                                  width: `${Math.max(4, Math.min(100, (((stats?.cooldownTopos || 120) - inspected.remainingTopos) / (stats?.cooldownTopos || 120)) * 100))}%`,
+                                }}
+                              />
+                            </div>
+                          )}
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-muted-foreground">Public key</span>
