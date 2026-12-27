@@ -1,0 +1,12 @@
+{
+  "auth": {
+    "kty": "OKP",
+    "crv": "Ed25519",
+    "x": "KANZP804fs2oxqVJooF9gAKLd1tdHsethYCLHsUfjQE"
+  },
+  "box": {
+    "kty": "RSA",
+    "n": "0vDFg1uwzIex2AZCB94VPZ1-mTf90rSAk9n-URtZF_E9cbC9Q80BqQ4g1h6vB6Dzx7WqtOQdmJx_rIrrRDFrMv_-GKxedf-nmWJSsecfHaFhE42rps6GMJTqEkqtMBSxTc0sJ7fd3DrCmhzB2lsrupyVrEt165Ws5QyVcyb_CJ9x9zBv8TAeLNBFqkplt-eME8I8wFVq4J8QZZQifkJuY0bpGiiCBZQkdIeodqouoQXV4lRiMgWt-HeDZQXd9doDy956wNL2WjkE8oClC_mXZkzrzpK_67pOB3eI7Jsy9pS9lAwQzbnnc-IvFldrDEFFsVUtdPJfU6L7ipirVt3c24g2uThANmZLrV-B3-5Nu-rX6PImWZzwuRW5MXf0z8L2t5NwBTofg67HsrpO5_qFW871LJy9hr2hUsvxmAecLRQZFhcYaAtgRhqpN6t7ZA90VkMokk8jBVnT39J7PRv7rLAy48v_gQhiAY-t9SW12JkfQVpnRLsTznJ4Sqa5_Hvh",
+    "e": "AQAB"
+  }
+}
