@@ -27,11 +27,18 @@ export async function plan(note: Note) {
   return {stats,notes,eligible,own,size,reason}
 }
 
-export async function buildProof(note: Note, recipient: string, fee: number, reviewedSize: number) {
+export async function buildProof(note: Note, recipient: string, fee: number, size: number, reviewedEmergency: boolean) {
   if (!isValidXelisAddress(recipient) || recipient !== recipient.toLowerCase()) throw Error('Enter a valid lowercase mainnet address.')
-  const {stats, notes, eligible, own, size, reason} = await plan(note)
+  const {stats, notes, eligible, own, size: available, reason} = await plan(note)
   if (reason) throw Error(reason)
-  if (size !== reviewedSize || (stats.emode && fee)) throw Error('Pool changed. Reopen the note and review the payout.')
+  // Additional eligible deposits must not change the ring or fee the user approved.
+  if (stats.emode !== reviewedEmergency || (stats.emode && fee))
+    throw Error('Withdrawal mode changed. Refresh eligibility and review the payout.')
+  if (!Number.isInteger(size) || size < 1 || size > available ||
+      (size < MIN_RING_SIZE && !stats.emode && notes.length >= MIN_RING_SIZE))
+    throw Error('The selected ring is no longer available. Refresh eligibility and review the payout.')
+  if (fee !== 0 && fee !== Number(minRelayerFeeForRing(size)))
+    throw Error('Relay reward mismatch. Review the payout.')
   const ringIndices = selectDecoys(notes.length, own, size, eligible)
   const input = {denomIdx:note.pool,recipientAddress:recipient,ringIndices,
     ringPksHex:ringIndices.map(i=>notes[i].pkHex), relayerFee:BigInt(fee),notBeforeTopo:0}

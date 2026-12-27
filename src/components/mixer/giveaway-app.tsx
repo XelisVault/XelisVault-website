@@ -357,6 +357,7 @@ function ChallengeCard({
           )}
           {unlocked && (
             <InlineClaimPanel
+              publicPrize
               note={unlocked.note}
               stats={stats}
               health={health}
@@ -390,11 +391,13 @@ function ChallengeCard({
 }
 
 function NoteVerifierPanel({
+  prizes,
   stats,
   health,
   onStatusUpdate,
   onRefresh,
 }: {
+  prizes: GiveawayChallenge[]
   stats: MixerStats | null
   health: RelayerHealth
   onStatusUpdate: (normKey: string, status: SpentStatus) => void
@@ -609,6 +612,8 @@ function NoteVerifierPanel({
           )}
           {fileRes && !fileRes.spent && (
             <InlineClaimPanel
+              key={fileRes.nullifier}
+              publicPrize={prizes.some(c => c.spentKey === fileRes.nullifier)}
               note={fileRes.note}
               stats={stats}
               health={health}
@@ -977,6 +982,7 @@ export function GiveawayApp() {
       </section>
 
       <NoteVerifierPanel
+        prizes={challenges}
         stats={stats}
         health={health}
         onStatusUpdate={handleStatusUpdate}

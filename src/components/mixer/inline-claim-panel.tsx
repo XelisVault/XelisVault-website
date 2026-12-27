@@ -1,5 +1,6 @@
 'use client'
 
+import { RelaySize } from './relay-size'
 import { useEffect, useId, useRef, useState } from 'react'
 import { ArrowUpRight, Download, RefreshCw, Send, Wallet, FileJson } from 'lucide-react'
 import type { Note } from '@/lib/mixer/backup'
@@ -46,6 +47,7 @@ export function InlineClaimPanel({
   stats,
   health,
   initialReview = null,
+  publicPrize = false,
   onSpent,
   onDownload,
   onClose,
@@ -53,6 +55,7 @@ export function InlineClaimPanel({
   note: Note
   stats: MixerStats | null
   health: RelayerHealth
+  publicPrize?: boolean
   initialReview?: Awaited<ReturnType<typeof plan>> | null
   onSpent?: (nullifier: string) => void
   onDownload?: () => void
@@ -78,6 +81,7 @@ export function InlineClaimPanel({
   const [reviewError, setReviewError] = useState('')
   const [recipient, setRecipient] = useState('')
   const [recipientError, setRecipientError] = useState('')
+  const [ringLimit, setRingLimit] = useState<number | null>(publicPrize ? 4 : null)
   const [method, setMethod] = useState<ClaimMethod>(canRelay ? 'relay' : 'self')
   const [race, setRace] = useState(false)
   const [accepted, setAccepted] = useState(false)
@@ -117,12 +121,14 @@ export function InlineClaimPanel({
   useEffect(() => {
     if (!canRelay && method === 'relay') {
       setMethod('self')
+      setAccepted(false)
       setRace(false)
     }
   }, [canRelay, method])
 
   const blocked = !stats || !stats.solvencyOk || V6_READ_ONLY
-  const size = review?.size ?? 0
+  const available = review?.size ?? 0
+  const size = method === 'self' ? available : Math.min(available, ringLimit ?? available)
   const fee = method === 'self' ? 0 : Number(minRelayerFeeForRing(size))
   const protocolFeeAtomic = (DENOMS[note.pool].atomic * 3n) / 1000n
   const payoutAtomic = DENOMS[note.pool].atomic - protocolFeeAtomic - BigInt(fee)
@@ -154,7 +160,7 @@ export function InlineClaimPanel({
     )
 
     try {
-      const payload = await buildProof(note, cleanAddr, fee, size)
+      const payload = await buildProof(note, cleanAddr, fee, size, review.stats.emode)
       if (method === 'export') {
         downloadProof(
           new Blob([JSON.stringify(payload)], { type: 'application/json' }),
@@ -414,6 +420,9 @@ export function InlineClaimPanel({
               </label>
             </fieldset>
 
+            {method !== 'self' && (
+              <RelaySize available={available} size={size} onChange={(n) => { setRingLimit(n); setAccepted(false) }} />
+            )}
             {method === 'relay' && (health.relayCount ?? 0) > 1 && (
               <label className="flex items-center gap-2 text-xs text-foreground/90">
                 <input

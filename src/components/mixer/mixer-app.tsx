@@ -1,5 +1,6 @@
 'use client'
 
+import { RelaySize } from './relay-size'
 import { useEffect, useRef, useState } from 'react'
 import { ContractData, Overview, Totals } from './dashboard'
 import { MixerHeader } from './mixer-header'
@@ -51,6 +52,7 @@ export function MixerApp({ children }: { children: React.ReactNode }) {
   const [restored, setRestored] = useState<Note | null>(null)
   const [review, setReview] = useState<Awaited<ReturnType<typeof plan>> | null>(null)
   const [recipient, setRecipient] = useState('')
+  const [ringLimit, setRingLimit] = useState<number | null>(null)
   const [method, setMethod] = useState('self')
   const [race, setRace] = useState(false)
   const [accepted, setAccepted] = useState(false)
@@ -104,7 +106,7 @@ export function MixerApp({ children }: { children: React.ReactNode }) {
   function clear() {
     setMessage(''); setHash(''); setDraft(null); setPassword(''); setRepeat(''); setRestored(null)
     setShowPassword(false)
-    setFile(null); setReview(null); setAccepted(false); setProof(null); setSubmitted(false)
+    setFile(null); setRingLimit(null); setReview(null); setAccepted(false); setProof(null); setSubmitted(false)
     setRecipient(''); setMethod('self'); setRace(false); setReset((n) => n + 1)
   }
 
@@ -185,12 +187,13 @@ export function MixerApp({ children }: { children: React.ReactNode }) {
     }
   }
 
-  const size = review?.size ?? 0
+  const available = review?.size ?? 0
+  const size = method === 'self' ? available : Math.min(available, ringLimit ?? available)
   const fee = method === 'self' ? 0 : Number(minRelayerFeeForRing(size))
 
   async function withdraw() {
     if (!restored || !review || review.reason || !accepted) return
-    const payload = await buildProof(restored, recipient, fee, size)
+    const payload = await buildProof(restored, recipient, fee, size, review.stats.emode)
     if (method === 'export') {
       download(new Blob([JSON.stringify(payload)], { type: 'application/json' }), 'xelis-relay-proof.json')
       setMessage('Proof exported. Anyone with this file can submit the signed payout. Check the note before retrying.')
@@ -211,7 +214,7 @@ export function MixerApp({ children }: { children: React.ReactNode }) {
         type="file"
         accept={relay ? '.json' : '.xv62'}
         onChange={(e) => {
-          setFile(e.target.files?.[0] ?? null); setRestored(null); setReview(null); setProof(null); setAccepted(false); setMessage('')
+          setRingLimit(null); setFile(e.target.files?.[0] ?? null); setRestored(null); setReview(null); setProof(null); setAccepted(false); setMessage('')
         }}
       />
     </label>
@@ -435,6 +438,9 @@ export function MixerApp({ children }: { children: React.ReactNode }) {
                               <option disabled={stats?.emode} value="export">Export signed proof for an operator</option>
                             </select>
                           </label>
+                          {method !== 'self' && (
+                            <RelaySize available={available} size={size} onChange={(n) => { setRingLimit(n); setAccepted(false) }} />
+                          )}
                           {method === 'relay' && (health.relayCount ?? 0) > 1 && (
                             <label className="flex items-center gap-2 text-sm">
                               <input type="checkbox" className="size-4 accent-vault" checked={race} onChange={(e) => setRace(e.target.checked)} />
