@@ -1,7 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, LockKeyhole, RefreshCw, Wallet } from 'lucide-react'
+import Link from 'next/link'
+import { ContractData, Overview, Totals } from './dashboard'
+import { Download, Upload, Layers, ArrowUpRight, LockKeyhole, RefreshCw } from 'lucide-react'
 import { DENOMS, V6_READ_ONLY, explorerTxUrl, formatXel, gasForRing, minRelayerFeeForRing } from '@/lib/mixer/protocol'
 import { openNote, sealNote, type Note, type Pool } from '@/lib/mixer/backup'
 import { keygen, isValidXelisAddress } from '@/lib/mixer/crypto'
@@ -9,9 +11,9 @@ import { fetchMixerStats, type MixerStats } from '@/lib/mixer/reader'
 import { connectMixer, mixerClient, invoke, execution, fetchRelayerHealth, submitViaRelayer, type RelayerHealth, type RelayPayload } from '@/lib/mixer/tx'
 import { buildProof, plan, verifySubmission } from '@/lib/mixer/withdraw'
 
-const primary = 'inline-flex min-h-11 items-center justify-center gap-2 bg-foreground text-background px-5 py-3 text-sm font-semibold disabled:opacity-40 enabled:hover:bg-vault enabled:cursor-pointer'
-const field = 'mt-2 block min-w-0 w-full border border-foreground/25 bg-background px-3 py-3 text-base focus:outline-vault file:mr-3 file:font-semibold'
-const caption = 'font-mono text-[11px] uppercase tracking-widest text-muted-foreground'
+const primary = 'inline-flex min-h-11 items-center justify-center gap-2 mx-gold font-display px-4 py-2 text-base font-semibold disabled:opacity-55 enabled:cursor-pointer'
+const field = 'mt-2 block min-w-0 w-full rounded-md border border-foreground/25 bg-background px-3 py-3 text-base focus:outline-vault file:mr-3 file:font-semibold'
+const icons = [Download,Upload,Layers]
 const tabs = ['Deposit','Withdraw','Run a relay'] as const
 const short = (s:string) => s.slice(0,10)+'…'+s.slice(-6)
 const label = (n:bigint) => formatXel(n,8)+' XEL'
@@ -25,7 +27,9 @@ function download(data:Blob, filename:string) {
   setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
 
-export function MixerApp(){
+export function MixerApp({children}:{children:React.ReactNode}){
+  const [loading,setLoading]=useState(true)
+  const latest=useRef(0)
   const [tab,setTab]=useState<typeof tabs[number]>('Deposit')
   const [stats,setStats]=useState<MixerStats|null>(null)
   const [health,setHealth]=useState<RelayerHealth>({configured:false,online:false})
@@ -50,7 +54,16 @@ export function MixerApp(){
   const [reset,setReset]=useState(0)
 
   async function refresh(){
-    await Promise.all([fetchMixerStats(true).then(setStats).catch(()=>setStats(null)),fetchRelayerHealth().then(setHealth)])
+    const request=++latest.current
+    setLoading(true)
+    const update=fetchMixerStats(true).catch(()=>null).then(data=>{
+      if(request===latest.current)setStats(data)
+    })
+    const check=fetchRelayerHealth().then(data=>{
+      if(request===latest.current)setHealth(data)
+    })
+    await Promise.allSettled([update,check])
+    if(request===latest.current)setLoading(false)
   }
   useEffect(()=>{
     void refresh()
@@ -139,33 +152,51 @@ export function MixerApp(){
   const canRelay=health.online && !stats?.emode
   const relayStatus=canRelay ? health.relayCount+' online' : health.states?.includes('retired-v61')?'V6.1 provider · use manual relay'
     : health.states?.some(s=>s==='wrong-deployment'||s==='incompatible')?'Incompatible deployment':health.configured?'Unavailable':'No automatic relay'
-  return <section className="my-8 min-w-0 border border-foreground/20 bg-card shadow-sm">
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-foreground/15 p-4 sm:px-6">
-      <div><p className={caption}>Mainnet · {stats?'#'+stats.topoheight.toLocaleString('en-US'):'Checking node'}</p>
-        <p className="mt-1 text-sm">Relay · {relayStatus}</p></div>
-      <button className={primary} disabled={!!busy} onClick={()=>run('Waiting for XSWD…',connect)}><Wallet size={16}/>{wallet?short(wallet)+' · Disconnect':'Connect XSWD'}</button>
+  return <>
+    <div>
+      <header className="flex min-h-18 flex-wrap items-center justify-between gap-2 border-b border-border py-3">
+        <Link href="/" className="font-display text-xl font-semibold tracking-tight sm:text-3xl">XELIS<em className="text-vault">Vault</em></Link>
+        <div className="order-last flex w-full items-center gap-2 text-xs sm:order-none sm:ml-auto sm:mr-6 sm:w-auto sm:border-r sm:border-border sm:pr-7 sm:text-base">
+          <span className={'size-2.5 rounded-full '+(stats?'bg-emerald-300':'bg-vault')}/>
+          Mainnet · {stats?'#'+stats.topoheight.toLocaleString('en-US'):loading?'Checking node':'Unavailable'}
+        </div>
+        <button className={primary+' max-sm:text-sm'} disabled={!!busy} onClick={()=>run('Waiting for XSWD…',connect)}>{wallet?short(wallet)+' · Disconnect':'Connect XSWD'}</button>
+      </header>
+      {children}
+      <Totals data={stats}/>
     </div>
-    <div className="grid grid-cols-3 border-b border-foreground/15">
-      {tabs.map(t=><button key={t} disabled={!!busy} aria-pressed={tab===t} className={'min-h-12 cursor-pointer px-1 text-sm font-semibold '+(tab===t?'bg-foreground text-background':'hover:bg-muted')} onClick={()=>{if(tab!==t){clear();setTab(t)}}}>{t}</button>)}
+    <div className="grid items-start gap-5 lg:grid-cols-[1.55fr_1fr]">
+    <section className="mx-panel min-w-0 px-4 sm:px-6">
+    <div className="grid grid-cols-3 border-b border-border">
+      {tabs.map((t,i)=>{
+        const Icon=icons[i]
+        return <button key={t} disabled={!!busy} aria-pressed={tab===t} className={'flex min-h-16 items-center justify-center gap-1 border-b-[3px] text-xs sm:min-h-18 sm:gap-3 sm:text-lg '+(tab===t?'border-vault text-vault font-semibold':'border-transparent hover:text-vault')} onClick={()=>{if(tab!==t){clear();setTab(t)}}}><Icon className="hidden size-6 sm:block" strokeWidth={1.5}/>{t}</button>
+      })}
     </div>
-    <div className="space-y-5 p-4 sm:p-7">
+    <div className="space-y-5 py-5 sm:py-6">
       {!stats && <button className="flex items-center gap-2 text-sm underline" onClick={()=>void refresh()}><RefreshCw size={14}/> Verify mainnet status again</button>}
       {V6_READ_ONLY && <p>Transactions are temporarily disabled.</p>}
       {stats?.emode && <p role="alert">Emergency mode. Use direct withdrawal only. Small rings can reveal your deposit.</p>}
       {stats && !stats.solvencyOk && <p role="alert">Reserve shortfall. Keep your note. Transactions are blocked.</p>}
       <fieldset disabled={!!busy || submitted} className="min-w-0 space-y-5">
       {tab==='Deposit' && <>
+        <h2 className="font-display text-2xl font-semibold">Select a pool</h2>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {DENOMS.map(d=><button key={d.idx} disabled={!!draft} aria-pressed={pool===d.idx} onClick={()=>{clear();setPool(d.idx)}} className={'border p-3 text-left '+(pool===d.idx?'border-vault bg-vault/10':'border-foreground/20')}>
-            <span className="block font-semibold">{d.label}</span><span className="text-xs text-muted-foreground">{stats?.poolCounts[d.idx]??'—'} notes issued</span>
+          {DENOMS.map(d=><button key={d.idx} disabled={!!draft} aria-pressed={pool===d.idx} onClick={()=>{clear();setPool(d.idx)}} className={'rounded-lg border px-1 py-4 text-center '+(pool===d.idx?'border-vault bg-vault/10 ring-1 ring-vault':'border-foreground/25 hover:border-vault/70')}>
+            <span className="block font-display text-lg font-semibold lg:text-xl">{d.label}</span><span className="text-xs text-muted-foreground">{stats?.poolCounts[d.idx]??'—'} notes issued</span>
           </button>)}
         </div>
-        <p className="text-sm leading-relaxed">Net withdrawal before relay and network fees <b>{payout(pool,0)}</b>. Normal withdrawals need four eligible notes. If the pool stays below four, you may wait about 30 days.</p>
+        <div className="grid grid-cols-2 items-center gap-4 border-b border-border pb-5 text-sm sm:grid-cols-[1fr_1fr_1.7fr]">
+          <div>Protocol fee<strong className="mt-1 block font-display text-lg">{label(DENOMS[pool].atomic*3n/1000n)}</strong></div>
+          <div className="border-l border-border pl-4">Net withdrawal<strong className="mt-1 block font-display text-lg">{payout(pool,0)}</strong></div>
+          <p className="col-span-2 text-vault sm:col-span-1 sm:border-l sm:border-border sm:pl-4">Four eligible notes are needed for normal withdrawals. Smaller pools may take about 30 days.</p>
+          <p className="col-span-full text-xs text-muted-foreground">Net amount excludes network fees and any relay reward.</p>
+        </div>
         {!draft ? <>
           <h2 className="font-display text-xl font-semibold">1. Protect your note</h2>
           <p className="text-sm">Use a unique password. Never enter your wallet password or recovery phrase here. Losing the file or password can permanently lock your funds.</p>
-          {passwordInput}
-          <label className="block text-sm font-medium">Repeat note password<input className={field} type="password" autoComplete="new-password" value={repeat} onChange={e=>setRepeat(e.target.value)}/></label>
+          <div className="grid gap-3 sm:grid-cols-2">{passwordInput}
+          <label className="block text-sm font-medium">Repeat note password<input className={field} type="password" autoComplete="new-password" value={repeat} onChange={e=>setRepeat(e.target.value)}/></label></div>
           <button className={primary} disabled={!canDeposit || !password || !repeat} onClick={()=>run('Encrypting locally…',prepare)}><LockKeyhole size={15}/> Create encrypted backup</button>
         </> : <>
           <h2 className="font-display text-xl font-semibold">2. Save and reopen the backup</h2>
@@ -225,4 +256,8 @@ export function MixerApp(){
       {!wallet && <p className="text-xs text-muted-foreground">For direct transactions, open Genesix or xelis_wallet on this device and enable XSWD. A browser may ask for local network access.</p>}
     </div>
   </section>
+    <Overview data={stats} relay={relayStatus} loading={loading} refresh={()=>void refresh()}/>
+    </div>
+    <ContractData data={stats}/>
+  </>
 }
