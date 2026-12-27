@@ -16,10 +16,11 @@ export interface MixerTxResult {
   explorerUrl: string | null
 }
 
-export const MIXER_APP_DATA: Partial<XSWDAppData> = {
+// XSWD validates this list against wallet methods. node.get_info is a daemon call.
+export const MIXER_APP_DATA: Pick<XSWDAppData, 'name' | 'description' | 'permissions'> = {
   name: 'XelisVault PrivacyMixer',
   description: 'Mainnet V6.2.1 deposits, withdrawals and relay submissions. Review each transaction.',
-  permissions: ['get_network', 'get_address', 'get_balance', 'build_transaction', 'get_info'],
+  permissions: ['get_network', 'get_address', 'get_balance', 'build_transaction'],
 }
 
 export const mixerClient = new XSWDClient()
@@ -60,7 +61,7 @@ export function startMixerRelaySession(handlers: {
     name: MIXER_APP_DATA.name ?? 'XelisVault PrivacyMixer',
     description: MIXER_APP_DATA.description ?? 'Mainnet V6.2.1 deposits, withdrawals and relay submissions.',
     url: typeof window !== 'undefined' ? window.location.origin : null,
-    permissions: MIXER_APP_DATA.permissions ?? ['get_network', 'get_address', 'get_balance', 'build_transaction', 'get_info'],
+    permissions: MIXER_APP_DATA.permissions,
   }
   return createRelayedConnection({
     appData: {
