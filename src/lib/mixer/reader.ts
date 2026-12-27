@@ -238,3 +238,62 @@ export async function checkKeyImageSpent(kiHex: string): Promise<boolean> {
     throw Error('Unable to verify whether this note was spent.')
   }
 }
+
+export type SpentStatus = 'unspent' | 'spent' | 'unknown'
+
+/**
+ * Normalize either a public storage nullifier (`ki:<64-hex>`) or a raw
+ * 32-byte key image hex (`<64-hex>`) to the contract storage key format.
+ */
+export function normalizeSpentKey(input: string): string | null {
+  const clean = input.trim().toLowerCase()
+  if (/^ki:[0-9a-f]{64}$/.test(clean)) return clean
+  if (/^[0-9a-f]{64}$/.test(clean)) return spentKeyOf(clean)
+  return null
+}
+
+/**
+ * Check live spent status on XELIS mainnet for any list of `ki:<64-hex>`
+ * storage keys or raw `<64-hex>` key images. Returns a map keyed by each
+ * normalized `ki:...` key. rpcBatchCached sends uncached HTTP batch POSTs
+ * in chunks of BATCH_LIMIT (20). Network/unexpected errors map to 'unknown'
+ * so the UI never falsely displays a spent note as available.
+ */
+export async function checkSpentKeysBatch(rawKeys: string[]): Promise<Record<string, SpentStatus>> {
+  const unique = new Set<string>()
+  for (const raw of rawKeys) {
+    const norm = normalizeSpentKey(raw)
+    if (norm) unique.add(norm)
+  }
+  const keys = [...unique]
+  const out: Record<string, SpentStatus> = {}
+  if (keys.length === 0) return out
+
+  const calls: BatchCall[] = keys.map((k) => ({
+    method: 'get_contract_data',
+    params: { contract: MIXER_V6_CONTRACT, key: keyStr(k) },
+  }))
+
+  try {
+    const results = await rpcBatchCached(calls, { network: 'mainnet', retries: 2 })
+    keys.forEach((key, idx) => {
+      const entry = results[idx]
+      if (!entry) {
+        out[key] = 'unknown'
+        return
+      }
+      if (entry.error) {
+        const msg = String(entry.error.message ?? '')
+        out[key] = msg.includes('No data found with requested key') ? 'unspent' : 'unknown'
+        return
+      }
+      const parsed = parseCell(entry.result?.data)
+      if (parsed === true) out[key] = 'spent'
+      else if (parsed === false) out[key] = 'unspent'
+      else out[key] = 'unknown'
+    })
+  } catch {
+    for (const key of keys) out[key] = 'unknown'
+  }
+  return out
+}

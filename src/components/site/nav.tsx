@@ -9,6 +9,7 @@ import { SoundToggle } from '@/components/site/launch-audio'
 
 const LINKS = [
   { label: 'PrivacyMixer', href: '/mixer', live: true },
+  { label: 'Daily Giveaway', href: '/mixer/giveaway', live: true },
   { label: 'Explorer', href: '/explorer', live: true },
   { label: 'Vision', href: '/#vision' },
   { label: 'Protocol', href: '/#protocol' },
@@ -41,6 +42,7 @@ const NAV_GROUPS = [
     label: 'Products',
     items: [
       { label: 'PrivacyMixer · Mainnet status', href: '/mixer' },
+      { label: 'Daily Giveaway · 1 XEL Notes', href: '/mixer/giveaway' },
       { label: 'xUSD · Stablecoin', href: '/#xusd' },
       { label: 'VLT · Governance', href: '/#vlt' },
       { label: 'StakedOracle', href: '/#oracle' },

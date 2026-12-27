@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const xelis: MetadataRoute.Sitemap = [
     { path: '', priority: 1, freq: 'weekly' }, // home
     { path: '/mixer', priority: 1, freq: 'daily' }, // PrivacyMixer V6.2.1 — LIVE on mainnet
+    { path: '/mixer/giveaway', priority: 0.9, freq: 'daily' }, // Daily 1 XEL mixer-note giveaway
     { path: '/launch', priority: 1, freq: 'daily' }, // VaultLaunch — LIVE on mainnet
     { path: '/mainnet', priority: 0.9, freq: 'weekly' }, // Mainnet HQ — June 2027 countdown
     { path: '/vault-simulator', priority: 0.9, freq: 'monthly' },

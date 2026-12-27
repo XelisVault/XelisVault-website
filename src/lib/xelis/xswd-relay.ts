@@ -298,6 +298,8 @@ export interface RelayConnectOptions {
   relayerUrl?: string
   /** how long to wait for the wallet to scan, ms (default 3 min) */
   timeout?: number
+  /** optional abort signal to cancel pending pairing cleanly */
+  signal?: AbortSignal
   appData: RelayerQRData['app_data']
   /** the QR payload is ready — show it to the user */
   onQRReady?: (qr: RelayerQRData) => void
@@ -321,12 +323,19 @@ export function createRelayedConnection(options: RelayConnectOptions): Promise<R
   const {
     relayerUrl = DEFAULT_RELAYER_URL,
     timeout = 180_000,
+    signal,
     appData,
     onQRReady,
     onConnected,
     onError,
     onClose,
   } = options
+
+  if (signal?.aborted) {
+    const err = new Error('Connection cancelled')
+    onError?.(err)
+    return Promise.reject(err)
+  }
 
   return new Promise((resolve, reject) => {
     let encryptionKey: CryptoKey | undefined
@@ -339,7 +348,16 @@ export function createRelayedConnection(options: RelayConnectOptions): Promise<R
     let relayerTimeoutSeconds: number | undefined
     let firstFrame: string | null = null
 
+    const handleAbort = () => {
+      handleError(new Error('Connection cancelled'))
+    }
+
+    const detachAbort = () => {
+      if (signal) signal.removeEventListener('abort', handleAbort)
+    }
+
     const cleanup = () => {
+      detachAbort()
       if (timeoutHandle) clearTimeout(timeoutHandle)
       if (relayerWs && relayerWs.readyState === WebSocket.OPEN) relayerWs.close()
     }
@@ -355,6 +373,7 @@ export function createRelayedConnection(options: RelayConnectOptions): Promise<R
     const handleSuccess = () => {
       if (isResolved) return
       isResolved = true
+      detachAbort()
       if (timeoutHandle) clearTimeout(timeoutHandle)
       onConnected?.()
       const result: RelayedConnection = {
@@ -372,6 +391,8 @@ export function createRelayedConnection(options: RelayConnectOptions): Promise<R
       relayer: `${relayerUrl}/${channelId}`,
       encryption_mode: { mode: 'aes', key: exportedKey },
     })
+
+    if (signal) signal.addEventListener('abort', handleAbort, { once: true })
 
     timeoutHandle = setTimeout(() => {
       handleError(new Error('Connection timed out — the wallet did not scan the code in time.'))
