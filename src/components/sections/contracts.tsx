@@ -153,7 +153,7 @@ const CATEGORIES: Category[] = [
     name: 'Privacy',
     color: 'vault',
     contracts: [
-      { name: 'PrivacyMixerV6', file: 'contracts/mixer/PrivacyMixerV6.slx', desc: 'LIVE on mainnet (6a1f7c7e…) · Ring Dead-Drop · Ristretto255 DLEQ linkable ring signatures (k=4–32) · Merlin v3 · 1/10/100/1,000 XEL pools · 0.30% withdraw fee', phase: 'core' },
+      { name: 'PrivacyMixerV62', file: 'releases/mixer-v6.2/PrivacyMixerV62.slx', desc: 'LIVE on mainnet (1ad2e6be…) · Ring Dead-Drop · Ristretto255 DLEQ linkable ring signatures (k=4–32) · Merlin v3 · 1/10/100/1,000 XEL pools · 0.30% withdraw fee', phase: 'core' },
     ],
   },
   {
@@ -246,7 +246,7 @@ const CATEGORIES: Category[] = [
 // every other (legacy) contract moved to legacy/contracts/ in the protocol repo.
 const ghContractHref = (file: string) =>
   `https://github.com/XelisVault/xelis-vault/blob/main/${
-    file.startsWith('contracts/mixer/') ? '' : 'legacy/'
+    file.startsWith('contracts/mixer/') || file.startsWith('releases/') ? '' : 'legacy/'
   }${file}`
 
 const COLOR_CLASSES: Record<string, { text: string; dot: string }> = {

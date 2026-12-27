@@ -40,7 +40,7 @@ const NAV_GROUPS = [
   {
     label: 'Products',
     items: [
-      { label: 'PrivacyMixer · Upcoming upgrade', href: '/mixer' },
+      { label: 'PrivacyMixer · Mainnet status', href: '/mixer' },
       { label: 'xUSD · Stablecoin', href: '/#xusd' },
       { label: 'VLT · Governance', href: '/#vlt' },
       { label: 'StakedOracle', href: '/#oracle' },
@@ -105,12 +105,12 @@ export function Nav() {
                 <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70 animate-ping" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
               </span>
-              {isLaunched ? 'PrivacyMixer upgrade · VaultLaunch live' : 'Testnet launches Aug 30 · 14:00 UTC'}
+              {isLaunched ? 'PrivacyMixer V6.2.1 · VaultLaunch live' : 'Testnet launches Aug 30 · 14:00 UTC'}
               <span className="hidden sm:inline text-ink-foreground/30">·</span>
               <span className="hidden sm:inline">XELIS BlockDAG · 5s finality</span>
               <span className="hidden md:inline text-ink-foreground/30">·</span>
               <a href="/mixer" className="hidden md:inline text-emerald-300 hover:text-emerald-200 transition-colors uppercase tracking-[0.14em]">
-                Launch PrivacyMixer →
+                View PrivacyMixer →
               </a>
               <span className="hidden lg:inline text-ink-foreground/30">·</span>
               <a href="/launch" className="hidden lg:inline text-vault-soft hover:text-vault transition-colors uppercase tracking-[0.14em]">
@@ -412,7 +412,7 @@ export function Nav() {
                     <span className="absolute inline-flex h-full w-full rounded-full bg-primary-foreground/90 opacity-80 animate-ping" />
                     <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary-foreground" />
                   </span>
-                  PrivacyMixer · Upcoming upgrade
+                  PrivacyMixer · Mainnet status
                 </a>
                 <a
                   href="/launch"

@@ -229,7 +229,7 @@ function CRTLayer({ motionOk }: { motionOk: boolean }) {
 
 const BOOT_LINES = [
   'XELISVAULT OS  v2027.6',
-  'PRIVACYMIXER V6.1 .... LIVE',
+  'PRIVACYMIXER V6.2.1 .... LIVE',
   'VAULTLAUNCH + DEX .... LIVE',
   'SUITE v1.25.0 ........ READY',
   'MISSION PROGRESS ..... 86%',
@@ -824,7 +824,7 @@ export function MainnetHQ() {
         <section className="relative flex flex-col items-center gap-5 text-center">
           <div className={cn('flex items-center gap-2 px-3 py-2', FONT_PIXEL)} style={{ ...pixelBox(C.emerald, `${C.emerald}14`), fontSize: 9, color: C.emerald }}>
             <span className="inline-block h-[6px] w-[6px]" style={{ background: C.emerald, animation: 'xv-blink 1.1s steps(2) infinite' }} />
-            PRIVACYMIXER V6.1 + LAUNCHPAD · LIVE ON MAINNET
+            PRIVACYMIXER V6.2.1 + LAUNCHPAD · LIVE ON MAINNET
           </div>
 
           <div className="relative flex items-center justify-center gap-6 sm:gap-10 py-2">
@@ -844,7 +844,7 @@ export function MainnetHQ() {
           </h1>
 
           <p className={cn('max-w-2xl leading-snug', FONT_VT)} style={{ fontSize: 20, color: C.steel }}>
-            An upgrade to PrivacyMixer is in the works. VaultLaunch and LaunchDEX are live.
+            PrivacyMixer V6.2.1 is deployed with a read-only website. VaultLaunch and LaunchDEX are live.
             Every v1.25.0 engine is built — watch the clock &amp; explore every world below.
           </p>
 
@@ -914,7 +914,7 @@ export function MainnetHQ() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <PixelButton href="/mixer" accent={C.teal} filled>&gt;&gt; OPEN PRIVACYMIXER V6</PixelButton>
+            <PixelButton href="/mixer" accent={C.teal} filled>&gt;&gt; VIEW PRIVACYMIXER V6.2.1</PixelButton>
             <PixelButton href="/launch" filled>&gt;&gt; ENTER LAUNCHPAD</PixelButton>
             <PixelButton href="#worlds" accent={C.gold}>EXPLORE WORLDS</PixelButton>
           </div>
@@ -1005,11 +1005,11 @@ export function MainnetHQ() {
             <span style={{ color: C.gold }}>JUNE 2027.</span>
           </h2>
           <p className={cn('max-w-xl leading-snug', FONT_VT)} style={{ fontSize: 20, color: C.steel }}>
-            An upgrade to PrivacyMixer is in the works. The Launchpad is live. The rest of the v1.25.0
+            PrivacyMixer V6.2.1 is deployed with a read-only website. The Launchpad is live. The rest of the v1.25.0
             confidential suite lands together in one drop after the external audit.
           </p>
           <div className="relative z-10 flex flex-wrap items-center justify-center gap-4">
-            <PixelButton href="/mixer" accent={C.teal} filled>&gt;&gt; OPEN PRIVACYMIXER V6</PixelButton>
+            <PixelButton href="/mixer" accent={C.teal} filled>&gt;&gt; VIEW PRIVACYMIXER V6.2.1</PixelButton>
             <PixelButton href="/launch" filled>&gt;&gt; PLAY THE LAUNCHPAD</PixelButton>
             <PixelButton href="https://discord.gg/UHpYAWbG" accent={C.gold}>JOIN COMMUNITY</PixelButton>
           </div>

@@ -1,4 +1,4 @@
-// PrivacyMixer V6.1 — live MAINNET on-chain reader (node.xelis.io).
+// PrivacyMixer V6.2.1 — live MAINNET on-chain reader (node.xelis.io).
 //
 // Reads directly from the XELIS mainnet RPC via batched POSTs. Zero indexer,
 // zero trusted backend: every stat displayed in the UI comes straight from
@@ -200,11 +200,14 @@ export async function fetchPoolNotes(denomIdx: number, count: number): Promise<P
       ? parseCell(uEntry.result.data)
       : null
     const pkHex = bytesToHexNormalized(pkRaw)
+    if (!pkHex || !Number.isSafeInteger(asNum(uRaw)) || asNum(uRaw) <= 0) {
+      throw new Error('Pool data incomplete. Try again after the node synchronizes.')
+    }
     if (pkHex) {
       notes.push({
         index: i,
         pkHex,
-        unlockTopo: asNum(uRaw, 0),
+        unlockTopo: asNum(uRaw),
       })
     }
   }

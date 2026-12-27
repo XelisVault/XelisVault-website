@@ -86,11 +86,11 @@ export function Features() {
         <RevealStagger className="grid md:grid-cols-2 gap-x-16">
           {[
             {
-              title: 'PrivacyMixer V6.1',
+              title: 'PrivacyMixer V6.2.1',
               tag: 'LIVE · Ring 4–32 · XEL',
               desc: 'Fixed-base DLEQ linkable ring signatures over Ristretto255 with Merlin v3 transcripts. Four fixed pools (1 / 10 / 100 / 1,000 XEL), zero trusted setup, Self-Release or gasless relayers.',
               href: '/mixer',
-              cta: 'Launch /mixer',
+              cta: 'View /mixer',
               live: true,
             },
             {

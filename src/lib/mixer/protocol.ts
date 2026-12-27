@@ -1,17 +1,12 @@
-// PrivacyMixer V6.1 ("Ring Dead-Drop") — MAINNET protocol bindings.
-//
-// Deployed and verified live on XELIS Mainnet:
-//   Contract: 6a1f7c7e99d63db0d4839b569426107d576382f4cda39ee7dc1c69fc8c6231e8
-//   Bytecode SHA-256: d4a448695ea1e606e93607c0aeae68228712d8686f7f2c7f6c3daf1fa3336853
-//   Version: v6.1.1 (fixed-base DLEQ linkable ring signatures over Ristretto255 + Merlin v3)
-
-export const MIXER_V6_CONTRACT =
+// Only the current mainnet deployment supplies the public status page.
+export const RETIRED_V61_CONTRACT =
   '6a1f7c7e99d63db0d4839b569426107d576382f4cda39ee7dc1c69fc8c6231e8'
-
+export const MIXER_V6_CONTRACT =
+  '1ad2e6be4e99cbfa5fceb116c3cc68b2902954a26d78c0ac47f6b15e5b4fd37d'
 export const MIXER_V6_BYTECODE_SHA256 =
-  'd4a448695ea1e606e93607c0aeae68228712d8686f7f2c7f6c3daf1fa3336853'
-
-export const MIXER_V6_VERSION = 'v6.1.1'
+  'e3250043e147a4e95e65a15192c3ab3c1a5c51e00e4a0a05aa48287d7caf19b5'
+export const MIXER_V6_VERSION = 'v6.2.1'
+export const MIXER_DEPLOY_TOPO = 10_675_118
 
 /** Native XEL asset hash (all zeroes on every XELIS network). */
 export const XEL_ASSET = '0'.repeat(64)
@@ -22,14 +17,17 @@ export const EXPLORER_URL = 'https://explorer.xelis.io'
 /** Average mainnet block/topo time in seconds. */
 export const TOPO_SECONDS = 5
 
-/** Entry-point chunk IDs in PrivacyMixerV6.slx (v6.1.1, declaration order). */
+/** Entry-point chunk IDs in PrivacyMixerV62.slx (v6.2.1, declaration order). */
 export const MIXER_V6_ENTRIES = {
   deposit: 11,
   release: 12,
-  pause: 13,
-  unpause: 14,
-  emergency_exit: 15,
-  raise_alarm: 16,
+  retire_deposits: 13,
+  claim_fees: 14,
+  schedule_rescue: 27,
+  cancel_rescue: 29,
+  emergency_rescue: 30,
+  restore_reserve: 31,
+  renounce_ownership: 32,
 } as const
 
 export interface MixerDenom {
@@ -57,9 +55,9 @@ export const DEFAULT_COOLDOWN_TOPOS = 120
 /** Stale low-liquidity pool escape window (~30 days at 5s/topo). */
 export const STALE_POOL_ESCAPE_TOPOS = 518_400
 
-/** Protocol withdraw fee (basis points; hard-capped at 1.00%). */
+/** Protocol withdraw fee (basis points; fixed at 0.30%). */
 export const DEFAULT_FEE_BPS = 30
-export const MAX_FEE_BPS = 100
+export const MAX_FEE_BPS = DEFAULT_FEE_BPS
 
 /** Maximum user-signed relayer fee (1.00 XEL in atomic units). */
 export const MAX_RELAYER_FEE = 100_000_000n
@@ -128,9 +126,8 @@ export function formatDurationTopos(topos: number): string {
   return rmins > 0 ? `${hrs}h ${rmins}m` : `${hrs}h`
 }
 
-// Emergency rescue, topoheight 10666922. Keep this deployment read-only
-// even when the RPC is unavailable or returns cached pre-rescue data.
+// The retired contract remains separate. Switching IDs must never enable signing.
 export const V6_RESCUE_TX = '1b56d0b3c873892220c436bdd117073559ad377b0cd6e829b1418fe40fc0ee56'
-export const V6_READ_ONLY = MIXER_V6_CONTRACT === '6a1f7c7e99d63db0d4839b569426107d576382f4cda39ee7dc1c69fc8c6231e8'
-export const MIXER_UPDATE = 'We’re preparing an upgrade to PrivacyMixer that will use upcoming XELIS features.'
-export const V6_WARNING = 'PrivacyMixer is unavailable while we prepare the upgrade.'
+export const V6_READ_ONLY = true
+export const MIXER_UPDATE = 'PrivacyMixer V6.2.1 is deployed on XELIS mainnet. The website remains read-only while we verify the new integration.'
+export const V6_WARNING = 'Website transactions and relay submissions are disabled.'

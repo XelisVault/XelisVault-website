@@ -148,14 +148,14 @@ export const WORLDS: World[] = [
     levels: [
       {
         id: 'mixer',
-        name: 'PrivacyMixer V6.1',
+        name: 'PrivacyMixer V6.2.1',
         sprite: 'mixer',
         status: 'locked',
         progress: 1,
-        hook: 'PrivacyMixer upgrade',
-        what: 'We’re preparing an upgrade to PrivacyMixer that will use upcoming XELIS features.',
+        hook: 'PrivacyMixer V6.2.1',
+        what: 'The V6.2.1 contract is deployed on XELIS mainnet. Website transactions remain disabled.',
         youWill: ['Follow the upgrade on the PrivacyMixer page'],
-        facts: ['UPGRADE IN PROGRESS'],
+        facts: ['WEBSITE READ-ONLY'],
         href: '/mixer',
         ctaLabel: '>> VIEW UPDATE',
       },
@@ -431,7 +431,7 @@ export const QUESTS: Quest[] = [
   { id: 'q2', name: 'v5.0 security remediation', date: 'Q2 2026', state: 'done', note: 'findings closed & hardened' },
   { id: 'q3', name: 'Testnet + XSWD + SDK live', date: '30 AUG 2026', state: 'done', note: 'the vault opened' },
   { id: 'q4', name: 'VaultLaunch + LaunchDEX on mainnet', date: '23 SEP 2026', state: 'done', note: 'live and trading' },
-  { id: 'q5', name: 'PrivacyMixer V6.1 LIVE on mainnet', date: '26 DEC 2026', state: 'done', note: 'Ristretto255 rings 4–32 · 1/10/100/1,000 XEL' },
+  { id: 'q5', name: 'PrivacyMixer V6.2.1 deployed on mainnet', date: '27 DEC 2026', state: 'done', note: 'Ristretto255 rings 4–32 · 1/10/100/1,000 XEL' },
   { id: 'q6', name: 'XELIS v1.25.0 full suite overhaul', date: 'DEC 2026', state: 'done', note: 'LaunchDEX v2 · VaultEngine v4 · Oracle v2 · Chat v2 · Gov v2' },
   { id: 'q7', name: 'External audit & full mainnet drop', date: 'H1–JUN 2027', state: 'active', note: 'final gate before full launch' },
 ]
@@ -442,7 +442,7 @@ export const MISSION_PROGRESS = 6 / 7
 // ── The marquee ─────────────────────────────────────────────────────
 
 export const MARQUEE_ITEMS = [
-  'PRIVACYMIXER V6.1: LIVE ON MAINNET',
+  'PRIVACYMIXER V6.2.1: LIVE ON MAINNET',
   'VAULTLAUNCH + LAUNCHDEX: LIVE',
   '6/7 MILESTONES CLEARED · 86%',
   'XELIS v1.25.0 SUITE OVERHAUL COMPLETE',

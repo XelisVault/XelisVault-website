@@ -198,10 +198,10 @@ export function Mixer() {
       <div className="flex flex-wrap items-center justify-between gap-3 border border-emerald-400/40 bg-emerald-500/10 p-4">
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-300 font-semibold">
-            PrivacyMixer upgrade
+            PrivacyMixer V6.2.1
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            This testnet preview runs V4. We’re preparing a mainnet upgrade with upcoming XELIS features.
+            This testnet preview runs V4. The V6.2.1 mainnet contract is separate.
           </p>
         </div>
         <a

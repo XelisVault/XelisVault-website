@@ -87,7 +87,7 @@ export function Architecture() {
           </Reveal>
           <Reveal delay={0.2}>
             <p className="mt-8 text-lg text-muted-foreground leading-relaxed">
-              PrivacyMixer V6.1 and VaultLaunch + LaunchDEX are live on the XELIS
+              PrivacyMixer V6.2.1 and VaultLaunch + LaunchDEX are live on the XELIS
               mainnet today. The 51 contracts of the original suite are preserved
               under the v13 reorganization and consolidating behind them; the map
               below traces the full legacy stack, where every byte of state is

@@ -67,7 +67,7 @@ export function Hero() {
                 <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75 animate-ping" />
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-600" />
               </span>
-              PrivacyMixer V6.1 + VaultLaunch · LIVE on Mainnet
+              PrivacyMixer V6.2.1 + VaultLaunch · LIVE on Mainnet
             </motion.a>
 
             <motion.h1
@@ -110,7 +110,7 @@ export function Hero() {
                   <span className="absolute inline-flex h-full w-full rounded-full bg-primary-foreground/90 opacity-80 animate-ping" />
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary-foreground" />
                 </span>
-                <span>Launch PrivacyMixer V6</span>
+                <span>View PrivacyMixer V6.2.1</span>
                 <span className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] bg-primary-foreground/20 px-1.5 py-[3px] rounded-[2px]">
                   New · Mainnet
                 </span>
@@ -190,7 +190,7 @@ export function Hero() {
                 <div className="absolute top-4 right-4 border border-white/15 bg-black/75 px-3 py-2 text-right">
                   <div className="flex items-center justify-end gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-emerald-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    PrivacyMixer V6.1 · Live
+                    PrivacyMixer V6.2.1 · Read-only
                   </div>
                   <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/75">
                     Ristretto255 · Twisted ElGamal
@@ -217,7 +217,7 @@ export function Hero() {
           transition={{ duration: 0.55, delay: 0.45 }}
           className="mt-16 md:mt-20 border-t border-b border-foreground/12 grid grid-cols-2 md:grid-cols-5 md:divide-x md:divide-foreground/10"
         >
-          <Figure value={4} label="Mainnet Contracts Live" sub="Mixer V6.1 + Launch suite" />
+          <Figure value={4} label="Mainnet Contracts Live" sub="Mixer V6.2.1 + Launch suite" />
           <Figure value={4} label="Anonymity Pools" sub="1 · 10 · 100 · 1,000 XEL" delay={0.04} />
           <Figure value={32} label="Max Ring Size" sub="Ristretto255 · Merlin v3" delay={0.08} />
           <Figure value={5} suffix="s" label="Block Finality" sub="XELIS BlockDAG" delay={0.12} />

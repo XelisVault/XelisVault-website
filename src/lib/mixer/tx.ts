@@ -1,4 +1,4 @@
-// PrivacyMixer V6.1 — mainnet transaction builders (XSWD + relayer proxy).
+// PrivacyMixer V6.2.1 — mainnet transaction builders (XSWD + relayer proxy).
 //
 // Shares the same Launchpad XSWD singleton (getLaunchXSWDClient / useLaunchWallet)
 // so a user connected on /launch stays connected on /mixer (both Genesix desktop
@@ -91,7 +91,7 @@ export async function depositMixerTx(denomIdx: 0 | 1 | 2 | 3, pkHex: string): Pr
       hash,
       confirmed,
       message: confirmed
-        ? `Deposited ${denom.label} into PrivacyMixer V6.1.`
+        ? `Deposited ${denom.label} into PrivacyMixer V6.2.1.`
         : `Deposit broadcast — confirming on-chain…`,
       explorerUrl: explorerTxUrl(hash),
     }
@@ -162,7 +162,7 @@ export async function releaseMixerTx(args: ReleaseTxArgs): Promise<MixerTxResult
       hash,
       confirmed,
       message: confirmed
-        ? `Withdrawal confirmed — paid to ${args.recipient.slice(0, 14)}… with zero sender link.`
+        ? `Withdrawal confirmed — paid to ${args.recipient.slice(0, 14)}….`
         : 'Withdrawal broadcast — confirming on-chain…',
       explorerUrl: explorerTxUrl(hash),
     }

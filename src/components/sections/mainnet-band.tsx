@@ -96,7 +96,7 @@ export function MainnetBand() {
         </div>
 
         <p className={cn('max-w-2xl leading-snug', FONT_VT)} style={{ fontSize: 21, color: C.steel }}>
-          PrivacyMixer V6.1, VaultLaunch and LaunchDEX are already live on mainnet. Confidential
+          PrivacyMixer V6.2.1, VaultLaunch and LaunchDEX are already live on mainnet. Confidential
           lending, xUSD, StakedOracle v2 and VaultChat v2 are complete for v1.25.0 and ship together
           after the external audit.
         </p>
@@ -142,7 +142,7 @@ export function MainnetBand() {
               transition: 'transform 70ms steps(2), box-shadow 70ms steps(2)',
             }}
           >
-            &gt;&gt; OPEN PRIVACYMIXER V6
+            &gt;&gt; VIEW PRIVACYMIXER V6.2.1
           </Link>
           <Link
             href="/mainnet"

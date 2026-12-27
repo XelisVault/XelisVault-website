@@ -525,7 +525,7 @@ export function AnimatedPixelMixer({
         <rect x="6" y="13" width="2" height="1" fill="#5cc8d7" />
         <rect x="0" y="6" width="1" height="2" fill="#b18cf0" />
       </svg>
-      <PixelSprite name="mixer" px={px} title="PrivacyMixer V6.1" />
+      <PixelSprite name="mixer" px={px} title="PrivacyMixer V6.2.1" />
     </div>
   )
 }

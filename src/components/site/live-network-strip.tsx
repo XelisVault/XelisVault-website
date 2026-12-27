@@ -33,7 +33,7 @@ export function LiveNetworkStrip() {
 
   const parts = [
     stats && stats.topoheight > 0 && { label: 'Topoheight', value: `#${stats.topoheight.toLocaleString('en-US')}` },
-    { label: 'Finality', value: '5s' },
+    { label: 'Block target', value: '5s' },
   ].filter(Boolean) as { label: string; value: string }[]
 
   return (
@@ -46,7 +46,7 @@ export function LiveNetworkStrip() {
       <Link
         href="/mixer"
         className="group flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1.5 max-w-xl"
-        aria-label="View the PrivacyMixer upgrade"
+        aria-label="View the PrivacyMixer V6.2.1"
       >
         <span className="flex items-center gap-2 shrink-0">
           <span className="relative flex w-1.5 h-1.5">
@@ -54,7 +54,7 @@ export function LiveNetworkStrip() {
             <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-emerald-600" />
           </span>
           <span className="text-[9px] font-mono font-semibold uppercase tracking-[0.18em] text-emerald-800">
-            PrivacyMixer upgrade
+            PrivacyMixer V6.2.1
           </span>
         </span>
         {parts.map((p, i) => (

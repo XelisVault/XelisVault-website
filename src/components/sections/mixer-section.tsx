@@ -23,7 +23,7 @@ export function MixerSection() {
   return (
     <section id="mixer" className="border-y border-foreground/10 px-6 py-16">
       <div className="mx-auto max-w-4xl">
-        <h2 className="font-display text-3xl font-semibold">PrivacyMixer upgrade</h2>
+        <h2 className="font-display text-3xl font-semibold">PrivacyMixer V6.2.1</h2>
         <p className="my-4 max-w-2xl leading-relaxed">{MIXER_UPDATE}</p>
         <Link className="text-vault underline underline-offset-4" href="/mixer">View update →</Link>
       </div>

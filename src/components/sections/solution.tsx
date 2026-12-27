@@ -6,7 +6,7 @@ import { Reveal, RevealStagger, RevealItem, SectionLabel } from '@/components/si
 
 const PILLARS = [
   {
-    title: 'PrivacyMixer V6.1',
+    title: 'PrivacyMixer V6.2.1',
     desc: 'Fixed-base DLEQ linkable ring signatures over Ristretto255 and Merlin v3 transcripts. Four fixed pools (1 / 10 / 100 / 1,000 XEL), uniform cooldown, zero trusted setup, and permissionless gasless relayers.',
     tag: 'Ristretto255 · Merlin v3',
     live: true,
@@ -69,7 +69,7 @@ export function Solution() {
             </Reveal>
             <Reveal delay={0.14}>
               <p className="mt-8 text-lg text-muted-foreground leading-relaxed">
-                Two suites are already live on XELIS mainnet today — PrivacyMixer V6.1
+                Two suites are already live on XELIS mainnet today — PrivacyMixer V6.2.1
                 and VaultLaunch + LaunchDEX. The remaining v1.25.0 engines are built,
                 hardened, and scheduled for the June–July 2027 full-protocol drop.
               </p>
@@ -89,7 +89,7 @@ export function Solution() {
                 <div className="absolute bottom-3 left-3 right-3 text-ink-foreground">
                   <div className="font-display italic text-sm">Engineered in layers.</div>
                   <div className="text-[9px] font-mono uppercase tracking-[0.18em] opacity-90 mt-0.5 text-emerald-300">
-                    PrivacyMixer V6.1 + VaultLaunch LIVE
+                    PrivacyMixer V6.2.1 + VaultLaunch LIVE
                   </div>
                 </div>
               </div>
@@ -148,7 +148,7 @@ export function Solution() {
         <Reveal delay={0.12}>
           <div className="mt-16 grid grid-cols-2 md:grid-cols-4 border-t border-b border-foreground/12">
             {[
-              { value: '4', label: 'Mainnet Contracts Live', sub: 'Mixer V6.1 · Launch · DEX · Community' },
+              { value: '4', label: 'Mainnet Contracts Live', sub: 'Mixer V6.2.1 · Launch · DEX · Community' },
               { value: '4', label: 'Anonymity Pools', sub: '1 · 10 · 100 · 1,000 XEL' },
               { value: '5s', label: 'Block Finality', sub: 'XELIS BlockDAG' },
               { value: '10M', label: 'VLT Fixed Supply', sub: 'Deflationary · MIT' },
