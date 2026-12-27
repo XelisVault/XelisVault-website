@@ -1,3 +1,4 @@
+import { QuestTrail } from '@/components/mixer/quest-trail'
 import type { Metadata } from 'next'
 import { LearnPage } from '@/components/pages/learn'
 
@@ -10,5 +11,10 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <LearnPage />
+  return (
+    <>
+      <LearnPage />
+      <QuestTrail path="learn" />
+    </>
+  )
 }

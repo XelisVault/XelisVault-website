@@ -20,6 +20,8 @@ import {
 } from 'lucide-react'
 import { MixerHeader } from './mixer-header'
 import { InlineClaimPanel } from './inline-claim-panel'
+import {days, startOf, solveAt, closeAt} from '@/lib/mixer/season'
+import { Future, QuestPlay, schedule } from './quest-play'
 import { MIXER_GIVEAWAYS, type GiveawayChallenge } from '@/data/mixer-giveaways'
 import { base64ToBytes, openNote, type Note } from '@/lib/mixer/backup'
 import { spentKeyOf } from '@/lib/mixer/crypto'
@@ -107,7 +109,7 @@ function StatusBadge({
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/50 bg-emerald-400/15 px-3 py-1 font-mono text-xs font-medium text-emerald-300">
         <CheckCircle2 size={13} aria-hidden />
-        Available · {poolXel} XEL
+        Unspent · {poolXel} XEL
       </span>
     )
   }
@@ -128,6 +130,7 @@ function StatusBadge({
 }
 
 function ChallengeCard({
+  now,
   challenge,
   spentStatus,
   stats,
@@ -136,6 +139,7 @@ function ChallengeCard({
   onStatusUpdate,
   onRefresh,
 }: {
+  now: number
   challenge: GiveawayChallenge
   spentStatus: SpentStatus | undefined
   stats: MixerStats | null
@@ -178,8 +182,7 @@ function ChallengeCard({
     }
   }
 
-  const handleUnlock = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const unlock = async (password: string) => {
     if (!password.trim()) {
       setError('Enter the password from today’s challenge.')
       inputRef.current?.focus()
@@ -232,7 +235,7 @@ function ChallengeCard({
         <StatusBadge live={live} status={spentStatus} poolXel={poolInfo.xel} loading={loading} />
       </div>
 
-      <p className="text-sm leading-relaxed text-foreground/90">{challenge.prompt}</p>
+      <p className="text-sm leading-relaxed text-foreground/90 whitespace-pre-line break-words">{challenge.prompt}</p>
 
       {challenge.clueUrl && (
         <a
@@ -276,8 +279,10 @@ function ChallengeCard({
             )}
           </div>
 
-          {!unlocked ? (
-            <form onSubmit={(e) => void handleUnlock(e)} noValidate className="space-y-3">
+          {challenge.quest && <QuestPlay quest={challenge.quest} now={now} unlock={unlock} spent={spentStatus==='spent'} busy={busy} unlocked={!!unlocked}/>}
+          {challenge.quest && (error||spentFeedback) && <p role="alert">{error||spentFeedback}</p>}
+          {!unlocked && !challenge.quest && (
+            <form onSubmit={(e) => {e.preventDefault(); void unlock(password)}} noValidate className="space-y-3">
               <div>
                 <label htmlFor={inputId} className="block text-sm font-medium">
                   Challenge password
@@ -349,7 +354,8 @@ function ChallengeCard({
                 </p>
               )}
             </form>
-          ) : (
+          )}
+          {unlocked && (
             <InlineClaimPanel
               note={unlocked.note}
               stats={stats}
@@ -685,6 +691,10 @@ function NoteVerifierPanel({
 }
 
 export function GiveawayApp() {
+  const [challenges,setChallenges]=useState<GiveawayChallenge[]>([...MIXER_GIVEAWAYS])
+  const current=useRef(challenges)
+  const [now,setNow]=useState(0)
+  const [loadFailed,setLoadFailed]=useState(false)
   const [stats, setStats] = useState<MixerStats | null>(null)
   const [health, setHealth] = useState<RelayerHealth>({ configured: false, online: false })
   const [statuses, setStatuses] = useState<Record<string, SpentStatus>>({})
@@ -695,7 +705,19 @@ export function GiveawayApp() {
   const refresh = useCallback(async () => {
     const req = ++latest.current
     setLoading(true)
-    const keys = MIXER_GIVEAWAYS.filter(isChallengeLive)
+    let list = current.current
+    try {
+      const response = await fetch('/api/mixer/quests', {cache:'no-store',signal:AbortSignal.timeout(10000)})
+      if(!response.ok) throw Error()
+      const data = await response.json()
+      if(req !== latest.current) return
+      list = schedule(data)
+      current.current = list
+      setChallenges(list)
+      setNow(data.now)
+      setLoadFailed(false)
+    } catch { if(req === latest.current) setLoadFailed(true) }
+    const keys = list.filter(isChallengeLive)
       .map((c) => c.spentKey)
       .filter((k): k is string => Boolean(k))
     const [statsRes, healthRes, spentRes] = await Promise.all([
@@ -719,6 +741,15 @@ export function GiveawayApp() {
     return () => clearInterval(timer)
   }, [refresh])
 
+  useEffect(() => {
+    if (!now) return
+    const next = days.flatMap(day => [startOf(day), solveAt(day), solveAt(day)+600000, closeAt(day)]).filter(t=>t>now)
+    const delay = Math.min(...next)-now
+    if(delay>30000)return
+    const timer=setTimeout(()=>void refresh(),delay+100)
+    return ()=>clearTimeout(timer)
+  }, [now,refresh])
+
   const handleStatusUpdate = useCallback((normKey: string, status: SpentStatus) => {
     setStatuses((prev) => ({ ...prev, [normKey]: status }))
   }, [])
@@ -726,8 +757,8 @@ export function GiveawayApp() {
   const summary = useMemo(() => {
     let available = 0
     let found = 0
-    let upcoming = 0
-    for (const c of MIXER_GIVEAWAYS) {
+    let upcoming = 30 - challenges.length
+    for (const c of challenges) {
       if (!isChallengeLive(c)) {
         upcoming++
         continue
@@ -738,10 +769,10 @@ export function GiveawayApp() {
       else if (st === 'spent') found++
     }
     return { available, found, upcoming }
-  }, [statuses])
+  }, [statuses,challenges])
 
   const filtered = useMemo(() => {
-    return MIXER_GIVEAWAYS.filter((c) => {
+    return challenges.filter((c) => {
       const live = isChallengeLive(c)
       const norm = c.spentKey ? normalizeSpentKey(c.spentKey) : null
       const st = norm ? statuses[norm] : undefined
@@ -750,13 +781,13 @@ export function GiveawayApp() {
       if (filter === 'upcoming') return !live
       return true
     })
-  }, [filter, statuses])
+  }, [filter, statuses,challenges])
 
-  const liveCount = MIXER_GIVEAWAYS.filter(isChallengeLive).length
+  const liveCount = challenges.filter(isChallengeLive).length
 
   const filters: { id: FilterId; label: string }[] = [
-    { id: 'all', label: `All (${MIXER_GIVEAWAYS.length})` },
-    { id: 'available', label: `Available (${summary.available})` },
+    { id: 'all', label: `All (${30})` },
+    { id: 'available', label: `Unspent (${summary.available})` },
     { id: 'found', label: `Already found (${summary.found})` },
     { id: 'upcoming', label: `Upcoming (${summary.upcoming})` },
   ]
@@ -816,7 +847,7 @@ export function GiveawayApp() {
               </span>
             </div>
             <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-lg">
-              One encrypted PrivacyMixer V6.2.1 note every day. Download the .xv62 file or enter the challenge password directly here to decrypt and claim via the relay provider or your wallet.
+              30 days, 30 encrypted notes. First successful withdrawal wins on speed days. Days 7, 14, 21, 28 and 30 are prize draws among correct entries.
             </p>
           </div>
         </div>
@@ -832,7 +863,7 @@ export function GiveawayApp() {
           <div className="flex items-center gap-3 border-l border-border px-4 lg:gap-5 lg:px-8">
             <CheckCircle2 aria-hidden strokeWidth={1.4} className="hidden size-8 shrink-0 text-emerald-300 sm:block" />
             <div className="min-w-0">
-              <dt className="text-xs text-muted-foreground sm:text-sm">Available now</dt>
+              <dt className="text-xs text-muted-foreground sm:text-sm">Unspent notes</dt>
               <dd className="mt-1 font-display text-lg font-semibold lg:text-2xl">
                 {liveCount === 0 ? 'Launching soon' : summary.available}
               </dd>
@@ -873,10 +904,10 @@ export function GiveawayApp() {
 
       <section className="mx-panel grid gap-4 p-5 sm:grid-cols-3 sm:p-6">
         <div className="space-y-1">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-vault">01 · Download or type</p>
-          <p className="font-display text-lg font-semibold">Pick how you participate</p>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-vault">01 · Solve the quest</p>
+          <p className="font-display text-lg font-semibold">Follow the clues</p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Download the encrypted .xv62 file to keep offline, or type the challenge password right on the card.
+            From day 2, submit only your puzzle answer. The server checks it and fills the note password automatically for eligible players. You can also download the .xv62 file.
           </p>
         </div>
         <div className="space-y-1 sm:border-l sm:border-border sm:pl-5">
@@ -918,7 +949,8 @@ export function GiveawayApp() {
           </div>
         </div>
 
-        {filtered.length === 0 ? (
+        {loadFailed && <p role="alert">Quest schedule unavailable. Retrying automatically.</p>}
+        {filtered.length === 0 && !(summary.upcoming && filter==='upcoming') ? (
           <div className="mx-panel p-6 text-sm text-muted-foreground">
             No challenges match this filter yet.
           </div>
@@ -928,7 +960,7 @@ export function GiveawayApp() {
               const norm = challenge.spentKey ? normalizeSpentKey(challenge.spentKey) : null
               return (
                 <ChallengeCard
-                  key={challenge.id}
+                  key={challenge.id} now={now}
                   challenge={challenge}
                   spentStatus={norm ? statuses[norm] : undefined}
                   stats={stats}
@@ -941,6 +973,7 @@ export function GiveawayApp() {
             })}
           </div>
         )}
+        {(filter==='all'||filter==='upcoming') && <Future list={challenges} now={now}/>}
       </section>
 
       <NoteVerifierPanel

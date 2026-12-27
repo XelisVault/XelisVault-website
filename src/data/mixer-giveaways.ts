@@ -1,6 +1,7 @@
 import type { Pool } from '@/lib/mixer/backup'
 
 export interface GiveawayChallenge {
+  quest?: import('@/lib/mixer/season').Quest
   id: string
   day: number
   /** ISO date string, e.g. '2026-12-28' */

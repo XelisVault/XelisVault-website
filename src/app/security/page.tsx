@@ -1,3 +1,4 @@
+import { QuestTrail } from '@/components/mixer/quest-trail'
 import type { Metadata } from 'next'
 import { SecurityPage } from '@/components/pages/security'
 
@@ -10,5 +11,10 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <SecurityPage />
+  return (
+    <>
+      <SecurityPage />
+      <QuestTrail path="security" />
+    </>
+  )
 }
