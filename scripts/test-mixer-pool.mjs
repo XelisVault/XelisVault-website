@@ -32,10 +32,16 @@ test('one relay by default, explicit race tolerates a bad response',async t=>{
   assert.equal(calls.length,3)
 })
 test('filter wrong network, contract and stale wallets',async t=>{
-  const h={status:'ok',network:'mainnet',contract:hex,wallet_online:true,wallet_lag:2}
+  const h={status:'ok',network:'mainnet',contract:hex,wallet_online:true,wallet_lag:2,emode:false,relayer_balance_atomic:40000000}
   t.mock.method(globalThis,'fetch',async()=>Response.json(h))
   assert.ok(await ready(urls[0],hex))
   assert.equal(await ready(urls[0],'different'),false)
+  h.emode=true
+  assert.equal(await ready(urls[0],hex),false)
+  h.emode=false
+  h.relayer_balance_atomic=0
+  assert.equal(await ready(urls[0],hex),false)
+  h.relayer_balance_atomic=40000000
   h.wallet_lag=41
   assert.equal(await ready(urls[0],hex),false)
   h.wallet_lag=0

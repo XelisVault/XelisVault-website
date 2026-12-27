@@ -26,15 +26,22 @@ export function validProof(value: unknown) {
     uint(p.relayer_fee) && Number(p.relayer_fee) <= 100000000 && uint(p.not_before_topo)
 }
 
-export async function ready(url: string, contract: string) {
+export async function healthState(url: string, contract: string) {
   try {
     const res = await fetch(url + '/health', {redirect:'error',cache:'no-store',
       headers:{'ngrok-skip-browser-warning':'1'},signal:AbortSignal.timeout(3500)})
-    if (!res.ok) return false
+    if (!res.ok) return 'unreachable'
     const h = await res.json()
-    return h.status === 'ok' && h.network === 'mainnet' && h.contract === contract &&
-      h.wallet_online === true && Number.isSafeInteger(h.wallet_lag) && Math.abs(h.wallet_lag) <= 40
-  } catch { return false }
+    if (h.network !== 'mainnet' || h.contract !== contract) return 'wrong-deployment'
+    if (h.status !== 'ok' || h.emode !== false || h.wallet_online !== true ||
+        !Number.isSafeInteger(h.wallet_lag) || Math.abs(h.wallet_lag) > 40 ||
+        !Number.isSafeInteger(h.relayer_balance_atomic) || h.relayer_balance_atomic < 30000000) return 'unavailable'
+    return 'ready'
+  } catch { return 'unreachable' }
+}
+
+export async function ready(url: string, contract: string) {
+  return (await healthState(url, contract)) === 'ready'
 }
 
 export async function submit(urls: string[], proof: unknown, race: boolean) {

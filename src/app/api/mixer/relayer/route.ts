@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { MIXER_V6_CONTRACT, V6_READ_ONLY, V6_WARNING } from '@/lib/mixer/protocol'
-import { endpoints, ready, submit, validProof } from '@/lib/mixer/relay-pool'
+import { endpoints, healthState, ready, submit, validProof } from '@/lib/mixer/relay-pool'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -17,10 +17,15 @@ async function healthy(urls: string[]) {
 }
 
 export async function GET() {
-  if (V6_READ_ONLY) return NextResponse.json({ configured: false, online: false, relayCount: 0, error: V6_WARNING })
-  const urls = configured()
-  const active = await healthy(urls)
-  return NextResponse.json({configured: !!urls.length, online: !!active.length, relayCount: active.length})
+  try {
+    const urls = configured()
+    const states = await Promise.all(urls.map(url => healthState(url, MIXER_V6_CONTRACT)))
+    const relayCount = states.filter(s => s === 'ready').length
+    return NextResponse.json({ configured: urls.length > 0, online: !V6_READ_ONLY && relayCount > 0,
+      relayCount, states, readOnly: V6_READ_ONLY }, {headers:{'Cache-Control':'no-store'}})
+  } catch {
+    return NextResponse.json({ configured: false, online: false, relayCount: 0, error: 'Invalid relay configuration' })
+  }
 }
 
 export async function POST(req: NextRequest) {
