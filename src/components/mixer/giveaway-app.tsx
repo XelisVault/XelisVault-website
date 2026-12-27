@@ -1,46 +1,29 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import {
   AlertTriangle,
   ArrowUpRight,
-  Check,
   CheckCircle2,
   Clock,
-  Copy,
   Download,
   ExternalLink,
   Eye,
   EyeOff,
   FileKey2,
   Gift,
-  KeyRound,
   Lock,
   RefreshCw,
   Search,
   ShieldCheck,
   Unlock,
-  Wrench,
 } from 'lucide-react'
 import { MixerHeader } from './mixer-header'
+import { InlineClaimPanel } from './inline-claim-panel'
 import { MIXER_GIVEAWAYS, type GiveawayChallenge } from '@/data/mixer-giveaways'
-import {
-  base64ToBytes,
-  bytesToBase64,
-  openNote,
-  sealGiveawayNote,
-  type Note,
-  type Pool,
-} from '@/lib/mixer/backup'
+import { base64ToBytes, openNote, type Note } from '@/lib/mixer/backup'
 import { spentKeyOf } from '@/lib/mixer/crypto'
-import { setHandoffNote } from '@/lib/mixer/handoff'
-import {
-  DENOMS,
-  MIXER_V6_CONTRACT,
-  explorerContractUrl,
-  formatXel,
-} from '@/lib/mixer/protocol'
+import { DENOMS, MIXER_V6_CONTRACT, explorerContractUrl, formatXel } from '@/lib/mixer/protocol'
 import {
   checkKeyImageSpent,
   checkSpentKeysBatch,
@@ -49,6 +32,7 @@ import {
   type MixerStats,
   type SpentStatus,
 } from '@/lib/mixer/reader'
+import { fetchRelayerHealth, type RelayerHealth } from '@/lib/mixer/tx'
 import { plan } from '@/lib/mixer/withdraw'
 
 const primary =
@@ -90,30 +74,6 @@ async function loadChallengeBlob(c: GiveawayChallenge): Promise<Blob> {
 
 function shortKey(key: string): string {
   return key.length > 22 ? `${key.slice(0, 12)}…${key.slice(-8)}` : key
-}
-
-function formatSnippet(entry: GiveawayChallenge): string {
-  const lines = [
-    '{',
-    `  id: ${JSON.stringify(entry.id)},`,
-    `  day: ${entry.day},`,
-    `  date: ${JSON.stringify(entry.date)},`,
-    `  title: ${JSON.stringify(entry.title)},`,
-    `  pool: ${entry.pool},`,
-    `  category: ${JSON.stringify(entry.category)},`,
-    `  difficulty: ${JSON.stringify(entry.difficulty)},`,
-    `  prompt: ${JSON.stringify(entry.prompt)},`,
-  ]
-  if (entry.passwordFormat) lines.push(`  passwordFormat: ${JSON.stringify(entry.passwordFormat)},`)
-  if (entry.hint) lines.push(`  hint: ${JSON.stringify(entry.hint)},`)
-  if (entry.clueUrl) lines.push(`  clueUrl: ${JSON.stringify(entry.clueUrl)},`)
-  if (entry.clueLabel) lines.push(`  clueLabel: ${JSON.stringify(entry.clueLabel)},`)
-  if (entry.spentKey) lines.push(`  spentKey: ${JSON.stringify(entry.spentKey)},`)
-  if (entry.noteBase64) lines.push(`  noteBase64: ${JSON.stringify(entry.noteBase64)},`)
-  lines.push(`  noteFilename: ${JSON.stringify(entry.noteFilename)},`)
-  lines.push(`  status: 'live',`)
-  lines.push('},')
-  return lines.join('\n')
 }
 
 function StatusBadge({
@@ -170,25 +130,31 @@ function StatusBadge({
 function ChallengeCard({
   challenge,
   spentStatus,
+  stats,
+  health,
   loading,
   onStatusUpdate,
   onRefresh,
 }: {
   challenge: GiveawayChallenge
   spentStatus: SpentStatus | undefined
+  stats: MixerStats | null
+  health: RelayerHealth
   loading: boolean
   onStatusUpdate: (normKey: string, status: SpentStatus) => void
   onRefresh: () => void
 }) {
-  const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [error, setError] = useState('')
-  const [feedback, setFeedback] = useState('')
-  const [unlocked, setUnlocked] = useState<{ note: Note; spent: boolean } | null>(null)
+  const [spentFeedback, setSpentFeedback] = useState('')
+  const [unlocked, setUnlocked] = useState<{
+    note: Note
+    review: Awaited<ReturnType<typeof plan>> | null
+  } | null>(null)
 
   const live = isChallengeLive(challenge)
   const hasFile = Boolean(challenge.noteBase64 || challenge.noteUrl)
@@ -221,7 +187,7 @@ function ChallengeCard({
     }
     setBusy(true)
     setError('')
-    setFeedback('')
+    setSpentFeedback('')
     setUnlocked(null)
     try {
       const blob = await loadChallengeBlob(challenge)
@@ -232,26 +198,20 @@ function ChallengeCard({
       }
       const spent = await checkKeyImageSpent(note.key.kiHex)
       onStatusUpdate(derivedKey, spent ? 'spent' : 'unspent')
-      setUnlocked({ note, spent })
       setPassword('')
       setShowPassword(false)
-      setFeedback(
-        spent
-          ? 'Password verified — however this note has already been spent on-chain.'
-          : `Unlocked! This ${DENOMS[note.pool].label} note is still unspent on mainnet.`,
-      )
+      if (spent) {
+        setSpentFeedback('Password verified — however this note has already been spent on-chain.')
+        return
+      }
+      const planned = await plan(note).catch(() => null)
+      setUnlocked({ note, review: planned })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not unlock this note.')
       inputRef.current?.focus()
     } finally {
       setBusy(false)
     }
-  }
-
-  const handleClaim = () => {
-    if (!unlocked) return
-    setHandoffNote(unlocked.note)
-    router.push('/mixer?tab=withdraw')
   }
 
   return (
@@ -306,95 +266,103 @@ function ChallengeCard({
               {downloading ? 'Preparing file…' : `Download ${challenge.noteFilename}`}
             </button>
             {spentStatus === 'unknown' && (
-              <button type="button" onClick={onRefresh} className="inline-flex min-h-10 items-center gap-1.5 text-xs underline hover:text-vault">
+              <button
+                type="button"
+                onClick={onRefresh}
+                className="inline-flex min-h-10 items-center gap-1.5 text-xs underline hover:text-vault"
+              >
                 <RefreshCw size={13} aria-hidden /> Retry status check
               </button>
             )}
           </div>
 
-          <form onSubmit={(e) => void handleUnlock(e)} noValidate className="space-y-3">
-            <div>
-              <label htmlFor={inputId} className="block text-sm font-medium">
-                Challenge password
-              </label>
-              <div className="relative mt-2">
-                <input
-                  ref={inputRef}
-                  id={inputId}
-                  name={`password-${challenge.id}`}
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  enterKeyHint="done"
-                  value={password}
-                  aria-invalid={error ? 'true' : undefined}
-                  aria-describedby={[challenge.passwordFormat ? fmtId : '', error ? errId : ''].filter(Boolean).join(' ') || undefined}
-                  placeholder="Enter today’s answer"
-                  onChange={(e) => {
-                    setPassword(e.target.value)
-                    if (error) setError('')
-                  }}
-                  className="block min-h-12 min-w-0 w-full rounded-md border border-foreground/25 bg-background py-3 pl-3 pr-12 text-base focus:outline-vault"
-                />
-                <button
-                  type="button"
-                  aria-pressed={showPassword}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  aria-describedby={warnId}
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted-foreground hover:text-vault"
-                >
-                  {showPassword ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
-                </button>
-                <span id={warnId} className="mx-visually-hidden">
-                  Warning: this will display your password on the screen.
-                </span>
-              </div>
-              {challenge.passwordFormat && (
-                <p id={fmtId} className="mt-1.5 text-xs text-muted-foreground">
-                  Format: {challenge.passwordFormat}
-                </p>
-              )}
-            </div>
-
-            <button type="submit" disabled={busy} className={primary}>
-              <Unlock size={16} aria-hidden />
-              {busy ? 'Decrypting & checking mainnet…' : 'Unlock & verify note'}
-            </button>
-
-            {error && (
-              <p id={errId} role="alert" aria-live="polite" className="text-sm text-red-300">
-                {error}
-              </p>
-            )}
-          </form>
-
-          <div aria-live="polite" role="status">
-            {unlocked && feedback && (
-              <div
-                className={
-                  'space-y-3 rounded-lg border p-4 text-sm ' +
-                  (unlocked.spent
-                    ? 'border-white/25 bg-white/5 text-muted-foreground'
-                    : 'border-emerald-400/45 bg-emerald-400/10 text-emerald-100')
-                }
-              >
-                <p className="font-medium">{feedback}</p>
-                {!unlocked.spent && (
-                  <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={handleClaim} className={primary}>
-                      Claim {DENOMS[unlocked.note.pool].label} in Mixer →
-                    </button>
-                    <button type="button" onClick={() => void handleDownload()} className={secondary}>
-                      <Download size={15} aria-hidden /> Download .xv62
-                    </button>
-                  </div>
+          {!unlocked ? (
+            <form onSubmit={(e) => void handleUnlock(e)} noValidate className="space-y-3">
+              <div>
+                <label htmlFor={inputId} className="block text-sm font-medium">
+                  Challenge password
+                </label>
+                <div className="relative mt-2">
+                  <input
+                    ref={inputRef}
+                    id={inputId}
+                    name={`password-${challenge.id}`}
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    enterKeyHint="done"
+                    value={password}
+                    aria-invalid={error ? 'true' : undefined}
+                    aria-describedby={
+                      [challenge.passwordFormat ? fmtId : '', error ? errId : '']
+                        .filter(Boolean)
+                        .join(' ') || undefined
+                    }
+                    placeholder="Enter the password directly to decrypt & claim"
+                    onChange={(e) => {
+                      setPassword(e.target.value)
+                      if (error) setError('')
+                    }}
+                    className="block min-h-12 min-w-0 w-full rounded-md border border-foreground/25 bg-background py-3 pl-3 pr-12 text-base focus:outline-vault"
+                  />
+                  <button
+                    type="button"
+                    aria-pressed={showPassword}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-describedby={warnId}
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-muted-foreground hover:text-vault"
+                  >
+                    {showPassword ? <EyeOff size={17} aria-hidden /> : <Eye size={17} aria-hidden />}
+                  </button>
+                  <span id={warnId} className="mx-visually-hidden">
+                    Warning: this will display your password on the screen.
+                  </span>
+                </div>
+                {challenge.passwordFormat && (
+                  <p id={fmtId} className="mt-1.5 text-xs text-muted-foreground">
+                    Format: {challenge.passwordFormat}
+                  </p>
                 )}
               </div>
-            )}
-          </div>
+
+              <button type="submit" disabled={busy} className={primary}>
+                <Unlock size={16} aria-hidden />
+                {busy ? 'Decrypting & checking mainnet…' : 'Decrypt & claim note'}
+              </button>
+
+              {error && (
+                <p id={errId} role="alert" aria-live="polite" className="text-sm text-red-300">
+                  {error}
+                </p>
+              )}
+
+              {spentFeedback && (
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-lg border border-white/25 bg-white/5 p-3 text-sm text-muted-foreground"
+                >
+                  {spentFeedback}
+                </p>
+              )}
+            </form>
+          ) : (
+            <InlineClaimPanel
+              note={unlocked.note}
+              stats={stats}
+              health={health}
+              initialReview={unlocked.review}
+              onDownload={() => void handleDownload()}
+              onClose={() => setUnlocked(null)}
+              onSpent={(nullifier) => {
+                onStatusUpdate(nullifier, 'spent')
+                onRefresh()
+              }}
+            />
+          )}
         </div>
       )}
 
@@ -416,11 +384,16 @@ function ChallengeCard({
 }
 
 function NoteVerifierPanel({
+  stats,
+  health,
   onStatusUpdate,
+  onRefresh,
 }: {
+  stats: MixerStats | null
+  health: RelayerHealth
   onStatusUpdate: (normKey: string, status: SpentStatus) => void
+  onRefresh: () => void
 }) {
-  const router = useRouter()
   const [tab, setTab] = useState<CheckerTab>('file')
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
 
@@ -434,7 +407,7 @@ function NoteVerifierPanel({
     note: Note
     spent: boolean
     nullifier: string
-    reason: string
+    review: Awaited<ReturnType<typeof plan>> | null
   } | null>(null)
 
   // Nullifier tab state
@@ -484,16 +457,8 @@ function NoteVerifierPanel({
       const nullifier = spentKeyOf(note.key.kiHex)
       const spent = await checkKeyImageSpent(note.key.kiHex)
       onStatusUpdate(nullifier, spent ? 'spent' : 'unspent')
-      let reason = ''
-      if (!spent) {
-        try {
-          const planned = await plan(note)
-          reason = planned.reason
-        } catch (err) {
-          reason = err instanceof Error ? err.message : ''
-        }
-      }
-      setFileRes({ note, spent, nullifier, reason })
+      const planned = !spent ? await plan(note).catch(() => null) : null
+      setFileRes({ note, spent, nullifier, review: planned })
       setPw('')
       setShowPw(false)
     } catch (err) {
@@ -530,7 +495,7 @@ function NoteVerifierPanel({
       <div className="mb-4 space-y-1">
         <h2 className="font-display text-2xl font-semibold tracking-tight">Check any note or nullifier</h2>
         <p className="text-sm text-muted-foreground">
-          Got a .xv62 file or a public spent key from Discord or X? Verify live on XELIS mainnet whether it has already been claimed.
+          Got a .xv62 file or a public spent key from Discord or X? Verify live on XELIS mainnet whether it has already been claimed — and claim it directly here if still unspent.
         </p>
       </div>
 
@@ -623,44 +588,34 @@ function NoteVerifierPanel({
               {fileErr}
             </p>
           )}
-
-          <div role="status" aria-live="polite">
-            {fileRes && (
-              <div
-                className={
-                  'space-y-3 rounded-lg border p-4 text-sm ' +
-                  (fileRes.spent
-                    ? 'border-white/25 bg-white/5 text-muted-foreground'
-                    : 'border-emerald-400/45 bg-emerald-400/10 text-emerald-100')
-                }
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold">
-                    {fileRes.spent
-                      ? `Already spent · ${DENOMS[fileRes.note.pool].label}`
-                      : `Unspent & available · ${DENOMS[fileRes.note.pool].label}`}
-                  </span>
-                  <span className="font-mono text-xs opacity-80">{shortKey(fileRes.nullifier)}</span>
-                </div>
-                {fileRes.reason && !fileRes.spent && (
-                  <p className="text-xs text-vault">{fileRes.reason}</p>
-                )}
-                {!fileRes.spent && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setHandoffNote(fileRes.note)
-                      router.push('/mixer?tab=withdraw')
-                    }}
-                    className={primary}
-                  >
-                    Claim in Mixer →
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
         </form>
+
+        <div role="status" aria-live="polite" className="mt-4">
+          {fileRes && fileRes.spent && (
+            <div className="rounded-lg border border-white/25 bg-white/5 p-4 text-sm text-muted-foreground">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold">
+                  Already spent · {DENOMS[fileRes.note.pool].label}
+                </span>
+                <span className="font-mono text-xs opacity-80">{shortKey(fileRes.nullifier)}</span>
+              </div>
+            </div>
+          )}
+          {fileRes && !fileRes.spent && (
+            <InlineClaimPanel
+              note={fileRes.note}
+              stats={stats}
+              health={health}
+              initialReview={fileRes.review}
+              onClose={() => setFileRes(null)}
+              onSpent={(nullifier) => {
+                onStatusUpdate(nullifier, 'spent')
+                setFileRes((prev) => (prev ? { ...prev, spent: true } : null))
+                onRefresh()
+              }}
+            />
+          )}
+        </div>
       </div>
 
       <div role="tabpanel" aria-labelledby="gw-check-tab-nullifier" hidden={tab !== 'nullifier'}>
@@ -729,333 +684,9 @@ function NoteVerifierPanel({
   )
 }
 
-function OrganizerStudio({
-  nextDay,
-}: {
-  nextDay: number
-}) {
-  const [sourceFile, setSourceFile] = useState<File | null>(null)
-  const [sourcePw, setSourcePw] = useState('')
-  const [challengePw, setChallengePw] = useState('')
-  const [showPws, setShowPws] = useState(false)
-  const [day, setDay] = useState(String(nextDay))
-  const [date, setDate] = useState('')
-  const [title, setTitle] = useState('')
-  useEffect(() => {
-    setDate((prev) => prev || new Date().toISOString().slice(0, 10))
-  }, [])
-  const [category, setCategory] = useState('Riddle')
-  const [difficulty, setDifficulty] = useState<'Easy' | 'Medium' | 'Hard'>('Easy')
-  const [prompt, setPrompt] = useState('')
-  const [passwordFormat, setPasswordFormat] = useState('')
-  const [hint, setHint] = useState('')
-  const [clueUrl, setClueUrl] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState('')
-  const [copied, setCopied] = useState(false)
-  const [output, setOutput] = useState<{
-    blob: Blob
-    filename: string
-    snippet: string
-    spentKey: string
-    spent: boolean
-    pool: Pool
-    warnings: string[]
-  } | null>(null)
-
-  const newPwLen = Array.from(challengePw).length
-
-  const buildPackage = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!sourceFile) {
-      setErr('Choose the deposited .xv62 note file to package.')
-      return
-    }
-    if (!sourcePw) {
-      setErr('Enter the current password protecting that .xv62 note.')
-      return
-    }
-    setBusy(true)
-    setErr('')
-    setOutput(null)
-    try {
-      const note = await openNote(sourceFile, sourcePw)
-      const spentKey = spentKeyOf(note.key.kiHex)
-      const spent = await checkKeyImageSpent(note.key.kiHex)
-
-      let sealedBytes: Uint8Array
-      const warnings: string[] = []
-      if (note.pool !== 0) {
-        warnings.push(`Note pool is ${DENOMS[note.pool].label} (not 1 XEL).`)
-      }
-      if (spent) {
-        warnings.push('This note is already SPENT on XELIS mainnet!')
-      }
-
-      if (challengePw.length > 0) {
-        if (Array.from(challengePw).length < 10) {
-          warnings.push(
-            'Challenge password is shorter than 10 characters. Even with scrypt, use a unique multi-word answer so bots cannot brute-force it offline.',
-          )
-        }
-        sealedBytes = await sealGiveawayNote(note, challengePw)
-      } else {
-        sealedBytes = new Uint8Array(await sourceFile.arrayBuffer())
-      }
-
-      const dayNum = Math.max(1, Number.parseInt(day, 10) || nextDay)
-      const padded = String(dayNum).padStart(2, '0')
-      const filename = `xelisvault-giveaway-day-${padded}.xv62`
-      const entry: GiveawayChallenge = {
-        id: `day-${String(dayNum).padStart(3, '0')}`,
-        day: dayNum,
-        date: date.trim() || new Date().toISOString().slice(0, 10),
-        title: title.trim() || `Day ${dayNum} — 1 XEL Challenge`,
-        pool: note.pool,
-        category: category.trim() || 'Riddle',
-        difficulty,
-        prompt: prompt.trim() || 'Solve today’s challenge to unlock the 1 XEL note.',
-        passwordFormat: passwordFormat.trim() || undefined,
-        hint: hint.trim() || undefined,
-        clueUrl: clueUrl.trim() || undefined,
-        spentKey,
-        noteBase64: bytesToBase64(sealedBytes),
-        noteFilename: filename,
-        status: 'live',
-      }
-
-      setOutput({
-        blob: new Blob([new Uint8Array(sealedBytes)], { type: 'application/octet-stream' }),
-        filename,
-        snippet: formatSnippet(entry),
-        spentKey,
-        spent,
-        pool: note.pool,
-        warnings,
-      })
-    } catch (error) {
-      setErr(error instanceof Error ? error.message : 'Failed to build giveaway package.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const copySnippet = async () => {
-    if (!output) return
-    try {
-      await navigator.clipboard.writeText(output.snippet)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      // Clipboard may be unavailable
-    }
-  }
-
-  return (
-    <details className="mx-panel">
-      <summary>
-        <span className="flex flex-wrap items-center gap-3">
-          <Wrench size={18} className="text-vault" aria-hidden />
-          <span>Organizer Studio · Prepare a daily drop</span>
-          <span className="rounded-full border border-emerald-400/40 bg-emerald-400/10 px-2.5 py-0.5 font-mono text-[11px] font-normal text-emerald-300">
-            100% local in browser
-          </span>
-        </span>
-      </summary>
-
-      <div className="space-y-4 text-sm">
-        <p className="text-muted-foreground">
-          Load a deposited PrivacyMixer V6.2.1 <code className="font-mono text-foreground">.xv62</code> note, optionally re-encrypt it with today’s riddle password, and export a ready-to-publish snippet for <code className="font-mono text-foreground">src/data/mixer-giveaways.ts</code>. Passwords and secret scalars never leave this device.
-        </p>
-
-        <form onSubmit={(e) => void buildPackage(e)} noValidate className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="org-file" className="block text-sm font-medium">
-                Source encrypted note (.xv62)
-              </label>
-              <input
-                id="org-file"
-                type="file"
-                accept=".xv62"
-                onChange={(e) => {
-                  setSourceFile(e.target.files?.[0] ?? null)
-                  setErr('')
-                }}
-                className={inputCls + ' mt-2'}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="org-src-pw" className="block text-sm font-medium">
-                Current note password
-              </label>
-              <input
-                id="org-src-pw"
-                type={showPws ? 'text' : 'password'}
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                value={sourcePw}
-                onChange={(e) => setSourcePw(e.target.value)}
-                className={inputCls + ' mt-2'}
-              />
-            </div>
-          </div>
-
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label htmlFor="org-new-pw" className="block text-sm font-medium">
-                Challenge password (optional — leave blank to keep current password)
-              </label>
-              <button
-                type="button"
-                aria-pressed={showPws}
-                onClick={() => setShowPws((v) => !v)}
-                className="inline-flex items-center gap-1 text-xs text-vault underline"
-              >
-                {showPws ? <EyeOff size={13} aria-hidden /> : <Eye size={13} aria-hidden />}
-                {showPws ? 'Hide passwords' : 'Show passwords'}
-              </button>
-            </div>
-            <input
-              id="org-new-pw"
-              type={showPws ? 'text' : 'password'}
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={challengePw}
-              placeholder="e.g. blockdag-genesis-ring"
-              onChange={(e) => setChallengePw(e.target.value)}
-              className={inputCls + ' mt-2'}
-            />
-            {challengePw.length > 0 && (
-              <p className={'mt-1.5 text-xs ' + (newPwLen < 10 ? 'text-amber-200' : 'text-emerald-300')}>
-                {newPwLen} characters
-                {newPwLen < 10
-                  ? ' — Short passwords can be brute-forced offline against scrypt. Consider a longer phrase or multi-word answer.'
-                  : ' — Good length for a challenge password.'}
-              </p>
-            )}
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-4">
-            <div>
-              <label htmlFor="org-day" className="block text-sm font-medium">Day #</label>
-              <input id="org-day" type="text" inputMode="numeric" value={day} onChange={(e) => setDay(e.target.value)} className={inputCls + ' mt-2'} />
-            </div>
-            <div>
-              <label htmlFor="org-date" className="block text-sm font-medium">Date</label>
-              <input id="org-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputCls + ' mt-2'} />
-            </div>
-            <div>
-              <label htmlFor="org-cat" className="block text-sm font-medium">Category</label>
-              <input id="org-cat" type="text" value={category} onChange={(e) => setCategory(e.target.value)} className={inputCls + ' mt-2'} />
-            </div>
-            <div>
-              <label htmlFor="org-diff" className="block text-sm font-medium">Difficulty</label>
-              <select
-                id="org-diff"
-                value={difficulty}
-                onChange={(e) => setDifficulty(e.target.value as 'Easy' | 'Medium' | 'Hard')}
-                className={inputCls + ' mt-2'}
-              >
-                <option value="Easy">Easy</option>
-                <option value="Medium">Medium</option>
-                <option value="Hard">Hard</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="org-title" className="block text-sm font-medium">Challenge title</label>
-              <input id="org-title" type="text" value={title} placeholder="The First Ring" onChange={(e) => setTitle(e.target.value)} className={inputCls + ' mt-2'} />
-            </div>
-            <div>
-              <label htmlFor="org-fmt" className="block text-sm font-medium">Password format clue (optional)</label>
-              <input id="org-fmt" type="text" value={passwordFormat} placeholder="Lowercase, hyphen-separated" onChange={(e) => setPasswordFormat(e.target.value)} className={inputCls + ' mt-2'} />
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="org-prompt" className="block text-sm font-medium">Challenge prompt / riddle</label>
-            <textarea
-              id="org-prompt"
-              rows={3}
-              value={prompt}
-              placeholder="Write the daily challenge instructions…"
-              onChange={(e) => setPrompt(e.target.value)}
-              className={inputCls + ' mt-2'}
-            />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="org-hint" className="block text-sm font-medium">Hint (optional)</label>
-              <input id="org-hint" type="text" value={hint} onChange={(e) => setHint(e.target.value)} className={inputCls + ' mt-2'} />
-            </div>
-            <div>
-              <label htmlFor="org-clue" className="block text-sm font-medium">External clue URL (optional)</label>
-              <input id="org-clue" type="url" value={clueUrl} placeholder="https://…" onChange={(e) => setClueUrl(e.target.value)} className={inputCls + ' mt-2'} />
-            </div>
-          </div>
-
-          <button type="submit" disabled={busy} className={primary}>
-            <KeyRound size={16} aria-hidden />
-            {busy ? 'Encrypting & verifying on mainnet…' : 'Build giveaway package'}
-          </button>
-
-          {err && (
-            <p role="alert" aria-live="polite" className="text-sm text-red-300">
-              {err}
-            </p>
-          )}
-        </form>
-
-        {output && (
-          <div className="space-y-4 rounded-lg border border-vault/45 bg-background/60 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-display text-lg font-semibold">
-                Package ready · {DENOMS[output.pool].label} ({output.spent ? 'already spent' : 'unspent on mainnet'})
-              </p>
-              <span className="font-mono text-xs text-muted-foreground">{shortKey(output.spentKey)}</span>
-            </div>
-
-            {output.warnings.map((w) => (
-              <p key={w} className="flex items-start gap-2 rounded border border-amber-400/40 bg-amber-400/10 p-2.5 text-xs text-amber-100">
-                <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden />
-                <span>{w}</span>
-              </p>
-            ))}
-
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => downloadBlob(output.blob, output.filename)} className={primary}>
-                <Download size={15} aria-hidden /> Download {output.filename}
-              </button>
-              <button type="button" onClick={() => void copySnippet()} className={secondary}>
-                {copied ? <Check size={15} aria-hidden /> : <Copy size={15} aria-hidden />}
-                {copied ? 'Snippet copied' : 'Copy TypeScript entry'}
-              </button>
-            </div>
-
-            <pre className="max-h-64 overflow-auto rounded-md border border-border bg-black/50 p-3 font-mono text-xs text-foreground/90">
-              {output.snippet}
-            </pre>
-            <p className="text-xs text-muted-foreground">
-              The exported snippet contains only the encrypted <code className="font-mono">.xv62</code> bytes and public nullifier key — never your password or secret scalar.
-            </p>
-          </div>
-        )}
-      </div>
-    </details>
-  )
-}
-
 export function GiveawayApp() {
   const [stats, setStats] = useState<MixerStats | null>(null)
+  const [health, setHealth] = useState<RelayerHealth>({ configured: false, online: false })
   const [statuses, setStatuses] = useState<Record<string, SpentStatus>>({})
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState<FilterId>('all')
@@ -1067,12 +698,14 @@ export function GiveawayApp() {
     const keys = MIXER_GIVEAWAYS.filter(isChallengeLive)
       .map((c) => c.spentKey)
       .filter((k): k is string => Boolean(k))
-    const [statsRes, spentRes] = await Promise.all([
+    const [statsRes, healthRes, spentRes] = await Promise.all([
       fetchMixerStats(true).catch(() => null),
+      fetchRelayerHealth(),
       keys.length > 0 ? checkSpentKeysBatch(keys) : Promise.resolve({} as Record<string, SpentStatus>),
     ])
     if (req === latest.current) {
       if (statsRes) setStats(statsRes)
+      setHealth(healthRes)
       if (Object.keys(spentRes).length > 0) {
         setStatuses((prev) => ({ ...prev, ...spentRes }))
       }
@@ -1120,8 +753,6 @@ export function GiveawayApp() {
   }, [filter, statuses])
 
   const liveCount = MIXER_GIVEAWAYS.filter(isChallengeLive).length
-  const nextDay =
-    MIXER_GIVEAWAYS.reduce((max, c) => (c.day > max ? c.day : max), 0) + (liveCount > 0 ? 1 : 0)
 
   const filters: { id: FilterId; label: string }[] = [
     { id: 'all', label: `All (${MIXER_GIVEAWAYS.length})` },
@@ -1185,7 +816,7 @@ export function GiveawayApp() {
               </span>
             </div>
             <p className="mt-3 max-w-2xl text-sm text-muted-foreground sm:text-lg">
-              One encrypted PrivacyMixer V6.2.1 note every day. Download the .xv62 file, solve the challenge to unlock the password, and verify live on-chain whether it is still unclaimed.
+              One encrypted PrivacyMixer V6.2.1 note every day. Download the .xv62 file or enter the challenge password directly here to decrypt and claim via the relay provider or your wallet.
             </p>
           </div>
         </div>
@@ -1215,7 +846,11 @@ export function GiveawayApp() {
             </div>
           </div>
           <div className="flex items-center gap-3 border-l border-border px-4 lg:gap-5 lg:px-8">
-            <RefreshCw aria-hidden strokeWidth={1.4} className={'hidden size-8 shrink-0 text-vault sm:block ' + (loading ? 'motion-safe:animate-spin' : '')} />
+            <RefreshCw
+              aria-hidden
+              strokeWidth={1.4}
+              className={'hidden size-8 shrink-0 text-vault sm:block ' + (loading ? 'motion-safe:animate-spin' : '')}
+            />
             <div className="min-w-0">
               <dt className="text-xs text-muted-foreground sm:text-sm">Mainnet check</dt>
               <dd className="mt-1 flex flex-wrap items-center gap-2 font-mono text-sm font-semibold lg:text-base">
@@ -1238,24 +873,24 @@ export function GiveawayApp() {
 
       <section className="mx-panel grid gap-4 p-5 sm:grid-cols-3 sm:p-6">
         <div className="space-y-1">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-vault">01 · Download</p>
-          <p className="font-display text-lg font-semibold">Grab the encrypted .xv62</p>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-vault">01 · Download or type</p>
+          <p className="font-display text-lg font-semibold">Pick how you participate</p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Every drop uses a real PrivacyMixer V6.2.1 1 XEL note encrypted with AES-256-GCM + scrypt.
+            Download the encrypted .xv62 file to keep offline, or type the challenge password right on the card.
           </p>
         </div>
         <div className="space-y-1 sm:border-l sm:border-border sm:pl-5">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-vault">02 · Solve</p>
-          <p className="font-display text-lg font-semibold">Crack the daily challenge</p>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-vault">02 · Decrypt locally</p>
+          <p className="font-display text-lg font-semibold">Verified in your browser</p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Enter the answer locally in your browser. Nothing is sent to any server while decrypting.
+            The password unlocks the 1 XEL note locally via Web Crypto + scrypt and checks mainnet spent status live.
           </p>
         </div>
         <div className="space-y-1 sm:border-l sm:border-border sm:pl-5">
-          <p className="font-mono text-xs uppercase tracking-[0.18em] text-vault">03 · Claim</p>
-          <p className="font-display text-lg font-semibold">Withdraw 1 XEL privately</p>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-vault">03 · Claim on the spot</p>
+          <p className="font-display text-lg font-semibold">Provider, wallet, or export</p>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Check live on-chain spent status first, then jump straight into Mixer Withdraw to claim ({formatXel((DENOMS[0].atomic * 997n) / 1000n, 4)} XEL after 0.30% protocol fee).
+            Withdraw directly through the automatic relay provider, sign with your wallet, or export a signed proof ({formatXel((DENOMS[0].atomic * 997n) / 1000n, 4)} XEL before any relay reward).
           </p>
         </div>
       </section>
@@ -1296,6 +931,8 @@ export function GiveawayApp() {
                   key={challenge.id}
                   challenge={challenge}
                   spentStatus={norm ? statuses[norm] : undefined}
+                  stats={stats}
+                  health={health}
                   loading={loading}
                   onStatusUpdate={handleStatusUpdate}
                   onRefresh={() => void refresh()}
@@ -1306,9 +943,12 @@ export function GiveawayApp() {
         )}
       </section>
 
-      <NoteVerifierPanel onStatusUpdate={handleStatusUpdate} />
-
-      <OrganizerStudio nextDay={Math.max(1, nextDay)} />
+      <NoteVerifierPanel
+        stats={stats}
+        health={health}
+        onStatusUpdate={handleStatusUpdate}
+        onRefresh={() => void refresh()}
+      />
     </>
   )
 }

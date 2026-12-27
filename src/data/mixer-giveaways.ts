@@ -26,7 +26,7 @@ export interface GiveawayChallenge {
   spentKey?: string
   /** Optional URL to download the encrypted .xv62 note file (e.g. '/giveaways/day-01.xv62') */
   noteUrl?: string
-  /** Optional inline Base64-encoded encrypted .xv62 file produced by the Organizer Studio */
+  /** Optional inline Base64-encoded encrypted .xv62 file */
   noteBase64?: string
   noteFilename: string
   status?: 'live' | 'upcoming'
@@ -35,11 +35,8 @@ export interface GiveawayChallenge {
 /**
  * Daily 1 XEL PrivacyMixer V6.2.1 Giveaway Schedule.
  *
- * To publish a new daily challenge:
- *   1. Open /mixer/giveaway -> "Organizer Studio · Prepare a daily drop".
- *   2. Load your deposited 1 XEL .xv62 note locally and set the riddle password.
- *   3. Click "Build giveaway package" to generate `spentKey` + `noteBase64`.
- *   4. Paste the generated object into MIXER_GIVEAWAYS below and redeploy.
+ * Add each daily challenge entry to MIXER_GIVEAWAYS below with its public
+ * nullifier (`spentKey`) and either `noteUrl` or `noteBase64`.
  *
  * Example live entry:
  * {
