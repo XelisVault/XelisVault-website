@@ -26,12 +26,14 @@ export function validProof(value: unknown) {
     uint(p.relayer_fee) && Number(p.relayer_fee) <= 100000000 && uint(p.not_before_topo)
 }
 
-export async function healthState(url: string, contract: string) {
+export async function healthState(url: string, contract: string, retired?: string) {
   try {
     const res = await fetch(url + '/health', {redirect:'error',cache:'no-store',
       headers:{'ngrok-skip-browser-warning':'1'},signal:AbortSignal.timeout(3500)})
     if (!res.ok) return 'unreachable'
     const h = await res.json()
+    if (retired && h.contract === retired) return 'retired-v61'
+    if (!hex(h.contract) || typeof h.network !== 'string') return 'incompatible'
     if (h.network !== 'mainnet' || h.contract !== contract) return 'wrong-deployment'
     if (h.status !== 'ok' || h.emode !== false || h.wallet_online !== true ||
         !Number.isSafeInteger(h.wallet_lag) || Math.abs(h.wallet_lag) > 40 ||

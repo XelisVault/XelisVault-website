@@ -114,7 +114,7 @@ export function Problem() {
               {[
                 { label: 'Collateral', value: '••••••••••••', tag: 'ElGamal' },
                 { label: 'Borrowed', value: '••••••••••••', tag: 'Encrypted' },
-                { label: 'Ring Transfer', value: 'I = x·H (k=4–32)', tag: 'Unlinkable' },
+                { label: 'Ring Transfer', value: 'I = x·H (k=4–32)', tag: 'Ring signature' },
                 { label: 'Health Factor', value: '✓ Proven solvent', tag: 'ZK Proof' },
               ].map((row, i) => (
                 <div

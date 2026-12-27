@@ -18,7 +18,7 @@ import {
 } from '../src/lib/mixer/crypto'
 import { MIXER_V6_CONTRACT } from '../src/lib/mixer/protocol'
 
-const PY = '/Users/adrien/.xelis-vault/relayer/venv/bin/python'
+const PY = process.env.PYTHON || 'python3'
 const RECIPIENT = 'xel:sel92pcaegt0kenv3q35ycnzpd4xfl0md93usnkxq0rsjtha6cjsqe2xwch'
 
 function assert(cond: boolean, msg: string) {
@@ -31,7 +31,7 @@ assert(!isValidXelisAddress('xel:invalid', 'xel'), 'invalid address rejected')
 const tsAddrHex = bytesToHex(addressToBytes(RECIPIENT))
 const pyAddrHex = execFileSync(PY, [
   '-c',
-  `import sys; sys.path.insert(0, '/Users/adrien/.gemini/antigravity/scratch/xelis-vault/sdk/xvault'); from xvault.crypto import address_to_bytes; print(address_to_bytes('${RECIPIENT}').hex())`,
+  `import sys; sys.path.insert(0, '../xelis-vault/sdk/xvault'); from xvault.crypto import address_to_bytes; print(address_to_bytes('${RECIPIENT}').hex())`,
 ]).toString().trim()
 assert(tsAddrHex === pyAddrHex, `addressToBytes mismatch: ts=${tsAddrHex} py=${pyAddrHex}`)
 console.log('✓ addressToBytes exact match:', tsAddrHex)
@@ -130,7 +130,7 @@ const pyVerifyOut = execFileSync(PY, [
   '-c',
   `
 import json, sys
-sys.path.insert(0, '/Users/adrien/.gemini/antigravity/scratch/xelis-vault/sdk/xvault')
+sys.path.insert(0, '../xelis-vault/sdk/xvault')
 from xvault.crypto import address_to_bytes
 from xvault.mixer_v6 import RingSignature, verify_ring
 p = json.loads(sys.argv[1])
@@ -161,7 +161,7 @@ const pySigJson = execFileSync(PY, [
   '-c',
   `
 import json, sys
-sys.path.insert(0, '/Users/adrien/.gemini/antigravity/scratch/xelis-vault/sdk/xvault')
+sys.path.insert(0, '../xelis-vault/sdk/xvault')
 from xvault.crypto import address_to_bytes
 from xvault.mixer_v6 import keygen, sign_ring, scalar_encode
 kps = [keygen() for _ in range(4)]
@@ -231,4 +231,4 @@ const decoys = selectDecoys(20, 5, 8)
 assert(decoys.length === 8 && decoys.includes(5), 'decoys length & inclusion ok')
 for (let i = 1; i < decoys.length; i++) assert(decoys[i] > decoys[i - 1], 'decoys strictly ascending')
 console.log('✓ Note codec, spentKey, and gamma decoy selector passed')
-console.log('ALL PRIVACYMIXER V6.1 TS ↔ PYTHON CROSS-CHECKS PASSED')
+console.log('ALL PRIVACYMIXER V6.2.1 TS ↔ PYTHON CROSS-CHECKS PASSED')

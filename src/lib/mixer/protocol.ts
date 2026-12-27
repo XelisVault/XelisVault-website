@@ -128,6 +128,7 @@ export function formatDurationTopos(topos: number): string {
 
 // The retired contract remains separate. Switching IDs must never enable signing.
 export const V6_RESCUE_TX = '1b56d0b3c873892220c436bdd117073559ad377b0cd6e829b1418fe40fc0ee56'
-export const V6_READ_ONLY = true
-export const MIXER_UPDATE = 'PrivacyMixer V6.2.1 is deployed on XELIS mainnet. The website remains read-only while we verify the new integration.'
+export const V6_READ_ONLY = process.env.NEXT_PUBLIC_MIXER_READ_ONLY === 'true' ||
+  String(MIXER_V6_CONTRACT) === RETIRED_V61_CONTRACT
+export const MIXER_UPDATE = 'PrivacyMixer V6.2.1 is deployed on XELIS mainnet. Back up your encrypted note before depositing. Independent review is pending.'
 export const V6_WARNING = 'Website transactions and relay submissions are disabled.'

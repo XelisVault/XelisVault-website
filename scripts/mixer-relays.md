@@ -1,4 +1,6 @@
-# V6.1 relay pool
+# V6.2.1 relay pool
+
+[Operator guide](https://github.com/XelisVault/xelis-vault/blob/main/releases/mixer-v6.2/RELAIS.md). The site requires at least 0.30 XEL and a wallet within 40 topological heights of the daemon. A retired provider is never selected.
 
 Set MIXER_RELAYER_URLS to up to four comma-separated HTTPS origins operated
 by trusted relay providers. The older MIXER_RELAYER_URL works for one relay.

@@ -79,7 +79,7 @@ function bytesToHexNormalized(v: unknown): string | null {
 }
 
 const STAT_KEYS = [
-  'td', 'tr', 'pd', 'ni', 'ns', 'bp', 'fo', 'fb', 'cd',
+  'version', 'td', 'tr', 'pd', 'ni', 'ns', 'bp', 'fo', 'fb', 'cd',
   'pz', 'em', 'own', 'frc',
   'cnt:0', 'cnt:1', 'cnt:2', 'cnt:3',
 ] as const
@@ -103,7 +103,7 @@ export function fetchMixerStats(force = false): Promise<MixerStats> {
     }))
 
     const [infoRes, balRes, dataRes] = await Promise.all([
-      rpcCall<{ topoheight?: number }>('get_info', undefined, {
+      rpcCall<{ topoheight?: number, network?: string }>('get_info', undefined, {
         network: 'mainnet',
         retries: 2,
         cacheTtlMs: 4000,
@@ -121,6 +121,13 @@ export function fetchMixerStats(force = false): Promise<MixerStats> {
       const entry = dataRes[i]
       if (!entry || entry.error || !entry.result?.data) return null
       return parseCell(entry.result.data)
+    }
+
+    if (infoRes.network !== 'mainnet' || !Number.isSafeInteger(infoRes.topoheight) ||
+        get('version') !== 'PrivacyMixer v6.2.1' || get('fb') !== 30n || get('cd') !== 120n ||
+        typeof get('em') !== 'boolean' || typeof get('pz') !== 'boolean' ||
+        STAT_KEYS.some(key => !['version','em','pz','own','frc'].includes(key) && typeof get(key) !== 'bigint')) {
+      throw Error('Could not verify the V6.2.1 mainnet contract. Refresh before continuing.')
     }
 
     let contractBalanceAtomic = 0n
@@ -144,6 +151,8 @@ export function fetchMixerStats(force = false): Promise<MixerStats> {
       asNum(get('cnt:3')),
     ]
 
+    if (poolCounts.reduce((sum,n) => sum+n,0) !== notesIssued ||
+        (pendingPoolAtomic > 0n && balRes == null)) throw Error('Inconsistent pool data. Refresh to retry.')
     const result: MixerStats = {
       topoheight: asNum(infoRes?.topoheight),
       contractBalanceAtomic,
@@ -221,9 +230,11 @@ export async function checkKeyImageSpent(kiHex: string): Promise<boolean> {
       { contract: MIXER_V6_CONTRACT, key: keyStr(spentKeyOf(kiHex)) },
       { network: 'mainnet', retries: 2 },
     )
-    if (!res?.data) return false
-    return parseCell(res.data) === true
-  } catch {
-    return false
+    const spent = parseCell(res?.data)
+    if (typeof spent !== 'boolean') throw Error('Missing note status')
+    return spent
+  } catch (error) {
+    if (error instanceof Error && error.message.endsWith('No data found with requested key')) return false
+    throw Error('Unable to verify whether this note was spent.')
   }
 }

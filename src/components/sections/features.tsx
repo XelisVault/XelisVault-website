@@ -88,7 +88,7 @@ export function Features() {
             {
               title: 'PrivacyMixer V6.2.1',
               tag: 'LIVE · Ring 4–32 · XEL',
-              desc: 'Fixed-base DLEQ linkable ring signatures over Ristretto255 with Merlin v3 transcripts. Four fixed pools (1 / 10 / 100 / 1,000 XEL), zero trusted setup, Self-Release or gasless relayers.',
+              desc: 'Fixed-base DLEQ linkable ring signatures over Ristretto255 with Merlin v3 transcripts. Four fixed pools (1 / 10 / 100 / 1,000 XEL), zero trusted setup, Self-Release or optional paid relays.',
               href: '/mixer',
               cta: 'View /mixer',
               live: true,

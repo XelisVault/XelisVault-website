@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { MIXER_V6_CONTRACT, V6_READ_ONLY, V6_WARNING } from '@/lib/mixer/protocol'
+import { MIXER_V6_CONTRACT, RETIRED_V61_CONTRACT, V6_READ_ONLY, V6_WARNING } from '@/lib/mixer/protocol'
 import { endpoints, healthState, ready, submit, validProof } from '@/lib/mixer/relay-pool'
 
 export const runtime = 'nodejs'
@@ -19,7 +19,7 @@ async function healthy(urls: string[]) {
 export async function GET() {
   try {
     const urls = configured()
-    const states = await Promise.all(urls.map(url => healthState(url, MIXER_V6_CONTRACT)))
+    const states = await Promise.all(urls.map(url => healthState(url, MIXER_V6_CONTRACT, RETIRED_V61_CONTRACT)))
     const relayCount = states.filter(s => s === 'ready').length
     return NextResponse.json({ configured: urls.length > 0, online: !V6_READ_ONLY && relayCount > 0,
       relayCount, states, readOnly: V6_READ_ONLY }, {headers:{'Cache-Control':'no-store'}})

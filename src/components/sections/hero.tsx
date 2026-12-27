@@ -190,7 +190,7 @@ export function Hero() {
                 <div className="absolute top-4 right-4 border border-white/15 bg-black/75 px-3 py-2 text-right">
                   <div className="flex items-center justify-end gap-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-emerald-300">
                     <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    PrivacyMixer V6.2.1 · Read-only
+                    PrivacyMixer V6.2.1 · Mainnet
                   </div>
                   <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-white/75">
                     Ristretto255 · Twisted ElGamal

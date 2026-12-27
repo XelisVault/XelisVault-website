@@ -7,7 +7,7 @@ import { Reveal, RevealStagger, RevealItem, SectionLabel } from '@/components/si
 const PILLARS = [
   {
     title: 'PrivacyMixer V6.2.1',
-    desc: 'Fixed-base DLEQ linkable ring signatures over Ristretto255 and Merlin v3 transcripts. Four fixed pools (1 / 10 / 100 / 1,000 XEL), uniform cooldown, zero trusted setup, and permissionless gasless relayers.',
+    desc: 'Fixed-base DLEQ linkable ring signatures over Ristretto255 and Merlin v3 transcripts. Four fixed pools (1 / 10 / 100 / 1,000 XEL), uniform cooldown, zero trusted setup, and review the withdrawal conditions before depositing.',
     tag: 'Ristretto255 · Merlin v3',
     live: true,
     href: '/mixer',

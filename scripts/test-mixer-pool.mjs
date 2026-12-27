@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { endpoints, ready, submit, validProof } from '../src/lib/mixer/relay-pool.ts'
+import { endpoints, healthState, ready, submit, validProof } from '../src/lib/mixer/relay-pool.ts'
 
 const hex = 'ab'.repeat(32)
 const proof = {denom_idx:0,ring_indices:[1,2],responses:[hex,hex],key_image:hex,c0:hex,
@@ -36,6 +36,7 @@ test('filter wrong network, contract and stale wallets',async t=>{
   t.mock.method(globalThis,'fetch',async()=>Response.json(h))
   assert.ok(await ready(urls[0],hex))
   assert.equal(await ready(urls[0],'different'),false)
+  assert.equal(await healthState(urls[0],'different',hex),'retired-v61')
   h.emode=true
   assert.equal(await ready(urls[0],hex),false)
   h.emode=false

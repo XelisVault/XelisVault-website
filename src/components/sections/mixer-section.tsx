@@ -93,7 +93,7 @@ function PoolSection() {
           <div>
             <Reveal delay={0.08}>
               <h2 className="font-display text-4xl font-medium tracking-[-0.02em] leading-[1.03] sm:text-5xl md:text-6xl">
-                Unlinkable XEL privacy,
+                Four XEL pools,
                 <br />
                 <span className="italic font-light text-gradient-vault">live on mainnet.</span>
               </h2>
@@ -102,9 +102,9 @@ function PoolSection() {
             <Reveal delay={0.14}>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
                 Meet <strong className="text-foreground">PrivacyMixer {MIXER_V6_VERSION} &ldquo;Ring Dead-Drop&rdquo;</strong> — powered natively by
-                XELIS v1.25.0 Ristretto255 opcodes and Merlin v3 transcripts. Zero trusted setup, zero sender link,
-                fixed <span className="font-mono text-foreground">1 / 10 / 100 / 1,000 XEL</span> pools, uniform cooldown,
-                and permissionless gasless relayers.
+                XELIS v1.25.0 Ristretto255 opcodes and Merlin v3 transcripts. Choose from
+                fixed <span className="font-mono text-foreground">1 / 10 / 100 / 1,000 XEL</span> pools, save your encrypted note,
+                and review the withdrawal conditions before depositing.
               </p>
             </Reveal>
 
@@ -128,7 +128,7 @@ function PoolSection() {
                         {stats ? `${count} notes` : '—'}
                       </div>
                       <div className={`mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] ${ready ? 'text-emerald-700' : 'text-vault'}`}>
-                        {stats ? (ready ? 'Ring ready' : `Seed ${count}/${MIN_RING_SIZE}`) : 'Loading'}
+                        {stats ? (ready ? '4+ notes issued' : `Seed ${count}/${MIN_RING_SIZE}`) : 'Loading'}
                       </div>
                     </Link>
                   )

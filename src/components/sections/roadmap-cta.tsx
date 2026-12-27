@@ -80,7 +80,7 @@ const MILESTONES = [
       'Merlin v3 (STROBE-128) Fiat-Shamir transcripts binding contract, denomination, recipient, fee, and ring members',
       'Four fixed anonymity pools: 1 / 10 / 100 / 1,000 XEL with ring sizes 4–32 and uniform ~10 min cooldown',
       'Fixed 0.30% withdrawal fee, 0% deposit fee, client-side proof generation & verification',
-      'The website is read-only while the wallet and relay integration is verified',
+      'Encrypted note backups and direct wallet submissions via XSWD',
     ],
     date: 'Dec 2026 · Live',
   },
@@ -220,7 +220,7 @@ export function CTA() {
         <Reveal delay={0.2}>
           <p className="mt-8 max-w-2xl mx-auto text-lg md:text-xl text-ink-foreground/70 leading-relaxed">
             PrivacyMixer V6.2.1 and the community launchpad are live on mainnet —
-            unlinkable Ristretto255 ring signatures, real confidential assets,
+            Ristretto255 ring signatures, real confidential assets,
             locked seeds, and no rug geometry. The full confidential platform
             follows in 2027.
           </p>

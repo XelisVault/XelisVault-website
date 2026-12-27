@@ -41,7 +41,7 @@ export function RingVisualizer({
         viewBox="0 0 420 296"
         className="w-full h-auto"
         role="img"
-        aria-label="PrivacyMixer V6.1 Ristretto255 linkable ring signature diagram"
+        aria-label="PrivacyMixer V6.2.1 Ristretto255 linkable ring signature diagram"
       >
         <defs>
           <radialGradient id={`mv6-glow-${theme}`} cx="50%" cy="50%" r="50%">
