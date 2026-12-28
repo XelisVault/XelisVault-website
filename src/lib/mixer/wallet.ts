@@ -63,6 +63,7 @@ export const useMixerWallet = create<MixerWalletStore>((set, get) => ({
     set({ state: 'connecting', error: null, statusMessage: 'Opening local XSWD connection…' })
     try {
       await mixerClient.connect(MIXER_APP_DATA)
+      mixerClient.prefetchPermissions(MIXER_APP_DATA.permissions).catch(() => {})
       set({ statusMessage: 'Verifying mainnet address…' })
       const { address } = await verifyConnectedMixerWallet()
       set({
@@ -72,6 +73,7 @@ export const useMixerWallet = create<MixerWalletStore>((set, get) => ({
         error: null,
         statusMessage: null,
       })
+      mixerClient.subscribe('balance_changed').catch(() => {})
       void get().refreshBalance()
     } catch (err) {
       mixerClient.disconnect()
@@ -107,6 +109,7 @@ export const useMixerWallet = create<MixerWalletStore>((set, get) => ({
         session.connection.socket,
         session.connection.firstFrame,
       )
+      mixerClient.prefetchPermissions(MIXER_APP_DATA.permissions).catch(() => {})
       set({ statusMessage: 'Verifying mainnet address…' })
       const { address } = await verifyConnectedMixerWallet()
       set({
@@ -116,6 +119,7 @@ export const useMixerWallet = create<MixerWalletStore>((set, get) => ({
         error: null,
         statusMessage: null,
       })
+      mixerClient.subscribe('balance_changed').catch(() => {})
       void get().refreshBalance()
     } catch (err) {
       try { session?.connection.close() } catch { /* already closed */ }
@@ -175,7 +179,7 @@ export const useMixerWallet = create<MixerWalletStore>((set, get) => ({
 
 let syncInitialized = false
 
-/** Keep the Zustand store synced with unexpected XSWD socket transitions. */
+/** Keep the Zustand store synced with unexpected XSWD socket transitions & balance events. */
 export function initMixerWalletSync() {
   if (syncInitialized) return
   syncInitialized = true
@@ -199,5 +203,14 @@ export function initMixerWalletSync() {
         statusMessage: 'Waiting for approval in your wallet…',
       })
     }
+  })
+
+  let refreshTimer: ReturnType<typeof setTimeout> | null = null
+  mixerClient.onNotification(() => {
+    if (useMixerWallet.getState().state !== 'connected') return
+    if (refreshTimer) clearTimeout(refreshTimer)
+    refreshTimer = setTimeout(() => {
+      void useMixerWallet.getState().refreshBalance()
+    }, 800)
   })
 }

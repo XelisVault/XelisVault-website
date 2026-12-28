@@ -406,12 +406,12 @@ export class XSWDClient {
    * Returns false when the wallet doesn't support it or the user dismissed
    * the popup — in that case each method will ask individually.
    */
-  async prefetchPermissions(): Promise<boolean> {
+  async prefetchPermissions(permissions: string[] = XSWD_PERMISSIONS): Promise<boolean> {
     if (this.state !== 'connected') return false
     try {
       await this.call('xswd.prefetch_permissions', {
         reason: 'XELIS Vault needs these permissions to display your balances and build transactions.',
-        permissions: XSWD_PERMISSIONS,
+        permissions,
       })
       return true
     } catch {

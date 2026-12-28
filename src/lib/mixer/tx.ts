@@ -20,7 +20,7 @@ export interface MixerTxResult {
 export const MIXER_APP_DATA: Pick<XSWDAppData, 'name' | 'description' | 'permissions'> = {
   name: 'XelisVault PrivacyMixer',
   description: 'Mainnet V6.2.1 deposits, withdrawals and relay submissions. Review each transaction.',
-  permissions: ['get_network', 'get_address', 'get_balance', 'build_transaction'],
+  permissions: ['get_network', 'get_address', 'get_balance', 'build_transaction', 'subscribe'],
 }
 
 export const mixerClient = new XSWDClient()
