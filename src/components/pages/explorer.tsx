@@ -155,8 +155,8 @@ export function ExplorerPage() {
           <Reveal>
             <div className="flex flex-wrap items-center gap-3 mb-5">
               <SectionLabel>The Observatory</SectionLabel>
-              <span className="flex items-center gap-1.5 rounded-none border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-emerald-700">
-                <Radio className="w-3 h-3 animate-pulse" />
+              <span className="flex items-center gap-1.5 rounded-none border border-vault/40 bg-vault/10 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-vault">
+                <Radio className="w-3 h-3" />
                 live · {network}
               </span>
               <span className="hidden sm:inline-flex">

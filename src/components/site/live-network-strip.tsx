@@ -2,13 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
 import { fetchMixerStats, type MixerStats } from '@/lib/mixer/reader'
 
 /**
- * Live XELIS Mainnet telemetry strip for the hero.
- * Shares the deduplicated fetchMixerStats cache with MixerSection so arrival
- * triggers only ONE batched mainnet RPC sweep.
+ * Live XELIS Mainnet telemetry bar for the hero.
+ * Reuses the deduplicated fetchMixerStats cache shared with MixerSection.
  */
 export function LiveNetworkStrip() {
   const [stats, setStats] = useState<MixerStats | null>(null)
@@ -20,7 +18,7 @@ export function LiveNetworkStrip() {
         const s = await fetchMixerStats()
         if (alive) setStats(s)
       } catch {
-        // stay discreet until data arrives
+        // stay quiet if public node is rate-limited
       }
     }
     void load()
@@ -31,55 +29,35 @@ export function LiveNetworkStrip() {
     }
   }, [])
 
-  const parts = [
-    stats && stats.topoheight > 0 && { label: 'Topoheight', value: `#${stats.topoheight.toLocaleString('en-US')}` },
-    { label: 'Block target', value: '5s' },
-  ].filter(Boolean) as { label: string; value: string }[]
-
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: 0.55 }}
-      className="flex flex-col items-center lg:items-start gap-2.5"
-    >
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border/80 pt-5 text-[11px] font-mono text-muted-foreground">
       <Link
         href="/mixer"
-        className="group flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1.5 max-w-xl"
-        aria-label="View the PrivacyMixer V6.2.1"
+        className="inline-flex items-center gap-2 text-foreground hover:text-vault transition-colors"
       >
-        <span className="flex items-center gap-2 shrink-0">
-          <span className="relative flex w-1.5 h-1.5">
-            <span className="absolute inline-flex w-full h-full rounded-full bg-emerald-500 opacity-60 animate-ping" />
-            <span className="relative inline-flex w-1.5 h-1.5 rounded-full bg-emerald-600" />
+        <span className="h-1.5 w-1.5 rounded-full bg-vault" aria-hidden="true" />
+        <span className="uppercase tracking-[0.16em]">Mainnet</span>
+        {stats && stats.topoheight > 0 && (
+          <span className="tabular-nums text-vault">
+            #{stats.topoheight.toLocaleString('en-US')}
           </span>
-          <span className="text-[9px] font-mono font-semibold uppercase tracking-[0.18em] text-emerald-800">
-            PrivacyMixer V6.2.1
-          </span>
-        </span>
-        {parts.map((p, i) => (
-          <span key={p.label} className="flex items-center gap-3">
-            {i > 0 && <span className="w-px h-3 bg-foreground/15 hidden sm:block" />}
-            <span className="flex items-baseline gap-1.5">
-              <span className="text-[9px] font-mono uppercase tracking-[0.14em] text-muted-foreground/80 hidden sm:inline">
-                {p.label}
-              </span>
-              <span className="text-[11px] font-mono font-semibold text-foreground/90 tabular-nums group-hover:text-vault transition-colors">
-                {p.value}
-              </span>
-            </span>
-          </span>
-        ))}
+        )}
       </Link>
+
+      <span className="text-foreground/20 hidden sm:inline">/</span>
+
+      <span className="uppercase tracking-[0.14em]">
+        BlockDAG <span className="text-foreground">5s</span>
+      </span>
+
+      <span className="text-foreground/20 hidden sm:inline">/</span>
 
       <Link
         href="/explorer"
-        className="group/obs inline-flex items-baseline gap-1.5 text-[10px] font-mono uppercase tracking-[0.16em] text-muted-foreground/80 hover:text-vault transition-colors"
+        className="uppercase tracking-[0.14em] hover:text-vault transition-colors underline underline-offset-4 decoration-border hover:decoration-vault"
       >
-        <span className="border-b border-foreground/15 group-hover/obs:border-vault/60 pb-0.5 transition-colors">
-          The Observatory · live mainnet BlockDAG explorer
-        </span>
+        The Observatory Explorer
       </Link>
-    </motion.div>
+    </div>
   )
 }

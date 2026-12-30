@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight, Check, Copy, ExternalLink, Lock, ShieldCheck } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, ExternalLink, Gift, Lock, ShieldCheck } from 'lucide-react'
 import { Reveal, SectionLabel } from '@/components/site/reveal'
 import { RingVisualizer } from '@/components/mixer/ring-visualizer'
 import {
@@ -21,11 +21,13 @@ import { fetchMixerStats, type MixerStats } from '@/lib/mixer/reader'
 export function MixerSection() {
   if (!V6_READ_ONLY) return <PoolSection />
   return (
-    <section id="mixer" className="border-y border-foreground/10 px-6 py-16">
+    <section id="mixer" className="border-y border-border px-6 py-16 bg-background">
       <div className="mx-auto max-w-4xl">
         <h2 className="font-display text-3xl font-semibold">PrivacyMixer V6.2.1</h2>
-        <p className="my-4 max-w-2xl leading-relaxed">{MIXER_UPDATE}</p>
-        <Link className="text-vault underline underline-offset-4" href="/mixer">View update →</Link>
+        <p className="my-4 max-w-2xl leading-relaxed text-muted-foreground">{MIXER_UPDATE}</p>
+        <Link className="text-vault underline underline-offset-4" href="/mixer">
+          View update →
+        </Link>
       </div>
     </section>
   )
@@ -68,48 +70,41 @@ function PoolSection() {
   return (
     <section
       id="mixer"
-      className="relative overflow-hidden border-y border-foreground/10 bg-background py-20 md:py-28 px-5 md:px-8"
+      className="relative border-b border-border bg-ink/55 py-20 md:py-28 px-5 md:px-8"
     >
-      <div className="pointer-events-none absolute inset-0 bg-grid opacity-30" />
-      <div className="pointer-events-none absolute -top-24 right-0 h-[520px] w-[520px] glow-vault" />
-
       <div className="relative mx-auto max-w-7xl">
-        {/* Announcement pill */}
         <Reveal>
-          <div className="flex flex-wrap items-center gap-3">
-            <SectionLabel>Flagship Launch · Mainnet</SectionLabel>
-            <span className="inline-flex items-center gap-2 border border-emerald-700/25 bg-emerald-50 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-800">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75 animate-ping" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              </span>
-              NEW · PrivacyMixer {MIXER_V6_VERSION} is LIVE on Mainnet
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <SectionLabel>Live on Mainnet · Flagship Primitive</SectionLabel>
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-vault">
+              PrivacyMixer {MIXER_V6_VERSION} · Ring Dead-Drop
             </span>
           </div>
         </Reveal>
 
-        <div className="mt-8 grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-          {/* LEFT: Editorial announcement + live 4-pool grid */}
+        <div className="mt-8 grid gap-12 lg:grid-cols-[1.06fr_0.94fr] lg:items-center">
+          {/* LEFT: Editorial briefing + live 4-pool depth */}
           <div>
-            <Reveal delay={0.08}>
-              <h2 className="font-display text-4xl font-medium tracking-[-0.02em] leading-[1.03] sm:text-5xl md:text-6xl">
-                Four XEL pools,
-                <br />
-                <span className="italic font-light text-gradient-vault">live on mainnet.</span>
+            <Reveal delay={0.06}>
+              <h2 className="font-display text-4xl font-medium tracking-[-0.025em] leading-[1.03] sm:text-5xl md:text-[54px] text-foreground">
+                Four XEL anonymity pools,
+                <span className="block italic font-light text-vault">live on mainnet.</span>
               </h2>
             </Reveal>
 
-            <Reveal delay={0.14}>
+            <Reveal delay={0.12}>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground">
-                Meet <strong className="text-foreground">PrivacyMixer {MIXER_V6_VERSION} &ldquo;Ring Dead-Drop&rdquo;</strong> — powered natively by
-                XELIS v1.25.0 Ristretto255 opcodes and Merlin v3 transcripts. Choose from
-                fixed <span className="font-mono text-foreground">1 / 10 / 100 / 1,000 XEL</span> pools, save your encrypted note,
-                and review the withdrawal conditions before depositing.
+                Fixed-base DLEQ linkable ring signatures over{' '}
+                <span className="text-foreground">Ristretto255</span> and{' '}
+                <span className="text-foreground">Merlin v3</span> transcripts — verified natively
+                by XELIS VM opcodes with zero trusted setup. Deposit into fixed{' '}
+                <span className="font-mono text-foreground">1 / 10 / 100 / 1,000 XEL</span> pools,
+                export your encrypted note, and withdraw directly via XSWD or an optional relay.
               </p>
             </Reveal>
 
             {/* Live 4-pool depth grid */}
-            <Reveal delay={0.2}>
+            <Reveal delay={0.18}>
               <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {DENOMS.map((d) => {
                   const count = stats?.poolCounts[d.idx] ?? 0
@@ -118,17 +113,26 @@ function PoolSection() {
                     <Link
                       key={d.idx}
                       href="/mixer"
-                      className="card-editorial group border border-foreground/12 bg-card p-3.5 transition-all hover:border-vault/45"
+                      className="card-editorial group border border-border p-3.5 transition-colors hover:border-vault/60"
                     >
                       <div className="flex items-center justify-between gap-1">
-                        <span className="font-display text-base font-semibold">{d.label}</span>
-                        <span className={`h-1.5 w-1.5 rounded-full ${ready ? 'bg-emerald-500' : 'bg-vault/70'}`} />
+                        <span className="font-display text-base font-semibold text-foreground">
+                          {d.label}
+                        </span>
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${ready ? 'bg-vault' : 'bg-vlt/70'}`}
+                          aria-hidden="true"
+                        />
                       </div>
-                      <div className="mt-2 font-mono text-[11px] text-muted-foreground tabular-nums">
+                      <div className="mt-2 font-mono text-xs text-foreground/85 tabular-nums">
                         {stats ? `${count} notes` : '—'}
                       </div>
-                      <div className={`mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] ${ready ? 'text-emerald-700' : 'text-vault'}`}>
-                        {stats ? (ready ? '4+ notes issued' : `Seed ${count}/${MIN_RING_SIZE}`) : 'Loading'}
+                      <div
+                        className={`mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] ${
+                          ready ? 'text-vault' : 'text-vlt'
+                        }`}
+                      >
+                        {stats ? (ready ? 'Ring ready' : `Seed ${count}/${MIN_RING_SIZE}`) : 'Syncing'}
                       </div>
                     </Link>
                   )
@@ -136,78 +140,91 @@ function PoolSection() {
               </div>
             </Reveal>
 
-            {/* Feature guarantees */}
-            <Reveal delay={0.24}>
+            {/* Cryptographic invariants */}
+            <Reveal delay={0.22}>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px] text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5 text-vault" />
-                  Ring size 4–32 · Merlin v3
+                  <ShieldCheck className="h-3.5 w-3.5 text-vault" aria-hidden="true" />
+                  Ring k = 4–32 · Merlin v3
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Lock className="h-3.5 w-3.5 text-vault" />
-                  {stats ? `${(stats.feeBps / 100).toFixed(2)}%` : '0.30%'} withdraw fee · 0% deposit
+                  <Lock className="h-3.5 w-3.5 text-vault" aria-hidden="true" />
+                  {stats ? `${(stats.feeBps / 100).toFixed(2)}%` : '0.30%'} withdraw · 0% deposit
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-1.5 w-1.5 rounded-full bg-xusd" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-xusd" aria-hidden="true" />
                   {stats ? `~${formatDurationTopos(stats.cooldownTopos)}` : '~10m'} uniform cooldown
                 </span>
               </div>
             </Reveal>
 
-            {/* CTAs */}
-            <Reveal delay={0.28}>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
+            {/* Primary actions + Daily Giveaway */}
+            <Reveal delay={0.26}>
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <Link
                   href="/mixer"
-                  className="btn-maison-primary inline-flex h-12 items-center gap-2.5 px-7 text-sm font-semibold"
+                  className="btn-maison-primary inline-flex h-12 items-center gap-2 rounded-[2px] px-7 text-sm font-semibold"
                 >
-                  Open PrivacyMixer V6
-                  <ArrowUpRight className="h-4 w-4" />
+                  Open PrivacyMixer
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/mixer/giveaway"
+                  className="btn-maison-ink inline-flex h-12 items-center gap-2 rounded-[2px] px-6 text-sm font-medium border-vlt/40 hover:border-vlt"
+                >
+                  <Gift className="h-4 w-4 text-vlt" aria-hidden="true" />
+                  Daily 1 XEL Giveaway
                 </Link>
                 <a
                   href={explorerContractUrl(MIXER_V6_CONTRACT)}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn-maison-ink inline-flex h-12 items-center gap-2 px-6 text-sm font-medium"
+                  className="inline-flex h-12 items-center gap-1.5 px-2 font-mono text-xs text-muted-foreground hover:text-vault transition-colors"
                 >
-                  Verify Contract
-                  <ExternalLink className="h-3.5 w-3.5 opacity-75" />
+                  Verify on Explorer
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
             </Reveal>
           </div>
 
-          {/* RIGHT: Dark luxury live terminal card */}
-          <Reveal delay={0.18}>
-            <div className="app-dark relative overflow-hidden border border-foreground/15 bg-background p-5 sm:p-6 shadow-maison-lg">
-              <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-vault/60 to-transparent" />
-
-              {/* Card top strip */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-4">
-                <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-300">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          {/* RIGHT: Live Mainnet Ring Telemetry Card */}
+          <Reveal delay={0.16}>
+            <div className="relative overflow-hidden border border-border bg-card p-5 sm:p-6 shadow-maison-lg">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
+                <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-vault">
+                  <span className="h-1.5 w-1.5 rounded-full bg-vault" aria-hidden="true" />
                   Mainnet Live Telemetry
                 </div>
                 <button
                   type="button"
                   onClick={() => void copyHash()}
-                  className="inline-flex items-center gap-1.5 font-mono text-[10px] text-muted-foreground hover:text-vault transition-colors"
+                  className="inline-flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground hover:text-vault transition-colors"
+                  aria-label="Copy PrivacyMixer contract hash"
                 >
-                  <span>{MIXER_V6_CONTRACT.slice(0, 8)}…{MIXER_V6_CONTRACT.slice(-6)}</span>
-                  {copied ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                  <span>
+                    {MIXER_V6_CONTRACT.slice(0, 8)}…{MIXER_V6_CONTRACT.slice(-6)}
+                  </span>
+                  {copied ? (
+                    <Check className="h-3.5 w-3.5 text-vault" aria-hidden="true" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
                 </button>
               </div>
 
-              {/* Ring visualizer */}
               <div className="py-3">
-                <RingVisualizer theme="dark" ringSize={Math.max(4, Math.min(12, totalNotes || 4))} poolCount={4} />
+                <RingVisualizer
+                  theme="dark"
+                  ringSize={Math.max(4, Math.min(12, totalNotes || 4))}
+                  poolCount={4}
+                />
               </div>
 
-              {/* Live stats grid */}
-              <div className="grid grid-cols-3 divide-x divide-border/70 border-t border-border/80 pt-4 text-center">
+              <div className="grid grid-cols-3 divide-x divide-border border-t border-border pt-4 text-center">
                 <div className="px-2">
                   <div className="font-display text-lg sm:text-xl font-semibold tabular-nums text-vault">
-                    {stats ? `${formatXel(stats.pendingPoolAtomic, 2)}` : '—'}
+                    {stats ? formatXel(stats.pendingPoolAtomic, 2) : '—'}
                   </div>
                   <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
                     Pool TVL (XEL)
@@ -215,18 +232,18 @@ function PoolSection() {
                 </div>
                 <div className="px-2">
                   <div className="font-display text-lg sm:text-xl font-semibold tabular-nums text-foreground">
-                    {stats ? `${formatXel(stats.totalDepositedAtomic, 2)}` : '—'}
+                    {stats ? formatXel(stats.totalDepositedAtomic, 2) : '—'}
                   </div>
                   <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
                     Total Mixed
                   </div>
                 </div>
                 <div className="px-2">
-                  <div className="font-display text-lg sm:text-xl font-semibold tabular-nums text-emerald-300">
+                  <div className="font-display text-lg sm:text-xl font-semibold tabular-nums text-xusd">
                     {stats ? (stats.solvencyOk ? `${stats.activeNotes} / OK` : 'CHECK') : '—'}
                   </div>
                   <div className="mt-1 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-                    Notes / Solvency
+                    Active / Solvency
                   </div>
                 </div>
               </div>

@@ -29,22 +29,23 @@ const SITE_URL = "https://xelisvault.xyz";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "XELIS Vault · Confidential Finance, Institutional Grade",
+  title: "XELIS Vault · Sovereign Confidential Finance on XELIS BlockDAG",
   description:
-    "The first confidential financial platform on XELIS BlockDAG. Deposit XEL, borrow xUSD, trade on VaultSwap, tokenize real-world assets, lend peer-to-peer, and govern privately, secured by native Twisted ElGamal homomorphic encryption. Built to a private-banking standard, open-source under MIT.",
+    "Native confidential DeFi on the XELIS BlockDAG. PrivacyMixer V6.2.1 live on mainnet with Ristretto255 ring signatures, Daily 1 XEL Giveaway, LaunchDEX v2 security upgrade, and Core v20 (xUSD, VLT, StakedOracle, VaultChat) engineered for XELIS 1.26.",
   applicationName: "XELIS Vault",
   keywords: [
     "XELIS Vault",
     "Confidential DeFi",
+    "PrivacyMixer",
+    "Ristretto255",
     "xUSD",
     "VLT",
     "XELIS BlockDAG",
     "Privacy",
     "Stablecoin",
     "Homomorphic Encryption",
-    "ZK",
-    "Decentralized Finance",
-    "Institutional DeFi",
+    "Twisted ElGamal",
+    "Zero Knowledge",
   ],
   authors: [{ name: "Xelis Vault" }],
   creator: "Xelis Vault",
@@ -60,9 +61,9 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon.png?v=3", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: "XELIS Vault · Confidential Finance, Institutional Grade",
+    title: "XELIS Vault · Sovereign Confidential Finance on XELIS BlockDAG",
     description:
-      "The first confidential financial platform on XELIS BlockDAG. Encrypted by default, governed by community, built to an institutional standard.",
+      "Native confidential DeFi on the XELIS BlockDAG. Encrypted balances, Ristretto255 ring mixing, xUSD stability, and verifiable open-source contracts.",
     url: SITE_URL,
     siteName: "XELIS Vault",
     type: "website",
@@ -72,15 +73,15 @@ export const metadata: Metadata = {
         url: "/og/xelisvault-og.png",
         width: 1200,
         height: 630,
-        alt: "XELIS Vault — Confidential Finance, Institutional Grade",
+        alt: "XELIS Vault — Sovereign Confidential Finance on XELIS BlockDAG",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "XELIS Vault · Confidential Finance, Institutional Grade",
+    title: "XELIS Vault · Sovereign Confidential Finance on XELIS BlockDAG",
     description:
-      "The first confidential financial platform on XELIS BlockDAG. Encrypted by default, governed by community.",
+      "Native confidential DeFi on XELIS BlockDAG. PrivacyMixer V6.2.1 live on mainnet; Core v20 (xUSD, VLT, StakedOracle, VaultChat) engineered for XELIS 1.26.",
     images: ["/og/xelisvault-og.png"],
   },
   robots: {
@@ -101,11 +102,6 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  /**
-   * JSON-LD structured data — helps Google understand the entity behind
-   * the site (organization + site + search action) and powers rich
-   * results. Same-origin, no external calls.
-   */
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -116,7 +112,7 @@ export default function RootLayout({
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png`,
         description:
-          "The first confidential financial platform on the XELIS BlockDAG. Open-source under MIT, built to an institutional standard.",
+          "Sovereign confidential finance native to the XELIS BlockDAG. Open-source under MIT.",
         sameAs: [
           "https://github.com/XelisVault/xelis-vault",
           "https://discord.gg/UHpYAWbG",
@@ -135,10 +131,13 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <body
         className={`${inter.variable} ${jetbrains.variable} ${fraunces.variable} antialiased bg-background text-foreground`}
       >
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         {children}
         <Toaster />
         <script

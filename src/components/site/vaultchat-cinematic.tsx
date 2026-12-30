@@ -115,9 +115,10 @@ function Node({
         cy={0}
         r={32}
         fill={color}
+        initial={{ opacity: 0.05, scale: 0.94 }}
         animate={{
-          opacity: active ? [0.1, 0.3, 0.1] : 0.05,
-          r: active ? [30, 36, 30] : 30,
+          opacity: active ? [0.1, 0.28, 0.1] : 0.05,
+          scale: active ? [0.94, 1.12, 0.94] : 0.94,
         }}
         transition={{ duration: 1.5, repeat: Infinity }}
       />
@@ -349,7 +350,9 @@ export function VaultChatCinematic() {
                 fill="none"
                 stroke={RELAYER_COLOR}
                 strokeWidth={1.5}
-                animate={{ r: [18, 24, 18], opacity: [0.4, 0.8, 0.4] }}
+                style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                initial={{ scale: 0.9, opacity: 0.4 }}
+                animate={{ scale: [0.9, 1.2, 0.9], opacity: [0.4, 0.85, 0.4] }}
                 transition={{ duration: 1, repeat: Infinity }}
               />
               <text

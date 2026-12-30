@@ -224,10 +224,10 @@ export function SecurityPage() {
                         </div>
                         <div className="mt-1 text-xs font-mono text-muted-foreground">{audit.period}</div>
                       </div>
-                      <div className={`inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider px-3 py-1.5 rounded-none${
+                      <div className={`inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider px-3 py-1.5 rounded-none ${
                         audit.status === 'Completed'
-                          ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-600'
-                          : 'bg-amber-500/10 border border-amber-500/40 text-amber-400'
+                          ? 'bg-vault/12 border border-vault/35 text-vault'
+                          : 'bg-vlt/12 border border-vlt/40 text-vlt'
                       }`}>
                         {audit.status === 'Completed' ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Clock className="w-3.5 h-3.5" />}
                         {audit.status}
@@ -239,8 +239,8 @@ export function SecurityPage() {
                         {audit.findings.map((f) => {
                           const c = COLOR_MAP[f.color]
                           return (
-                            <div key={f.severity} className={`inline-flex items-center gap-2 rounded-none${c.bg} ${c.border} border px-3 py-1.5`}>
-                              <span className={`w-1.5 h-1.5 rounded-full${c.dot}`} />
+                            <div key={f.severity} className={`inline-flex items-center gap-2 rounded-none ${c.bg} ${c.border} border px-3 py-1.5`}>
+                              <span className={`w-1.5 h-1.5 rounded-full ${c.dot}`} />
                               <span className={`text-xs font-mono ${c.text}`}>{f.count} {f.severity}</span>
                               {audit.allFixed && (
                                 <span className="text-[10px] font-mono text-emerald-600/70">fixed</span>

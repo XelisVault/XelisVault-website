@@ -34,8 +34,17 @@ export function MixerHeader({
     <>
       <header className="flex min-h-18 flex-wrap items-center justify-between gap-3 border-b border-border py-3">
         <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-          <Link href="/" className="font-display text-xl font-semibold tracking-tight sm:text-3xl">
-            XELIS<em className="text-vault">Vault</em>
+          <Link href="/" className="inline-flex items-center gap-2.5 group">
+            <img
+              src="/images/xelisvault-logo.png"
+              alt="XELIS Vault official Φ mark"
+              width={32}
+              height={32}
+              className="w-8 h-8 rounded-[3px] ring-1 ring-white/20 group-hover:ring-vault/60 transition-colors bg-black"
+            />
+            <span className="font-display text-xl font-semibold tracking-tight sm:text-2xl">
+              XELIS<em className="text-vault not-italic font-normal">Vault</em>
+            </span>
           </Link>
 
           <nav aria-label="PrivacyMixer sections" className="flex items-center gap-1 rounded-lg border border-border bg-background/50 p-1">

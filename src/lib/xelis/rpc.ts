@@ -107,6 +107,12 @@ function endpointFor(net?: NetworkId): string {
   return net ? NETWORKS[net].http : PUBLIC_NODE_HTTP
 }
 
+function hasParams(method: string, params?: Record<string, any> | any[]): boolean {
+  if (params === undefined || method === 'get_info') return false
+  if (Array.isArray(params)) return params.length > 0
+  return Object.keys(params).length > 0
+}
+
 export async function rpcCall<T = any>(
   method: string,
   params?: Record<string, any> | any[],
@@ -121,8 +127,8 @@ export async function rpcCall<T = any>(
   }
 
   const payload: Record<string, any> = { jsonrpc: '2.0', id: rpcId++, method }
-  // get_info must NOT carry params — see header note
-  if (params !== undefined && !(method === 'get_info')) payload.params = params
+  // XELIS 1.26 rejects empty `{}` on no-param RPC methods (UNEXPECTED_PARAMS)
+  if (hasParams(method, params)) payload.params = params
 
   let lastError: Error | null = null
   for (let attempt = 0; attempt < retries; attempt++) {
@@ -180,7 +186,7 @@ async function rpcBatchOnce(
   if (calls.length === 0) return []
   const payload = calls.map((c, i) => {
     const req: Record<string, any> = { jsonrpc: '2.0', id: 1000 + i, method: c.method }
-    if (c.params !== undefined && c.method !== 'get_info') req.params = c.params
+    if (hasParams(c.method, c.params)) req.params = c.params
     return req
   })
   await rateLimitGate() // ONE gate per HTTP request, not per cell

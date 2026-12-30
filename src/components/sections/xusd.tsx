@@ -2,121 +2,140 @@
 
 import { Reveal, SectionLabel } from '@/components/site/reveal'
 
+const PEG_DEFENSES = [
+  {
+    n: '01',
+    title: 'Overcollateralized VaultEngine v5.1',
+    desc: 'Every xUSD is minted against native XEL collateral at a 200% Minimum Collateral Ratio (150% liquidation threshold, 220% system Recovery Mode). Because every dollar is over-backed on-chain, the system stays solvent even through steep drawdowns.',
+  },
+  {
+    n: '02',
+    title: 'Stability Pool Instant Absorption',
+    desc: 'xUSD holders stake into the Stability Pool to absorb undercollateralized debt atomically on liquidation — burning bad debt immediately and receiving discounted XEL collateral plus 25% of protocol fees.',
+  },
+  {
+    n: '03',
+    title: 'BTreeStore $1 Redemptions',
+    desc: 'If xUSD trades below $1, anyone can redeem 1 xUSD directly against the lowest-CR vaults via XELIS 1.26 BTreeStore ordering for $1 worth of XEL at oracle price — creating a hard mathematical arbitrage floor.',
+  },
+  {
+    n: '04',
+    title: 'Autonomous V7 Circuit Breaker',
+    desc: 'When StakedOracle v3.1 detects extreme volatility or stale feeds, VaultEngine reads is_paused() cross-contract on-chain to halt unsafe borrowing while keeping repayments and solvency defenses open.',
+  },
+]
+
 export function Xusd() {
   return (
     <section
       id="xusd"
-      className="relative py-20 md:py-28 px-5 md:px-8 bg-background overflow-hidden"
+      className="relative py-20 md:py-28 px-5 md:px-8 border-t border-border bg-ink/40"
     >
-      {/* Background: cyan/teal accent for xUSD */}
-      <div className="absolute inset-0 bg-grid opacity-30" />
-      <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] glow-xusd" />
-
-      <div className="relative max-w-7xl mx-auto">
-        <div className="grid lg:grid-cols-[1fr_1.1fr] gap-12 lg:gap-20 items-center">
-          {/* Left: copy + mechanisms */}
+      <div className="max-w-7xl mx-auto">
+        <div className="grid lg:grid-cols-[1.08fr_0.92fr] gap-12 lg:gap-16 items-center">
+          {/* Left: Official xUSD mark + peg architecture */}
           <div>
             <Reveal>
-              <SectionLabel className="text-xusd">
-                <span className="text-xusd">The Stablecoin</span>
-              </SectionLabel>
+              <SectionLabel className="text-xusd">Confidential Stablecoin · Core v20</SectionLabel>
             </Reveal>
-            <Reveal delay={0.1}>
+
+            <Reveal delay={0.06}>
               <div className="mt-6 flex items-center gap-4">
-                <div className="w-16 h-16 rounded-none overflow-hidden ring-1 ring-xusd/40">
-                  <img src="/images/xusd-logo.jpg" alt="xUSD" className="w-full h-full object-cover" />
+                <div className="w-16 h-16 rounded-[4px] overflow-hidden ring-1 ring-xusd/45 bg-black shrink-0">
+                  <img
+                    src="/images/xusd-logo.jpg"
+                    alt="Official xUSD confidential stablecoin logo"
+                    width={64}
+                    height={64}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
                 <div>
-                  <h2 className="font-display text-5xl md:text-7xl font-semibold tracking-[-0.03em] text-gradient-xusd leading-none">
+                  <h2 className="font-display text-5xl md:text-6xl font-semibold tracking-[-0.03em] text-xusd leading-none">
                     xUSD
                   </h2>
-                  <div className="mt-1 text-sm text-muted-foreground font-mono">
-                    USD-pegged · Encrypted · Overcollateralized
+                  <div className="mt-1.5 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
+                    USD-Pegged · Encrypted Transfers · XEL-Backed
                   </div>
                 </div>
               </div>
             </Reveal>
-            <Reveal delay={0.2}>
-              <p className="mt-8 text-lg text-muted-foreground leading-relaxed">
-                xUSD is the confidential stablecoin of XELIS Vault. Every transfer is
-                encrypted: recipients, amounts, and balances stay private by default. The
-                peg is enforced by two complementary mechanisms, a Peg Stability Module for
-                instant mint and redeem at $1 oracle price, and overcollateralized vaults that
-                back every xUSD with XEL collateral at a minimum 200% collateral ratio.
+
+            <Reveal delay={0.12}>
+              <p className="mt-7 text-base md:text-lg text-muted-foreground leading-relaxed">
+                xUSD is the confidential, overcollateralized stablecoin native to XELIS Vault.
+                Every transfer inherits XELIS Layer-1 Twisted ElGamal encryption — amounts and
+                balances remain private by default — while four interlocking Core v20 defenses
+                hold the $1.00 equilibrium even under severe market stress.
               </p>
             </Reveal>
 
-            {/* Mechanisms: editorial ledger */}
-            <div className="mt-10">
-              {[
-                {
-                  title: 'Peg Stability Module (PSM)',
-                  desc: 'Mint or redeem xUSD at exactly $1 oracle price (0.5% fee). Arbitrageurs keep the peg tight: no slippage, no oracle delay.',
-                },
-                {
-                  title: 'Overcollateralized VaultEngine',
-                  desc: 'Borrow xUSD against XEL collateral at up to 50% LTV (200% minimum collateral ratio). 2% APR stability fee. 10% liquidation penalty. Confidential liquidations via sealed-bid auctions eliminate front-running.',
-                },
-                {
-                  title: 'SavingsRate',
-                  desc: 'Deposit xUSD to earn 5% APY (default, governance-adjustable), paid in xUSD. Accrues continuously, balances stay encrypted.',
-                },
-              ].map((m, i) => (
-                <Reveal key={`xusd-mech-${i}`} delay={0.3 + i * 0.08}>
-                  <div className="border-t border-foreground/12 py-6">
-                    <div className="flex items-baseline justify-between gap-6">
-                      <div className="font-display font-semibold text-lg">{m.title}</div>
-                      <span className="text-[10px] font-mono uppercase tracking-[0.18em] text-xusd/70 shrink-0">
-                        0{i + 1}
+            <div className="mt-10 divide-y divide-border border-t border-border">
+              {PEG_DEFENSES.map((m, i) => (
+                <Reveal key={m.n} delay={0.08 + i * 0.05}>
+                  <div className="py-5">
+                    <div className="flex items-baseline justify-between gap-4">
+                      <h3 className="font-display font-semibold text-lg text-foreground">{m.title}</h3>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-xusd shrink-0">
+                        {m.n}
                       </span>
                     </div>
-                    <div className="mt-2 text-sm text-muted-foreground leading-relaxed">
-                      {m.desc}
-                    </div>
+                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{m.desc}</p>
                   </div>
                 </Reveal>
               ))}
             </div>
           </div>
 
-          {/* Right: the framed view, the promise of the peg */}
-          <Reveal delay={0.25}>
-            <div className="relative max-w-[520px] mx-auto hidden md:block">
-              {/* offset frame */}
-              <div className="absolute -inset-3 rounded-[6px] border border-xusd/35 pointer-events-none" />
-              <div className="absolute -inset-3 translate-x-2.5 translate-y-2.5 rounded-[6px] border border-foreground/10 pointer-events-none" />
-
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[4px] ring-1 ring-foreground/15 shadow-maison">
+          {/* Right: Realistic Leica optical prism studio photograph */}
+          <Reveal delay={0.14}>
+            <div className="relative max-w-[440px] mx-auto lg:ml-auto">
+              <div className="relative aspect-[3/4] overflow-hidden border border-border bg-ink shadow-maison-lg">
                 <img
                   src="/images/privacy/encrypted-transfer.jpg"
-                  alt="A golden padlock holding its key on a dark reflective surface: value that moves only when encrypted"
-                  className="w-full h-full object-cover animate-kenburns"
+                  alt="Optical crown glass prism and matte black anodized counterweight resting on honed dark slate with a refracted mint-cyan beam"
+                  width={864}
+                  height={1152}
+                  decoding="async"
+                  className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-oklch(0.16 0.008 80 / 0.85) via-oklch(0.16 0.008 80 / 0.45) to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 text-ink-foreground">
-                  <div className="font-display italic text-sm opacity-95">
-                    One dollar in, one dollar out.
+                <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
+                  <div>
+                    <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-xusd">
+                      Plate 03 · Peg Equilibrium
+                    </div>
+                    <div className="mt-1 font-display italic text-sm text-foreground/95">
+                      Backed by native XEL. Defended by math.
+                    </div>
                   </div>
-                  <div className="text-[10px] font-mono uppercase tracking-[0.18em] opacity-85 mt-1">
-                    PSM · instant mint & redeem at $1
-                  </div>
+                  <img
+                    src="/images/xusd-icon-lg.png"
+                    alt="xUSD mark"
+                    width={32}
+                    height={32}
+                    className="w-8 h-8 rounded-[2px] ring-1 ring-xusd/35 shrink-0 bg-black"
+                  />
                 </div>
               </div>
             </div>
           </Reveal>
         </div>
 
-        {/* Bottom: peg figures, hairline band */}
-        <Reveal delay={0.2}>
-          <div className="mt-20 grid grid-cols-3 border-t border-b border-foreground/10">
+        {/* Key parameters strip */}
+        <Reveal delay={0.14}>
+          <div className="mt-16 grid grid-cols-2 md:grid-cols-4 border-y border-border divide-y md:divide-y-0 md:divide-x divide-border">
             {[
-              { value: '$1.00', label: 'Target Peg', sub: 'USD oracle median', color: 'text-xusd' },
-              { value: '200%', label: 'Min Collateral Ratio', sub: 'Liquidation threshold', color: 'text-vault' },
-              { value: '0.5%', label: 'PSM Fee', sub: 'Mint or redeem at $1', color: 'text-xusd' },
-            ].map((s, i) => (
-              <div key={`xusd-stat-${i}`} className="py-6 md:py-8 px-5 md:px-6 md:border-l md:first:border-l-0 border-foreground/10">
-                <div className={`font-display text-3xl md:text-4xl font-semibold ${s.color}`}>{s.value}</div>
-                <div className="mt-2 text-sm font-medium">{s.label}</div>
+              { value: '$1.00', label: 'Target Equilibrium', sub: 'Redeemable via BTreeStore', color: 'text-xusd' },
+              { value: '200%', label: 'Min Collateral Ratio', sub: '150% LCR · 220% Recovery', color: 'text-vault' },
+              { value: '25%', label: 'FeeRouter Share', sub: 'Real yield to Stability Pool', color: 'text-vlt' },
+              { value: 'V7', label: 'Circuit Breaker', sub: 'Autonomous oracle pause', color: 'text-foreground' },
+            ].map((s) => (
+              <div key={s.label} className="py-6 px-5">
+                <div className={`font-display text-3xl font-semibold tabular-nums ${s.color}`}>
+                  {s.value}
+                </div>
+                <div className="mt-2 text-sm font-medium text-foreground">{s.label}</div>
                 <div className="text-xs text-muted-foreground font-mono mt-1">{s.sub}</div>
               </div>
             ))}

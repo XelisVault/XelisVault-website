@@ -25,9 +25,9 @@ function getHealthState(healthFactor: number): HealthState {
 }
 
 const HEALTH_STYLES: Record<HealthState, { dot: string; text: string; bg: string; border: string; label: string }> = {
-  safe: { dot: 'bg-emerald-500', text: 'text-emerald-600', bg: 'bg-emerald-500/5', border: 'border-emerald-500/30', label: 'Safe' },
-  warning: { dot: 'bg-amber-400', text: 'text-amber-400', bg: 'bg-amber-500/8', border: 'border-amber-500/40', label: 'Warning' },
-  danger: { dot: 'bg-destructive', text: 'text-destructive', bg: 'bg-destructive/5', border: 'border-destructive/30', label: 'Danger' },
+  safe: { dot: 'bg-vault', text: 'text-vault', bg: 'bg-vault/10', border: 'border-vault/35', label: 'Safe' },
+  warning: { dot: 'bg-vlt', text: 'text-vlt', bg: 'bg-vlt/10', border: 'border-vlt/40', label: 'Warning' },
+  danger: { dot: 'bg-destructive', text: 'text-destructive', bg: 'bg-destructive/10', border: 'border-destructive/40', label: 'Danger' },
 }
 
 export function VaultSimulator() {

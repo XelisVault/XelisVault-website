@@ -47,146 +47,142 @@
   --color-vault-soft: var(--vault-soft);
   --color-xusd: var(--xusd);
   --color-vlt: var(--vlt);
-  /* Institutional ink band */
+  /* Deep monolith ink band */
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
 }
 
 /*
  * ══════════════════════════════════════════════════════════════
- *  MAISON — institutional private-banking skin
- *  Ivory paper · ink · champagne bronze · deep teal · bordeaux
- *  (inspired by Julius Baer / Pictet / Ondo editorial codes)
+ *  MERIDIAN — XELIS Vault sovereign cryptographic identity
+ *  Rooted in the official Φ obsidian-white seal, xUSD glacial
+ *  cyan-mint lock, and native XELIS #02FFCF BlockDAG prism.
+ *  Matte obsidian · alabaster · XELIS mint · brushed platinum
  * ══════════════════════════════════════════════════════════════
  */
 :root {
-  --radius: 0.625rem;
+  color-scheme: dark;
+  --radius: 0.375rem;
 
-  /* Light institutional palette (default) */
-  --background: oklch(0.977 0.004 85);          /* ivory paper */
-  --foreground: oklch(0.225 0.008 80);          /* ink */
-  --card: oklch(1 0 0);                          /* pure white */
-  --card-foreground: oklch(0.225 0.008 80);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.225 0.008 80);
-  --primary: oklch(0.52 0.09 70);               /* champagne bronze */
-  --primary-foreground: oklch(0.985 0.003 85);
-  --secondary: oklch(0.945 0.005 85);
-  --secondary-foreground: oklch(0.225 0.008 80);
-  --muted: oklch(0.952 0.004 85);
-  --muted-foreground: oklch(0.42 0.014 80);     /* warm graphite, darker for AA contrast */
-  --accent: oklch(0.52 0.09 70);
-  --accent-foreground: oklch(0.985 0.003 85);
-  --destructive: oklch(0.47 0.14 24);             /* muted bordeaux */
-  --border: oklch(0.225 0.008 80 / 13%);
-  --input: oklch(0.225 0.008 80 / 16%);
-  --ring: oklch(0.52 0.09 70);
-  --chart-1: oklch(0.52 0.09 70);               /* bronze */
-  --chart-2: oklch(0.48 0.07 210);               /* deep teal */
-  --chart-3: oklch(0.52 0.06 150);               /* sage */
-  --chart-4: oklch(0.68 0.11 75);                /* champagne */
-  --chart-5: oklch(0.48 0.13 5);                 /* bordeaux */
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.225 0.008 80);
-  --sidebar-primary: oklch(0.52 0.09 70);
-  --sidebar-primary-foreground: oklch(0.985 0.003 85);
-  --sidebar-accent: oklch(0.945 0.005 85);
-  --sidebar-accent-foreground: oklch(0.225 0.008 80);
-  --sidebar-border: oklch(0.225 0.008 80 / 13%);
-  --sidebar-ring: oklch(0.52 0.09 70);
+  /* Sovereign obsidian palette (WCAG AA+ across every surface) */
+  --background: oklch(0.115 0.006 240);          /* #07090C deep matte obsidian */
+  --foreground: oklch(0.955 0.004 230);          /* #F1F4F7 crisp alabaster */
+  --card: oklch(0.155 0.008 240);                /* #101319 honed slate */
+  --card-foreground: oklch(0.955 0.004 230);
+  --popover: oklch(0.165 0.008 240);
+  --popover-foreground: oklch(0.955 0.004 230);
+  --primary: oklch(0.835 0.145 170);             /* #14E8B6 XELIS cryptographic mint */
+  --primary-foreground: oklch(0.12 0.015 178);   /* #041510 deep obsidian-pine */
+  --secondary: oklch(0.205 0.009 240);
+  --secondary-foreground: oklch(0.94 0.004 230);
+  --muted: oklch(0.195 0.009 240);
+  --muted-foreground: oklch(0.75 0.012 235);     /* #A6B1BD — >= 7.5:1 on obsidian */
+  --accent: oklch(0.835 0.145 170);
+  --accent-foreground: oklch(0.12 0.015 178);
+  --destructive: oklch(0.72 0.17 24);            /* readable crimson */
+  --border: oklch(0.95 0.005 230 / 13%);
+  --input: oklch(0.95 0.005 230 / 16%);
+  --ring: oklch(0.835 0.145 170);
 
-  /* Brand specific — deep institutional tones for light surfaces */
-  --vault: oklch(0.52 0.09 70);                  /* champagne bronze */
-  --vault-soft: oklch(0.78 0.06 78);            /* light gold tint, readable on ink */
-  --xusd: oklch(0.47 0.07 210);                  /* deep teal */
-  --vlt: oklch(0.47 0.12 5);                     /* bordeaux */
+  --chart-1: oklch(0.835 0.145 170);             /* XELIS mint */
+  --chart-2: oklch(0.865 0.09 196);              /* xUSD glacial cyan */
+  --chart-3: oklch(0.82 0.075 82);               /* VLT brushed champagne */
+  --chart-4: oklch(0.76 0.012 235);              /* silver slate */
+  --chart-5: oklch(0.72 0.17 24);                /* alert crimson */
 
-  /* Institutional ink band (dark sections: CTA, footer, utility bar) */
-  --ink: oklch(0.235 0.008 80);
-  --ink-foreground: oklch(0.96 0.004 85);
+  --sidebar: oklch(0.145 0.008 240);
+  --sidebar-foreground: oklch(0.955 0.004 230);
+  --sidebar-primary: oklch(0.835 0.145 170);
+  --sidebar-primary-foreground: oklch(0.12 0.015 178);
+  --sidebar-accent: oklch(0.205 0.009 240);
+  --sidebar-accent-foreground: oklch(0.955 0.004 230);
+  --sidebar-border: oklch(0.95 0.005 230 / 13%);
+  --sidebar-ring: oklch(0.835 0.145 170);
+
+  /* Brand specific — anchored to official logos (Φ, xUSD, XEL) */
+  --vault: oklch(0.835 0.145 170);               /* XELIS cryptographic mint */
+  --vault-soft: oklch(0.88 0.085 174);           /* cool pale mint */
+  --xusd: oklch(0.865 0.09 196);                 /* glacial cyan-mint (xUSD logo) */
+  --vlt: oklch(0.82 0.075 82);                   /* brushed platinum-champagne */
+
+  /* Deep architectural band (header utility strip, CTA, footer) */
+  --ink: oklch(0.085 0.006 240);                 /* #040507 pure basalt */
+  --ink-foreground: oklch(0.955 0.004 230);
 }
 
 /*
  * ══════════════════════════════════════════════════════════════
- *  APP-DARK — the vault application keeps its dark premium skin
- *  (DemoApp overlay, Quest, wallet modal). Scoped so the light
- *  marketing skin never bleeds into the product itself.
+ *  APP-DARK — Vault application scope (DemoApp, Launchpad,
+ *  Quest, wallet modals). Preserves warm champagne gold accents
+ *  inside application workspaces.
  * ══════════════════════════════════════════════════════════════
  */
 .app-dark {
-  /* THE ink of the dark app: elements without an explicit text-* class
-     inherit THIS — never the light body color (the root-cause of the
-     "dark numbers on dark background" readability bug). */
+  color-scheme: dark;
   color: var(--foreground);
-  --background: oklch(0.135 0.008 80);           /* warm ink, not purple-black */
-  --foreground: oklch(0.955 0.004 85);           /* ivory */
-  --card: oklch(0.175 0.01 80);                  /* charcoal */
-  --card-foreground: oklch(0.955 0.004 85);
-  --popover: oklch(0.175 0.01 80);
-  --popover-foreground: oklch(0.955 0.004 85);
-  --primary: oklch(0.79 0.095 78);               /* champagne gold */
-  --primary-foreground: oklch(0.155 0.01 80);
-  --secondary: oklch(0.215 0.01 80);
-  --secondary-foreground: oklch(0.93 0.004 85);
-  --muted: oklch(0.205 0.01 80);
-  --muted-foreground: oklch(0.87 0.012 80);       /* readable on ink: every label stays legible (AA at any size) */
-  --accent: oklch(0.79 0.095 78);
-  --accent-foreground: oklch(0.155 0.01 80);
-  --destructive: oklch(0.75 0.17 25);             /* bright enough for small mono figures (P&L, variation) */
-  --border: oklch(0.955 0.004 85 / 20%);
-  --input: oklch(0.955 0.004 85 / 22%);
-  --ring: oklch(0.79 0.095 78);
-  --sidebar: oklch(0.175 0.01 80);
-  --sidebar-foreground: oklch(0.955 0.004 85);
-  --sidebar-primary: oklch(0.79 0.095 78);
-  --sidebar-primary-foreground: oklch(0.155 0.01 80);
-  --sidebar-accent: oklch(0.215 0.01 80);
-  --sidebar-accent-foreground: oklch(0.955 0.004 85);
-  --sidebar-border: oklch(0.955 0.004 85 / 20%);
-  --sidebar-ring: oklch(0.79 0.095 78);
-  --vault: oklch(0.80 0.1 78);                   /* champagne gold on ink */
-  --vault-soft: oklch(0.83 0.075 78);             /* light gold: validation tags & warnings, AA on card */
-  --xusd: oklch(0.80 0.075 210);                  /* light teal */
-  --vlt: oklch(0.76 0.09 25);                     /* muted bordeaux */
-
-  /* Tailwind palette boost, scoped to the app: emerald-400 is the house
-     "positive" (variation %, P&L, buy marks, connect dots). Tailwind's
-     default is too dim on warm ink for small mono figures — brighten it
-     everywhere at once, only inside .app-dark. */
-  --color-emerald-400: oklch(0.85 0.145 162);
+  --background: oklch(0.13 0.008 235);
+  --foreground: oklch(0.955 0.004 230);
+  --card: oklch(0.17 0.009 235);
+  --card-foreground: oklch(0.955 0.004 230);
+  --popover: oklch(0.175 0.009 235);
+  --popover-foreground: oklch(0.955 0.004 230);
+  --primary: oklch(0.82 0.085 80);               /* champagne gold */
+  --primary-foreground: oklch(0.14 0.01 80);
+  --secondary: oklch(0.215 0.01 235);
+  --secondary-foreground: oklch(0.93 0.004 230);
+  --muted: oklch(0.205 0.01 235);
+  --muted-foreground: oklch(0.84 0.012 230);
+  --accent: oklch(0.82 0.085 80);
+  --accent-foreground: oklch(0.14 0.01 80);
+  --destructive: oklch(0.75 0.17 25);
+  --border: oklch(0.955 0.004 230 / 18%);
+  --input: oklch(0.955 0.004 230 / 20%);
+  --ring: oklch(0.82 0.085 80);
+  --sidebar: oklch(0.17 0.009 235);
+  --sidebar-foreground: oklch(0.955 0.004 230);
+  --sidebar-primary: oklch(0.82 0.085 80);
+  --sidebar-primary-foreground: oklch(0.14 0.01 80);
+  --sidebar-accent: oklch(0.215 0.01 235);
+  --sidebar-accent-foreground: oklch(0.955 0.004 230);
+  --sidebar-border: oklch(0.955 0.004 230 / 18%);
+  --sidebar-ring: oklch(0.82 0.085 80);
+  --vault: oklch(0.82 0.085 80);
+  --vault-soft: oklch(0.85 0.07 80);
+  --xusd: oklch(0.85 0.09 196);
+  --vlt: oklch(0.835 0.145 170);
+  --color-emerald-400: oklch(0.85 0.145 168);
 }
 
 /*
  * ══════════════════════════════════════════════════════════════
- *  NERVA WORLD — the other side of XelisVault
- *  Real NERVA brand: steel blue #5B9BBD, mauve #7B5E99 secondary.
- *  Flat panels, sharp 6px radii, restrained accents. Editorial, not neon.
+ *  NERVA WORLD — preserved intact for /nerva routes
  * ══════════════════════════════════════════════════════════════
  */
 .nerva-world {
-  --background: oklch(0.14 0.018 255);          /* deep navy */
-  --foreground: oklch(0.92 0.008 250);           /* cool white */
-  --card: oklch(0.17 0.02 252);                  /* flat navy panel */
+  color-scheme: dark;
+  --background: oklch(0.14 0.018 255);
+  --foreground: oklch(0.92 0.008 250);
+  --card: oklch(0.17 0.02 252);
   --card-foreground: oklch(0.92 0.008 250);
   --popover: oklch(0.19 0.02 252);
   --popover-foreground: oklch(0.92 0.008 250);
-  --primary: oklch(0.78 0.06 237);               /* steel blue (NERVA brand) */
+  --primary: oklch(0.78 0.06 237);
   --primary-foreground: oklch(0.13 0.02 255);
   --secondary: oklch(0.2 0.022 252);
   --secondary-foreground: oklch(0.88 0.01 250);
   --muted: oklch(0.2 0.02 252);
-  --muted-foreground: oklch(0.64 0.012 250);     /* readable slate */
-  --accent: oklch(0.62 0.08 306);                /* NERVA mauve */
+  --muted-foreground: oklch(0.64 0.012 250);
+  --accent: oklch(0.62 0.08 306);
   --accent-foreground: oklch(0.95 0.01 250);
   --destructive: oklch(0.62 0.17 25);
   --border: oklch(0.92 0.008 250 / 10%);
   --input: oklch(0.92 0.008 250 / 12%);
   --ring: oklch(0.78 0.06 237);
-  --chart-1: oklch(0.78 0.06 237);               /* steel */
-  --chart-2: oklch(0.62 0.08 306);               /* mauve */
-  --chart-3: oklch(0.72 0.12 160);               /* status green */
-  --chart-4: oklch(0.72 0.09 75);                /* gold */
-  --chart-5: oklch(0.6 0.18 25);                 /* red */
+  --chart-1: oklch(0.78 0.06 237);
+  --chart-2: oklch(0.62 0.08 306);
+  --chart-3: oklch(0.72 0.12 160);
+  --chart-4: oklch(0.72 0.09 75);
+  --chart-5: oklch(0.6 0.18 25);
   --sidebar: oklch(0.17 0.02 252);
   --sidebar-foreground: oklch(0.92 0.008 250);
   --sidebar-primary: oklch(0.78 0.06 237);
@@ -195,13 +191,13 @@
   --sidebar-accent-foreground: oklch(0.88 0.01 250);
   --sidebar-border: oklch(0.92 0.008 250 / 10%);
   --sidebar-ring: oklch(0.78 0.06 237);
-  --vault: oklch(0.78 0.06 237);                 /* in the Nerva world, brand = steel */
+  --vault: oklch(0.78 0.06 237);
   --vault-soft: oklch(0.62 0.08 306);
   --xusd: oklch(0.72 0.12 160);
   --vlt: oklch(0.62 0.08 306);
   --ink: oklch(0.11 0.018 255);
   --ink-foreground: oklch(0.92 0.008 250);
-  --radius: 0.375rem;                            /* 6px: sharp, professional */
+  --radius: 0.375rem;
 }
 
 .nerva-world ::selection {
@@ -209,9 +205,7 @@
   color: oklch(0.97 0.008 250);
 }
 
-/* Nerva utilities: flat, restrained, professional */
 @utility text-gradient-nerva {
-  /* flat steel accent: marketing gradients removed */
   color: oklch(0.8 0.058 237);
   -webkit-text-fill-color: oklch(0.8 0.058 237);
 }
@@ -229,7 +223,6 @@
 }
 
 @utility glow-cyan {
-  /* restrained focus ring instead of a neon halo */
   box-shadow: 0 0 0 1px oklch(0.78 0.06 237 / 40%);
 }
 
@@ -250,24 +243,20 @@
   );
 }
 
-/* Nerva pulse dot — network heartbeat */
 @keyframes nerva-pulse {
   0%, 100% { opacity: 0.7; transform: scale(1); }
   50% { opacity: 1; transform: scale(1.08); }
 }
 
-/* Explorer: new-block row flash */
 @keyframes nerva-row-flash {
   0% { background-color: oklch(0.78 0.06 237 / 0.14); }
   100% { background-color: transparent; }
 }
 
-/* Nerva circuit trace — data travelling along the board */
 @keyframes circuit-dash {
   to { stroke-dashoffset: -24; }
 }
 
-/* Side gate dust — floating particles inside each world panel */
 @keyframes side-float {
   0%, 100% { transform: translate(0, 0); opacity: 0.25; }
   50% { transform: translate(var(--drift, 12px), -18px); opacity: 0.85; }
@@ -275,111 +264,121 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   html {
     scroll-behavior: smooth;
+    background-color: var(--background);
+  }
+  section[id] {
+    scroll-margin-top: 7.5rem;
   }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "ss01", "cv01", "cv03";
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
+  }
+  :focus-visible {
+    outline: 2px solid var(--vault);
+    outline-offset: 3px;
   }
   ::selection {
-    background-color: oklch(0.52 0.09 70 / 30%);
-    color: oklch(0.2 0.01 80);
+    background-color: color-mix(in oklab, var(--vault) 28%, transparent);
+    color: var(--foreground);
   }
 }
 
-/* Custom utilities */
+/* Skip to content link (WCAG 2.4.1) */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 100;
+  background: var(--foreground);
+  color: var(--background);
+  padding: 0.625rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: top 150ms ease;
+}
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/*
+ * Clean typographic brand ink utilities (flat, architectural — zero cheesy
+ * rainbow gradient text fill while staying 100% backwards-compatible across
+ * all sub-pages).
+ */
 @utility text-gradient-vault {
-  background: linear-gradient(135deg, oklch(0.42 0.08 70) 0%, oklch(0.52 0.09 70) 45%, oklch(0.68 0.11 75) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  color: var(--vault);
 }
 
 @utility text-gradient-xusd {
-  background: linear-gradient(135deg, oklch(0.38 0.06 215) 0%, oklch(0.47 0.07 210) 50%, oklch(0.55 0.08 200) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  color: var(--xusd);
 }
 
 @utility text-gradient-mono {
-  background: linear-gradient(180deg, oklch(0.225 0.008 80) 0%, oklch(0.45 0.01 80) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  color: var(--foreground);
 }
 
-/* Ivory → light-gold editorial gradient (hero, quotes) */
 @utility text-gradient-gold {
-  background: linear-gradient(120deg, oklch(0.985 0.003 85) 0%, oklch(0.9 0.05 80) 55%, oklch(0.8 0.09 75) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  color: var(--vlt);
 }
 
+/* Subtle architectural surface textures (restrained, never noisy) */
 @utility bg-grid {
-  background-image:
-    linear-gradient(to right, oklch(0.225 0.008 80 / 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, oklch(0.225 0.008 80 / 0.045) 1px, transparent 1px);
-  background-size: 60px 60px;
+  background-image: none;
 }
 
 @utility bg-dots {
-  background-image: radial-gradient(oklch(0.225 0.008 80 / 0.09) 1px, transparent 1px);
-  background-size: 24px 24px;
+  background-image: none;
 }
 
-/* Frosted white panel for light surfaces */
+/* Frosted slate panel */
 @utility glass-panel {
-  background: linear-gradient(180deg, oklch(1 0 0 / 0.72) 0%, oklch(1 0 0 / 0.45) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid oklch(0.225 0.008 80 / 0.1);
-}
-
-/* Near-opaque white for dropdown menus / popovers that must stay readable
-   over photography and animated backgrounds. */
-@utility glass-panel-solid {
-  background: linear-gradient(180deg, oklch(1 0 0 / 0.985) 0%, oklch(0.985 0.003 85 / 0.97) 100%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid oklch(0.225 0.008 80 / 0.14);
-  box-shadow: 0 24px 64px -16px oklch(0.225 0.008 80 / 0.28), 0 2px 8px oklch(0.225 0.008 80 / 0.08);
-}
-
-/* Header glass — frosted white keeps nav links legible over hero imagery */
-@utility glass-nav {
-  background: linear-gradient(180deg, oklch(1 0 0 / 0.96) 0%, oklch(0.99 0.002 85 / 0.93) 100%);
+  background: color-mix(in oklab, var(--card) 86%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid oklch(0.225 0.008 80 / 0.11);
-  box-shadow: 0 1px 0 oklch(0.52 0.09 70 / 0.12), 0 10px 30px -20px oklch(0.225 0.008 80 / 0.2);
+  border: 1px solid var(--border);
 }
 
-/* Zero-GPU-blur ambient radial glows (replaces heavy blur-[120..160px] layers) */
+/* Opaque elevated slate popover for nav dropdowns */
+@utility glass-panel-solid {
+  background: oklch(0.145 0.008 240 / 0.98);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid oklch(0.95 0.005 230 / 15%);
+  box-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.72), 0 1px 0 oklch(1 0 0 / 0.05) inset;
+}
+
+/* Header glass — dark matte obsidian bar */
+@utility glass-nav {
+  background: oklch(0.105 0.006 240 / 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid oklch(0.95 0.005 230 / 10%);
+}
+
+/* Restrained radial atmosphere (kept whisper-quiet, zero heavy blur) */
 @utility glow-vault {
-  background: radial-gradient(circle, oklch(0.52 0.09 70 / 0.12) 0%, oklch(0.52 0.09 70 / 0.04) 40%, transparent 70%);
+  background: radial-gradient(circle, oklch(0.835 0.145 170 / 0.065) 0%, transparent 66%);
 }
 @utility glow-xusd {
-  background: radial-gradient(circle, oklch(0.47 0.07 210 / 0.11) 0%, oklch(0.47 0.07 210 / 0.03) 40%, transparent 70%);
+  background: radial-gradient(circle, oklch(0.865 0.09 196 / 0.06) 0%, transparent 66%);
 }
 @utility glow-vlt {
-  background: radial-gradient(circle, oklch(0.47 0.12 5 / 0.10) 0%, oklch(0.47 0.12 5 / 0.03) 40%, transparent 70%);
+  background: radial-gradient(circle, oklch(0.82 0.075 82 / 0.055) 0%, transparent 66%);
 }
 @utility glow-dark-vault {
-  background: radial-gradient(circle, oklch(0.79 0.095 78 / 0.14) 0%, oklch(0.79 0.095 78 / 0.04) 42%, transparent 72%);
+  background: radial-gradient(circle, oklch(0.835 0.145 170 / 0.08) 0%, transparent 68%);
 }
 @utility glow-dark-xusd {
-  background: radial-gradient(circle, oklch(0.78 0.09 195 / 0.10) 0%, oklch(0.78 0.09 195 / 0.03) 42%, transparent 72%);
+  background: radial-gradient(circle, oklch(0.865 0.09 196 / 0.07) 0%, transparent 68%);
 }
 
 /* Offscreen section rendering optimization */
@@ -388,49 +387,45 @@
   contain-intrinsic-size: auto 760px;
 }
 
-/* Soft institutional card shadow */
+/* Architectural slate elevation */
 @utility shadow-maison {
-  box-shadow: 0 1px 2px oklch(0.225 0.008 80 / 0.05), 0 8px 32px -12px oklch(0.225 0.008 80 / 0.12);
+  box-shadow: 0 1px 0 oklch(1 0 0 / 0.05) inset, 0 16px 40px -20px rgb(0 0 0 / 0.7);
 }
 
-/* Deeper layered shadow for flagship editorial cards */
 @utility shadow-maison-lg {
-  box-shadow: 0 2px 6px oklch(0.225 0.008 80 / 0.08), 0 24px 64px -20px oklch(0.225 0.008 80 / 0.26);
+  box-shadow: 0 1px 0 oklch(1 0 0 / 0.07) inset, 0 28px 72px -24px rgb(0 0 0 / 0.85);
 }
 
-/* Elevated editorial card with top highlight hairline */
 @utility card-editorial {
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.7), 0 1px 2px oklch(0.225 0.008 80 / 0.04);
+  background: var(--card);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.045);
 }
 
-/* Primary bronze-gold institutional CTA button */
+/* Primary sovereign CTA — crisp luminous alabaster / XELIS mint ink */
 @utility btn-maison-primary {
-  background: linear-gradient(180deg, oklch(0.55 0.095 72) 0%, oklch(0.48 0.09 68) 100%);
-  color: oklch(0.985 0.003 85);
-  border: 1px solid oklch(0.44 0.085 68);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 8px 24px -10px oklch(0.52 0.09 70 / 0.55);
-  transition: transform 180ms ease, box-shadow 220ms ease, filter 180ms ease;
+  background: var(--vault);
+  color: var(--primary-foreground);
+  border: 1px solid color-mix(in oklab, var(--vault) 82%, white);
+  transition: transform 160ms ease, background-color 160ms ease, filter 160ms ease;
   &:hover {
     transform: translateY(-1px);
-    filter: brightness(1.05);
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.28), 0 14px 34px -12px oklch(0.52 0.09 70 / 0.65);
+    filter: brightness(1.07);
   }
   &:active {
     transform: translateY(0);
   }
 }
 
-/* Secondary obsidian ink institutional button */
+/* Secondary architectural obsidian button */
 @utility btn-maison-ink {
-  background: oklch(0.225 0.008 80);
-  color: oklch(0.965 0.004 85);
-  border: 1px solid oklch(0.225 0.008 80);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.08);
-  transition: transform 180ms ease, background-color 180ms ease, box-shadow 220ms ease;
+  background: oklch(0.165 0.008 240);
+  color: var(--foreground);
+  border: 1px solid oklch(0.95 0.005 230 / 22%);
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
   &:hover {
     transform: translateY(-1px);
-    background: oklch(0.275 0.01 80);
-    box-shadow: 0 12px 28px -14px oklch(0.225 0.008 80 / 0.45);
+    background: oklch(0.205 0.009 240);
+    border-color: color-mix(in oklab, var(--vault) 55%, transparent);
   }
   &:active {
     transform: translateY(0);
@@ -438,45 +433,42 @@
 }
 
 @utility glass-panel-hover {
-  background: linear-gradient(180deg, oklch(0.52 0.09 70 / 0.06) 0%, oklch(0.52 0.09 70 / 0.015) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid oklch(0.52 0.09 70 / 0.3);
+  background: oklch(0.175 0.009 240 / 0.9);
+  border: 1px solid color-mix(in oklab, var(--vault) 35%, transparent);
 }
 
-/* Institutional ink band — dark sections (CTA, footer, utility bar) */
+/* Deep obsidian monolith band (utility bar, CTA, footer) */
 @utility dark-band {
-  background: linear-gradient(165deg, oklch(0.235 0.008 80) 0%, oklch(0.185 0.008 80) 100%);
-  color: oklch(0.96 0.004 85);
+  background: var(--ink);
+  color: var(--ink-foreground);
 }
 
-/* Elegant double-rule separator (hairline + gold accent) */
+/* Crisp hairline rule */
 @utility rule-gold {
   position: relative;
-  border-top: 1px solid oklch(0.225 0.008 80 / 0.12);
+  border-top: 1px solid var(--border);
 }
 @utility rule-gold-line {
-  background: linear-gradient(90deg, transparent, oklch(0.52 0.09 70 / 0.55), transparent);
+  background: linear-gradient(90deg, transparent, oklch(0.95 0.005 230 / 22%), transparent);
   height: 1px;
 }
 
-/* Custom scrollbar */
+/* Dark custom scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-track {
-  background: oklch(0.965 0.004 85);
+  background: var(--ink);
 }
 ::-webkit-scrollbar-thumb {
-  background: oklch(0.75 0.04 75);
-  border-radius: 5px;
+  background: oklch(0.32 0.01 240);
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: oklch(0.6 0.07 72);
+  background: oklch(0.45 0.015 235);
 }
 
-/* Hide scrollbar utility (for horizontal mobile navs) */
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -485,14 +477,14 @@
   scrollbar-width: none;
 }
 
-/* Animations */
+/* Keyframes */
 @keyframes pulse-glow {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 0.8; transform: scale(1.05); }
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.03); }
 }
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-12px); }
+  50% { transform: translateY(-8px); }
 }
 @keyframes shimmer {
   0% { background-position: -200% center; }
@@ -517,7 +509,7 @@
 }
 @keyframes kenburns {
   0% { transform: scale(1) translate(0, 0); }
-  100% { transform: scale(1.08) translate(-1.5%, -2%); }
+  100% { transform: scale(1.045) translate(-0.8%, -1%); }
 }
 
 .animate-pulse-glow { animation: pulse-glow 4s ease-in-out infinite; }
@@ -531,15 +523,38 @@
   background-size: 200% 200%;
   animation: gradient-shift 8s ease infinite;
 }
-.animate-kenburns { animation: kenburns 24s ease-in-out infinite alternate; }
+.animate-kenburns { animation: kenburns 26s ease-in-out infinite alternate; }
 
 .bg-noise {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 }
 
-/* Paper grain for the ivory skin — zero-filter lightweight dot texture */
 .bg-paper {
-  background-image: radial-gradient(oklch(0.225 0.008 80 / 0.045) 0.75px, transparent 0.75px);
-  background-size: 16px 16px;
-  opacity: 0.65;
+  background-image: none;
+}
+
+/* Accessibility: honor reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-pulse-glow,
+  .animate-float,
+  .animate-shimmer,
+  .animate-scan,
+  .animate-gradient,
+  .animate-kenburns {
+    animation: none !important;
+  }
+}
+
+/* Accessibility: Windows High Contrast / forced colors */
+@media (forced-colors: active) {
+  .btn-maison-primary,
+  .btn-maison-ink,
+  .card-editorial,
+  .glass-panel,
+  .glass-panel-solid {
+    border: 1px solid CanvasText;
+  }
 }
