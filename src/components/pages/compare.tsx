@@ -1,26 +1,14 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { ArrowLeft, AlertCircle, FileText } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, AlertCircle, FileText } from 'lucide-react'
 import { Nav } from '@/components/site/nav'
 import { Footer } from '@/components/sections/roadmap-cta'
 import { Reveal, SectionLabel } from '@/components/site/reveal'
 
-// Important: XELIS Vault is a DeFi protocol, NOT a blockchain.
-// It is built ON the XELIS BlockDAG (the L1 chain).
-// This comparison compares the XELIS ECOSYSTEM (chain + Vault DeFi suite)
-// against other privacy-focused DeFi ecosystems.
-//
-// Sources:
-//  - XELIS: https://xelis.io, https://docs.xelis.io
-//  - XELIS Vault whitepaper: https://github.com/XelisVault/xelis-vault/blob/main/legacy/docs/WHITEPAPER.md
-//  - Aztec: https://aztec.network (zk-rollup L2 on Ethereum)
-//  - Railgun: https://railgun.org (privacy protocol on Ethereum/BNB/Polygon)
-//  - Secret Network: https://scrt.network (L1 with SGX-based privacy)
-
 interface Row {
   feature: string
   xelis: string
+  zano: string
   aztec: string
   railgun: string
   secret: string
@@ -28,40 +16,144 @@ interface Row {
 }
 
 const ROWS: Row[] = [
-  // Chain-level comparison
-  { feature: 'Type', xelis: 'L1 BlockDAG', aztec: 'L2 zk-rollup (Ethereum)', railgun: 'Privacy protocol (on Ethereum/BNB/Polygon)', secret: 'L1 blockchain (Cosmos SDK)' },
-  { feature: 'Privacy mechanism', xelis: 'Native Twisted ElGamal homomorphic encryption', aztec: 'zk-SNARKs (client-side proving)', railgun: 'zk-SNARKs (client-side proving)', secret: 'Trusted execution environment (Intel SGX)', xelisHighlight: true },
-  { feature: 'Block time', xelis: '5s', aztec: '~12s (L1 settles slower)', railgun: '= host chain (~12s on Ethereum)', secret: '~6s' },
-  { feature: 'Smart contracts', xelis: 'Silex (Turing-complete, native)', aztec: 'Noir (zk-circuits)', railgun: 'Cairo (zk-circuits, limited)', secret: 'CosmWasm (Rust)' },
-  { feature: 'Trust assumption', xelis: 'None (cryptographic)', aztec: 'None (zk proofs)', railgun: 'None (zk proofs)', secret: 'Intel SGX hardware trust' },
-
-  // DeFi ecosystem comparison (what XELIS Vault provides on XELIS)
-  { feature: 'CDP stablecoin (xUSD)', xelis: 'Yes (VaultEngine + PSM)', aztec: 'No native', railgun: 'No native', secret: 'No native', xelisHighlight: true },
-  { feature: 'AMM with MEV protection', xelis: 'VaultSwapV2 (TWAP + vol fees)', aztec: 'L2 sequencer (single block)', railgun: 'L2 host', secret: 'No native AMM' },
-  { feature: 'Decentralized oracle', xelis: 'StakedOracle (5-tier reputation, slashing)', aztec: 'No native', railgun: 'No native', secret: 'Band Protocol (external)', xelisHighlight: true },
-  { feature: 'Encrypted messaging', xelis: 'VaultChat (E2E, Merkle anchoring)', aztec: 'No', railgun: 'No', secret: 'No', xelisHighlight: true },
-  { feature: 'Privacy mixer', xelis: 'PrivacyMixer V4 (recipient-bound notes, shared XEL pool)', aztec: 'Native (shielded addresses)', railgun: 'Native (shielded pools)', secret: 'No native', xelisHighlight: true },
-  { feature: 'Governance', xelis: 'On-chain VLT + 48h Timelock', aztec: 'Off-chain', railgun: 'Off-chain (DAO)', secret: 'On-chain (SCRT staking)' },
-
-  // Tokenomics
-  { feature: 'Governance token supply', xelis: 'VLT, 10M fixed', aztec: 'Variable', railgun: 'RAIL, variable', secret: 'SCRT, variable', xelisHighlight: true },
-  { feature: 'Deflationary mechanism', xelis: '3 burn vectors (slash + fees + governance)', aztec: 'No', railgun: 'No', secret: 'No', xelisHighlight: true },
-
-  // Project
-  { feature: 'Open source license', xelis: 'MIT', aztec: 'BSL (source-available)', railgun: 'BSL (source-available)', secret: 'MIT' },
-  { feature: 'Funding model', xelis: 'No VC, team 10% transparent vesting', aztec: 'VC-backed (a16z, Paradigm)', railgun: 'VC-backed (DCG)', secret: 'VC-backed (multiple)', xelisHighlight: true },
+  {
+    feature: 'Type',
+    xelis: 'L1 BlockDAG',
+    zano: 'L1 CryptoNote + Zarcanum PoS',
+    aztec: 'L2 zk-rollup (Ethereum)',
+    railgun: 'Privacy overlay (ETH/BNB/POL)',
+    secret: 'L1 (Cosmos SDK)',
+  },
+  {
+    feature: 'Privacy mechanism',
+    xelis: 'Native Twisted ElGamal',
+    zano: 'RingCT + Zarcanum Confidential Assets',
+    aztec: 'zk-SNARKs (client proving)',
+    railgun: 'zk-SNARKs (client proving)',
+    secret: 'Intel SGX enclave',
+    xelisHighlight: true,
+  },
+  {
+    feature: 'Smart contracts',
+    xelis: 'Silex (xelis-vm v2.0.0, native)',
+    zano: 'Limited Ionic Swap / asset logic',
+    aztec: 'Noir (zk-circuits)',
+    railgun: 'Solidity / zk-circuits',
+    secret: 'CosmWasm (Rust)',
+  },
+  {
+    feature: 'Confidential stablecoin',
+    xelis: 'xUSD (VaultEngine v5.2 + PSM v1.0)',
+    zano: 'fUSD (Freedom Dollar)',
+    aztec: 'No native',
+    railgun: 'No native',
+    secret: 'No native',
+    xelisHighlight: true,
+  },
+  {
+    feature: 'Stablecoin solvency model',
+    xelis: 'On-chain 200% MCR / 150% LCR + capped 1:1 PSM',
+    zano: 'Off-chain BOT_ADDRESS reserve (0.63x Dec 2026)',
+    aztec: 'N/A',
+    railgun: 'N/A',
+    secret: 'N/A',
+    xelisHighlight: true,
+  },
+  {
+    feature: 'DEX / AMM',
+    xelis: 'LaunchDEX v2 (permanent seed floor)',
+    zano: 'Ionic Swaps (off-chain orderbook)',
+    aztec: 'L2 venues',
+    railgun: 'Host chain AMMs',
+    secret: 'Third-party DEXs',
+  },
+  {
+    feature: 'Decentralized oracle',
+    xelis: 'StakedOracle v3.1 (SHA-256 commit-reveal)',
+    zano: 'External / market-maker feed',
+    aztec: 'External',
+    railgun: 'External',
+    secret: 'Band Protocol',
+    xelisHighlight: true,
+  },
+  {
+    feature: 'Privacy mixer pools',
+    xelis: 'PrivacyMixer V6.2.1 (XEL) + Asset v1.0 (xUSD)',
+    zano: 'Native RingCT only',
+    aztec: 'Shielded L2 state',
+    railgun: 'Shielded pools',
+    secret: 'No native mixer',
+    xelisHighlight: true,
+  },
+  {
+    feature: 'Encrypted messaging',
+    xelis: 'VaultChat v2.1 (X25519 + ChaCha20-Poly1305)',
+    zano: 'No native protocol',
+    aztec: 'No',
+    railgun: 'No',
+    secret: 'No',
+  },
+  {
+    feature: 'Governance',
+    xelis: 've-VLT v3.1 + 48h timelock',
+    zano: 'Foundation / team stewards',
+    aztec: 'Off-chain / DAO',
+    railgun: 'DAO voting',
+    secret: 'SCRT staking',
+  },
+  {
+    feature: 'Open source license',
+    xelis: 'MIT',
+    zano: 'MIT / open-source',
+    aztec: 'BSL / Apache',
+    railgun: 'BSL / open-source',
+    secret: 'MIT',
+  },
 ]
 
-function Cell({ value, highlight }: { value: string; highlight?: boolean }) {
-  if (highlight) {
-    return (
-      <td className="px-4 py-3 text-sm text-vault font-medium bg-vault/5">
-        {value}
-      </td>
-    )
-  }
-  return <td className="px-4 py-3 text-sm text-muted-foreground">{value}</td>
+interface StableRow {
+  dim: string
+  xusd: string
+  fusd: string
 }
+
+const STABLE_ROWS: StableRow[] = [
+  {
+    dim: 'Issuance & backing',
+    xusd: 'Dual-track: XEL CDP (200% MCR / 150% LCR) + strictly capped 1:1 non-freezable PSM reserves',
+    fusd: 'Market-maker reserve pool via BOT_ADDRESS + DAI bridge (no autonomous on-chain CDP liquidations)',
+  },
+  {
+    dim: 'Observed solvency proof',
+    xusd: '100% contract storage verifiable at /solvency; Global Settlement isolates CDP vs PSM',
+    fusd: 'Public dashboard (Dec 17, 2026: 5.40M circulating fUSD vs $3.42M ZANO reserve = 0.63x coverage)',
+  },
+  {
+    dim: 'Peg arbitrage venue',
+    xusd: 'On-chain BTreeStore $1 redemptions + LaunchDEX v2 + capped 1:1 PSM',
+    fusd: 'Off-chain Ionic Swap / market-maker API routing',
+  },
+  {
+    dim: 'Crash resilience',
+    xusd: 'Stability Pool absorbs debt at 150% LCR instantly; Recovery Mode activates at 220% TCR',
+    fusd: 'Unliquidated reserve loses dollar ratio 1:1 with ZANO price drawdowns',
+  },
+  {
+    dim: 'Censorship resistance',
+    xusd: 'Immutable Silex code, ungated PSM exit, zero admin reserve rescue switch',
+    fusd: 'Includes centralized Gateway Address control (Oct 2026 rollback incident disclosed)',
+  },
+  {
+    dim: 'Everyday user UX',
+    xusd: '1-click Swap/PSM (no LTV needed) + optional VaultEngine CDP track',
+    fusd: 'Simple 1-click buy/swap (strong UX benchmark adopted by XelisVault)',
+  },
+  {
+    dim: 'Additional privacy layer',
+    xusd: 'L1 Twisted ElGamal + optional PrivacyMixerAsset xUSD pools (10–10,000 xUSD)',
+    fusd: 'L1 Zarcanum Confidential Assets + RingCT',
+  },
+]
 
 export function ComparePage() {
   return (
@@ -69,121 +161,206 @@ export function ComparePage() {
       <Nav />
 
       <main className="flex-1 relative pt-32 md:pt-36">
-        <div className="absolute inset-0 bg-grid opacity-20 pointer-events-none" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full bg-vault/8 blur-[140px] pointer-events-none" />
-
-        <div className="relative max-w-6xl mx-auto px-5 md:px-8 pb-20">
-          <a href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-vault transition-colors mb-8">
-            <ArrowLeft className="w-4 h-4" />
+        <div className="relative max-w-7xl mx-auto px-5 md:px-8 pb-24">
+          <a
+            href="/"
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-vault transition-colors mb-8"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Back to home
           </a>
 
           <Reveal>
-            <SectionLabel>Compare</SectionLabel>
+            <SectionLabel>Ecosystem &amp; Stablecoin Comparison</SectionLabel>
           </Reveal>
-          <Reveal delay={0.1}>
-            <h1 className="mt-6 font-display text-4xl md:text-6xl font-semibold tracking-[-0.03em] leading-[1]">
-              XELIS ecosystem
-              <br />
-              <span className="text-gradient-vault">vs the alternatives.</span>
+          <Reveal delay={0.06}>
+            <h1 className="mt-5 font-display text-4xl md:text-6xl font-medium tracking-[-0.025em] leading-[1.02]">
+              XELIS Vault Core v20
+              <span className="block italic font-light text-vault">vs the alternatives.</span>
             </h1>
           </Reveal>
-          <Reveal delay={0.2}>
-            <p className="mt-6 text-lg text-muted-foreground leading-relaxed max-w-3xl">
-              <strong className="text-foreground">Important:</strong> XELIS Vault is a DeFi protocol,
-              not a blockchain. It runs on the <strong className="text-foreground">XELIS BlockDAG</strong>{' '}
-              (an L1 with native Twisted ElGamal encryption). The comparison below covers both the chain
-              layer and the DeFi ecosystem built on top, because privacy in DeFi requires both.
+          <Reveal delay={0.12}>
+            <p className="mt-6 text-base md:text-lg text-muted-foreground leading-relaxed max-w-3xl">
+              XELIS Vault is a DeFi protocol suite built on the <strong className="text-foreground">XELIS BlockDAG</strong>{' '}
+              (L1 native Twisted ElGamal encryption). Below is an honest technical comparison
+              against <strong className="text-foreground">Zano (fUSD)</strong>, Aztec, Railgun, and
+              Secret Network.
             </p>
           </Reveal>
 
-          {/* What XELIS Vault IS vs IS NOT */}
-          <Reveal delay={0.3}>
-            <div className="mt-8 rounded-none border border-vault/30 bg-vault/5 p-5">
-              <div className="grid sm:grid-cols-2 gap-4 text-sm">
-                <div>
-                  <div className="text-xs font-mono uppercase tracking-wider text-vault mb-1">XELIS Vault IS</div>
-                  <ul className="space-y-1 text-muted-foreground">
-                    <li>· A DeFi protocol suite (46 Silex contracts)</li>
-                    <li>· Built on top of the XELIS BlockDAG</li>
-                    <li>· CDP stablecoin, AMM, oracle, governance, chat, mixer</li>
-                  </ul>
-                </div>
-                <div>
-                  <div className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-1">XELIS Vault IS NOT</div>
-                  <ul className="space-y-1 text-muted-foreground">
-                    <li>· A blockchain (that is XELIS)</li>
-                    <li>· A wallet (that is Genesix)</li>
-                    <li>· A token (the tokens are VLT and xUSD)</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-
-          {/* Comparison table */}
-          <Reveal delay={0.4}>
-            <div className="mt-8 rounded-none glass-panel overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[820px]">
-                  <thead>
-                    <tr className="border-b border-border">
-                      <th className="px-4 py-4 text-left text-xs font-mono uppercase tracking-wider text-muted-foreground">Feature</th>
-                      <th className="px-4 py-4 text-left text-xs font-mono uppercase tracking-wider text-vault bg-vault/5">XELIS ecosystem</th>
-                      <th className="px-4 py-4 text-left text-xs font-mono uppercase tracking-wider text-muted-foreground">Aztec</th>
-                      <th className="px-4 py-4 text-left text-xs font-mono uppercase tracking-wider text-muted-foreground">Railgun</th>
-                      <th className="px-4 py-4 text-left text-xs font-mono uppercase tracking-wider text-muted-foreground">Secret Network</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {ROWS.map((row, i) => (
-                      <tr key={row.feature} className={i % 2 === 1 ? 'bg-card/20' : ''}>
-                        <td className="px-4 py-3 text-sm font-medium">{row.feature}</td>
-                        <Cell value={row.xelis} highlight={row.xelisHighlight} />
-                        <Cell value={row.aztec} />
-                        <Cell value={row.railgun} />
-                        <Cell value={row.secret} />
+          {/* Main ecosystem matrix */}
+          <Reveal delay={0.16}>
+            <div
+              tabIndex={0}
+              role="region"
+              aria-labelledby="ecosystem-compare-caption"
+              className="mt-10 border border-border bg-card/60 overflow-x-auto focus-visible:outline-2 focus-visible:outline-vault"
+            >
+              <table className="w-full min-w-[920px] border-separate border-spacing-0 text-left">
+                <caption
+                  id="ecosystem-compare-caption"
+                  className="px-5 py-3.5 text-left font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground border-b border-border bg-ink/80"
+                >
+                  Protocol Architecture Matrix · Core v20 (XELIS 1.26)
+                </caption>
+                <thead>
+                  <tr className="bg-ink">
+                    <th scope="col" className="sticky left-0 z-10 bg-ink px-4 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground border-b border-border">
+                      Feature
+                    </th>
+                    <th scope="col" className="px-4 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-vault bg-vault/8 border-b border-border">
+                      XELIS Vault (v20)
+                    </th>
+                    <th scope="col" className="px-4 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-xusd border-b border-border">
+                      Zano (fUSD)
+                    </th>
+                    <th scope="col" className="px-4 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground border-b border-border">
+                      Aztec
+                    </th>
+                    <th scope="col" className="px-4 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground border-b border-border">
+                      Railgun
+                    </th>
+                    <th scope="col" className="px-4 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground border-b border-border">
+                      Secret Network
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ROWS.map((row, i) => {
+                    const rowBg = i % 2 === 1 ? 'bg-ink/40' : 'bg-card/40'
+                    return (
+                      <tr key={row.feature} className={rowBg}>
+                        <th
+                          scope="row"
+                          className={`sticky left-0 z-10 px-4 py-3.5 text-sm font-medium text-foreground border-b border-border/70 ${
+                            i % 2 === 1 ? 'bg-ink' : 'bg-card'
+                          }`}
+                        >
+                          {row.feature}
+                        </th>
+                        <td
+                          className={`px-4 py-3.5 text-sm border-b border-border/70 bg-vault/5 ${
+                            row.xelisHighlight ? 'text-vault font-medium' : 'text-foreground/90'
+                          }`}
+                        >
+                          {row.xelis}
+                        </td>
+                        <td className="px-4 py-3.5 text-sm text-foreground/85 border-b border-border/70">
+                          {row.zano}
+                        </td>
+                        <td className="px-4 py-3.5 text-sm text-muted-foreground border-b border-border/70">
+                          {row.aztec}
+                        </td>
+                        <td className="px-4 py-3.5 text-sm text-muted-foreground border-b border-border/70">
+                          {row.railgun}
+                        </td>
+                        <td className="px-4 py-3.5 text-sm text-muted-foreground border-b border-border/70">
+                          {row.secret}
+                        </td>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    )
+                  })}
+                </tbody>
+              </table>
             </div>
           </Reveal>
 
-          {/* Caveat / honesty */}
-          <Reveal delay={0.5}>
-            <div className="mt-8 rounded-none border border-border bg-card/30 p-4 flex items-start gap-3">
-              <AlertCircle className="w-4 h-4 text-vault shrink-0 mt-0.5" />
+          {/* Dedicated xUSD vs Zano fUSD deep dive */}
+          <Reveal delay={0.2}>
+            <div
+              tabIndex={0}
+              role="region"
+              aria-labelledby="stablecoin-compare-caption"
+              className="mt-14 border border-border bg-card/60 overflow-x-auto focus-visible:outline-2 focus-visible:outline-vault"
+            >
+              <table className="w-full min-w-[700px] border-separate border-spacing-0 text-left">
+                <caption
+                  id="stablecoin-compare-caption"
+                  className="px-5 py-3.5 text-left font-mono text-[10px] uppercase tracking-[0.2em] text-xusd border-b border-border bg-ink/80"
+                >
+                  Confidential Stablecoin Deep Dive · xUSD vs Zano fUSD
+                </caption>
+                <thead>
+                  <tr className="bg-ink">
+                    <th scope="col" className="sticky left-0 z-10 bg-ink px-4 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground border-b border-border">
+                      Dimension
+                    </th>
+                    <th scope="col" className="px-4 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-vault bg-vault/8 border-b border-border">
+                      XelisVault xUSD (Core v20)
+                    </th>
+                    <th scope="col" className="px-4 py-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground border-b border-border">
+                      Zano fUSD (Freedom Dollar)
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {STABLE_ROWS.map((row, i) => (
+                    <tr key={row.dim} className={i % 2 === 1 ? 'bg-ink/40' : 'bg-card/40'}>
+                      <th
+                        scope="row"
+                        className={`sticky left-0 z-10 px-4 py-3.5 text-sm font-medium text-foreground border-b border-border/70 ${
+                          i % 2 === 1 ? 'bg-ink' : 'bg-card'
+                        }`}
+                      >
+                        {row.dim}
+                      </th>
+                      <td className="px-4 py-3.5 text-sm text-foreground/95 bg-vault/5 border-b border-border/70">
+                        {row.xusd}
+                      </td>
+                      <td className="px-4 py-3.5 text-sm text-muted-foreground border-b border-border/70">
+                        {row.fusd}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Reveal>
+
+          <Reveal delay={0.24}>
+            <div className="mt-8 border border-border bg-ink/60 p-5 flex items-start gap-3">
+              <AlertCircle className="w-4 h-4 text-vault shrink-0 mt-0.5" aria-hidden="true" />
               <div className="text-xs text-muted-foreground leading-relaxed">
-                <strong className="text-foreground">A note on fairness.</strong> Aztec, Railgun, and
-                Secret Network are all genuinely good projects pushing privacy forward. They each
-                chose different tradeoffs, Aztec on Ethereum L2, Railgun as a privacy overlay, Secret
-                on a Tendermint chain with SGX. XELIS chose to build a layer-1 with native homomorphic
-                encryption, which lets XELIS Vault offer default-private smart contracts without SGX
-                trust assumptions or L2 sequencer risk. The right tool depends on your threat model.
-                We encourage you to read each project&apos;s documentation before deciding.
+                <strong className="text-foreground">A note on fairness.</strong> Zano, Aztec,
+                Railgun, and Secret Network each pioneered important privacy tradeoffs. Freedom
+                Dollar (fUSD) proved strong demand for frictionless 1-click confidential dollars —
+                a UX insight XelisVault adopted directly via LaunchDEX v2 and PegStabilityModule
+                v1.0. XelisVault pairs that simple user track with fully on-chain CDP liquidations
+                and transparent proof of solvency rather than off-chain pooled bots. Zano fUSD
+                coverage figure (5.40M circulating vs $3.42M ZANO reserve = 0.63x) reflects the
+                official Freedom Dollar dashboard snapshot from December 17, 2026.
               </div>
             </div>
           </Reveal>
 
-          {/* Deep dive CTA */}
-          <Reveal delay={0.6}>
-            <div className="mt-12 rounded-none glass-panel p-8 text-center">
-              <h2 className="font-display text-2xl font-semibold">Want the technical deep dive?</h2>
-              <p className="mt-3 text-sm text-muted-foreground max-w-xl mx-auto">
-                The XELIS Vault whitepaper covers the cryptographic primitives, the threat model, and
-                the comparative analysis against each of the projects above.
-              </p>
-              <a
-                href="https://github.com/XelisVault/xelis-vault/blob/main/legacy/docs/WHITEPAPER.md"
-                target="_blank"
-                rel="noreferrer"
-                className="mt-6 inline-flex h-11 items-center gap-2 rounded-none bg-vault px-6 text-sm font-semibold text-white hover:bg-vault/85 transition-all hover:"
-              >
-                <FileText className="w-4 h-4" />
-                Read the whitepaper
-              </a>
+          <Reveal delay={0.28}>
+            <div className="mt-12 border border-border bg-card/70 p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-foreground">
+                  Inspect live solvency math yourself
+                </h2>
+                <p className="mt-2 text-sm text-muted-foreground max-w-xl">
+                  Stress-test drawdowns up to −85% and read live XELIS mainnet PrivacyMixer V6.2.1
+                  storage directly on our Proof of Solvency dashboard.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 shrink-0">
+                <a
+                  href="/solvency"
+                  className="btn-maison-primary inline-flex h-11 items-center gap-2 rounded-[2px] px-5 text-xs font-mono uppercase tracking-[0.14em]"
+                >
+                  Open /solvency <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://github.com/XelisVault/xelis-vault/blob/main/docs/PSM.md"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-maison-ink inline-flex h-11 items-center gap-2 px-5 text-xs font-mono uppercase tracking-[0.14em]"
+                >
+                  <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                  Read PSM Spec
+                </a>
+              </div>
             </div>
           </Reveal>
         </div>

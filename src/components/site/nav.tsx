@@ -9,6 +9,7 @@ import { SoundToggle } from '@/components/site/launch-audio'
 
 const MOBILE_LINKS = [
   { label: 'PrivacyMixer V6.2.1', href: '/mixer', badge: 'Live' },
+  { label: 'Proof of Solvency', href: '/solvency', badge: 'Verify' },
   { label: 'Daily 1 XEL Giveaway', href: '/mixer/giveaway', badge: 'Daily' },
   { label: 'The Observatory Explorer', href: '/explorer' },
   { label: 'Launchpad & DEX', href: '/launch' },
@@ -24,23 +25,23 @@ const MOBILE_LINKS = [
 const PROTOCOL_MENU = [
   { label: 'Why Native Privacy', href: '/#vision', desc: 'Twisted ElGamal vs. transparent ledgers' },
   { label: 'Core v20 Architecture', href: '/#protocol', desc: 'Six pillars engineered for XELIS 1.26' },
-  { label: 'xUSD Stablecoin', href: '/#xusd', desc: '200% MCR, Stability Pool & redemptions' },
+  { label: 'xUSD Stablecoin', href: '/#xusd', desc: 'Dual-track: 1-click swap/PSM & CDP' },
+  { label: 'Proof of Solvency', href: '/solvency', desc: 'Live mainnet & xUSD reserve verifier' },
   { label: 'VLT & FeeRouter v1.1', href: '/#vlt', desc: '10M fixed supply · 45/25/15/15 real yield' },
   { label: 'StakedOracle v3.1', href: '/#oracle', desc: 'Commit-reveal SHA-256 median consensus' },
   { label: 'VaultChat v2.1', href: '/#vaultchat', desc: 'X25519 E2E encrypted dead-drop messaging' },
   { label: 'Contract Registry', href: '/#contracts', desc: 'Mainnet & Core v20 Silex source code' },
-  { label: 'Roadmap 2026–2027', href: '/#roadmap', desc: 'Audit track & June–July 2027 launch' },
 ]
 
 const RESOURCES = [
   { label: 'Documentation', href: '/docs', desc: 'Protocol guides, specs & references' },
+  { label: 'Proof of Solvency', href: '/solvency', desc: 'Live balance & stress-test verifier' },
+  { label: 'Dual xUSD Simulator', href: '/vault-simulator', desc: '1-click swap/PSM & CDP simulator' },
   { label: 'Security & Audits', href: '/security', desc: 'Threat model, hardening & bounties' },
-  { label: 'Vault Simulator', href: '/vault-simulator', desc: 'Simulate collateral ratio & stress' },
   { label: 'Developers', href: '/developers', desc: 'XSWD wallet protocol & Silex examples' },
   { label: 'Learn Cryptography', href: '/learn', desc: 'Ristretto255, ElGamal & BlockDAG' },
-  { label: 'Compare Protocols', href: '/compare', desc: 'vs Aztec, Railgun & Secret Network' },
+  { label: 'Compare Protocols', href: '/compare', desc: 'vs Zano fUSD, Aztec, Railgun & Secret' },
   { label: 'Mainnet HQ · 2027', href: '/mainnet', desc: 'Upcoming full-suite release overview' },
-  { label: 'Community & About', href: '/community', desc: 'Discord, contributors & principles' },
 ]
 
 const UTILITY_LINKS = [

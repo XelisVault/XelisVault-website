@@ -1,27 +1,28 @@
 'use client'
 
+import { ArrowUpRight } from 'lucide-react'
 import { Reveal, SectionLabel } from '@/components/site/reveal'
 
 const PEG_DEFENSES = [
   {
     n: '01',
-    title: 'Overcollateralized VaultEngine v5.1',
-    desc: 'Every xUSD is minted against native XEL collateral at a 200% Minimum Collateral Ratio (150% liquidation threshold, 220% system Recovery Mode). Because every dollar is over-backed on-chain, the system stays solvent even through steep drawdowns.',
+    title: 'Overcollateralized VaultEngine v5.2',
+    desc: 'Every CDP-minted xUSD is backed by native XEL at a 200% Minimum Collateral Ratio (150% LCR liquidation threshold, 220% Recovery Mode), with Global Settlement strictly isolated from PSM supply.',
   },
   {
     n: '02',
-    title: 'Stability Pool Instant Absorption',
-    desc: 'xUSD holders stake into the Stability Pool to absorb undercollateralized debt atomically on liquidation — burning bad debt immediately and receiving discounted XEL collateral plus 25% of protocol fees.',
+    title: 'Capped PegStabilityModule v1.0',
+    desc: 'Governance-whitelisted decentralized reserves (e.g. bridged DAI / LUSD) enable 1:1 peg arbitrage under strict dual debt ceilings (per-asset + VaultEngine cap) with ungated 1:1 exits even if paused.',
   },
   {
     n: '03',
-    title: 'BTreeStore $1 Redemptions',
-    desc: 'If xUSD trades below $1, anyone can redeem 1 xUSD directly against the lowest-CR vaults via XELIS 1.26 BTreeStore ordering for $1 worth of XEL at oracle price — creating a hard mathematical arbitrage floor.',
+    title: 'Stability Pool & BTreeStore $1 Floor',
+    desc: 'Stability Pool depositors absorb undercollateralized debt atomically for discounted XEL + 25% real yield, while anyone can redeem xUSD for $1 of XEL via XELIS 1.26 BTreeStore ordering.',
   },
   {
     n: '04',
-    title: 'Autonomous V7 Circuit Breaker',
-    desc: 'When StakedOracle v3.1 detects extreme volatility or stale feeds, VaultEngine reads is_paused() cross-contract on-chain to halt unsafe borrowing while keeping repayments and solvency defenses open.',
+    title: 'PrivacyMixerAsset xUSD Pools & V7 CB',
+    desc: 'Optional fixed-denomination xUSD privacy pools (10 / 100 / 1,000 / 10,000 xUSD) use Ristretto255 DLEQ LSAG rings with asset-bound Merlin v3 transcripts, protected by StakedOracle v3.1 circuit breakers.',
   },
 ]
 
@@ -55,7 +56,7 @@ export function Xusd() {
                     xUSD
                   </h2>
                   <div className="mt-1.5 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">
-                    USD-Pegged · Encrypted Transfers · XEL-Backed
+                    USD-Pegged · Encrypted Transfers · Dual-Track Backing
                   </div>
                 </div>
               </div>
@@ -68,6 +69,53 @@ export function Xusd() {
                 balances remain private by default — while four interlocking Core v20 defenses
                 hold the $1.00 equilibrium even under severe market stress.
               </p>
+            </Reveal>
+
+            {/* Dual-track xUSD access */}
+            <Reveal delay={0.14}>
+              <div className="mt-8 grid sm:grid-cols-2 gap-4">
+                <div className="border border-xusd/40 bg-xusd/5 p-5 flex flex-col justify-between">
+                  <div>
+                    <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-xusd">
+                      Track 01 · Everyday Users
+                    </div>
+                    <h3 className="mt-2 font-display text-lg font-semibold text-foreground">
+                      1-Click Swap &amp; PSM
+                    </h3>
+                    <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+                      Buy or exit xUSD in one transaction via LaunchDEX v2 (XEL ↔ xUSD) or the
+                      1:1 PegStabilityModule. Zero LTV tracking, zero liquidation risk.
+                    </p>
+                  </div>
+                  <a
+                    href="/vault-simulator?tab=swap"
+                    className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-xusd hover:underline underline-offset-4"
+                  >
+                    Simulate 1-Click Swap <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+
+                <div className="border border-vault/40 bg-vault/5 p-5 flex flex-col justify-between">
+                  <div>
+                    <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-vault">
+                      Track 02 · XEL Holders &amp; Borrowers
+                    </div>
+                    <h3 className="mt-2 font-display text-lg font-semibold text-foreground">
+                      VaultEngine v5.2 CDP
+                    </h3>
+                    <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+                      Lock native XEL at ≥ 200% CR to mint xUSD without selling spot exposure,
+                      or deposit into the Stability Pool for liquidation XEL + real yield.
+                    </p>
+                  </div>
+                  <a
+                    href="/vault-simulator?tab=cdp"
+                    className="mt-4 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-vault hover:underline underline-offset-4"
+                  >
+                    Simulate CDP Vault <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
             </Reveal>
 
             <div className="mt-10 divide-y divide-border border-t border-border">
@@ -84,6 +132,21 @@ export function Xusd() {
                   </div>
                 </Reveal>
               ))}
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href="/solvency"
+                className="btn-maison-primary inline-flex h-10 items-center gap-2 rounded-[2px] px-5 text-xs font-mono uppercase tracking-[0.14em]"
+              >
+                Live Proof of Solvency <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href="/compare"
+                className="btn-maison-ink inline-flex h-10 items-center gap-2 px-5 text-xs font-mono uppercase tracking-[0.14em]"
+              >
+                Compare vs Zano fUSD <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
             </div>
           </div>
 
@@ -126,10 +189,10 @@ export function Xusd() {
         <Reveal delay={0.14}>
           <div className="mt-16 grid grid-cols-2 md:grid-cols-4 border-y border-border divide-y md:divide-y-0 md:divide-x divide-border">
             {[
-              { value: '$1.00', label: 'Target Equilibrium', sub: 'Redeemable via BTreeStore', color: 'text-xusd' },
+              { value: '$1.00', label: 'Target Equilibrium', sub: 'BTreeStore + Capped PSM', color: 'text-xusd' },
               { value: '200%', label: 'Min Collateral Ratio', sub: '150% LCR · 220% Recovery', color: 'text-vault' },
-              { value: '25%', label: 'FeeRouter Share', sub: 'Real yield to Stability Pool', color: 'text-vlt' },
-              { value: 'V7', label: 'Circuit Breaker', sub: 'Autonomous oracle pause', color: 'text-foreground' },
+              { value: '10–10k', label: 'xUSD Privacy Pools', sub: 'Ristretto255 DLEQ LSAG', color: 'text-vlt' },
+              { value: '100%', label: 'On-Chain Solvency', sub: 'Verify live at /solvency', color: 'text-foreground' },
             ].map((s) => (
               <div key={s.label} className="py-6 px-5">
                 <div className={`font-display text-3xl font-semibold tabular-nums ${s.color}`}>

@@ -40,17 +40,33 @@ const CONTRACTS: ContractItem[] = [
   },
   {
     name: 'VaultEngine',
-    version: 'v5.1 · Core v20',
+    version: 'v5.2 · Core v20',
     status: 'core-v20',
-    file: 'contracts/core/VaultEngine.slx',
-    desc: 'Overcollateralized XEL → xUSD CDP engine with 200% MCR, 150% LCR, 220% Recovery Mode, Stability Pool liquidations, BTreeStore $1 redemptions, and autonomous V7 circuit-breaker checks.',
-    highlights: 'XELIS 1.26 · xelis-vm v2.0.0 · 192 tests',
+    file: 'contracts/vault/VaultEngine.slx',
+    desc: 'Overcollateralized XEL → xUSD CDP engine with 200% MCR, 150% LCR, 220% Recovery Mode, Stability Pool liquidations, BTreeStore $1 redemptions, PSM hooks, and Global Settlement isolation.',
+    highlights: 'XELIS 1.26 · xelis-vm v2.0.0 · PSM isolated',
+  },
+  {
+    name: 'PegStabilityModule',
+    version: 'v1.0 · Core v20',
+    status: 'core-v20',
+    file: 'contracts/psm/PegStabilityModule.slx',
+    desc: '1:1 xUSD Peg Stability Module backed by governance-whitelisted decentralized reserve assets under strict dual debt ceilings, routing 0.10% fees to FeeRouter with ungated exits.',
+    highlights: '1:1 reserve · dual caps · ungated exit',
+  },
+  {
+    name: 'PrivacyMixerAsset',
+    version: 'v1.0 · Core v20',
+    status: 'core-v20',
+    file: 'contracts/mixer/PrivacyMixerAsset.slx',
+    desc: 'Self-contained fixed-denomination privacy pools for xUSD (10 / 100 / 1,000 / 10,000 xUSD) using Ristretto255 DLEQ LSAG rings and asset-bound Merlin v3 transcripts.',
+    highlights: '0 cross-calls · asset-bound transcripts',
   },
   {
     name: 'StakedOracle',
     version: 'v3.1 · Core v20',
     status: 'core-v20',
-    file: 'contracts/core/StakedOracle.slx',
+    file: 'contracts/oracle/StakedOracle.slx',
     desc: 'Permissionless stake-secured price consensus using native XELIS 1.26 Hash::sha256 commit-reveal rounds, trimmed median aggregation, slashing, and on-chain pause flags.',
     highlights: 'Zero API multisig · SHA-256 commit-reveal',
   },
@@ -58,7 +74,7 @@ const CONTRACTS: ContractItem[] = [
     name: 'VLTAsset',
     version: 'v1.1 · Core v20',
     status: 'core-v20',
-    file: 'contracts/core/VLTAsset.slx',
+    file: 'contracts/token/VLTAsset.slx',
     desc: 'Native 10,000,000 hard-capped VLT governance and real-yield token contract with deterministic emission controls and burn sinks.',
     highlights: '10M fixed cap · deflationary burn',
   },
@@ -66,7 +82,7 @@ const CONTRACTS: ContractItem[] = [
     name: 'FeeRouter',
     version: 'v1.1 · Core v20',
     status: 'core-v20',
-    file: 'contracts/core/FeeRouter.slx',
+    file: 'contracts/revenue/FeeRouter.slx',
     desc: 'Deterministic protocol fee routing across all Core v20 contracts: 45% VLT stakers, 25% Stability Pool, 15% Treasury, and 15% permanent buyback-and-burn.',
     highlights: '45 / 25 / 15 / 15 real-yield split',
   },
@@ -74,7 +90,7 @@ const CONTRACTS: ContractItem[] = [
     name: 'Governance',
     version: 'v3.1 · Core v20',
     status: 'core-v20',
-    file: 'contracts/core/Governance.slx',
+    file: 'contracts/governance/Governance.slx',
     desc: 'Vote-escrowed ve-VLT governance with 48h timelock execution, Guardian emergency pause, and irreversible lock_governance() handover to autonomous DAO control.',
     highlights: '48h timelock · irreversible DAO lock',
   },
@@ -82,7 +98,7 @@ const CONTRACTS: ContractItem[] = [
     name: 'VaultChat',
     version: 'v2.1 · Core v20',
     status: 'core-v20',
-    file: 'contracts/core/VaultChat.slx',
+    file: 'contracts/chat/VaultChat.slx',
     desc: 'End-to-end encrypted wallet-to-wallet messaging and sealed dead-drop registry using X25519 key exchange and ChaCha20-Poly1305 authenticated ciphertexts.',
     highlights: 'X25519 · ChaCha20-Poly1305 · Merkle anchored',
   },
@@ -98,13 +114,13 @@ const STATUS_META = {
     cls: 'border-vlt/45 bg-vlt/12 text-vlt',
   },
   'core-v20': {
-    label: 'Core v20 · XELIS 1.26',
+    label: 'Core v20 · 1.26',
     cls: 'border-xusd/35 bg-xusd/10 text-xusd',
   },
 }
 
 const FILTERS = [
-  { id: 'all', label: 'All (9)' },
+  { id: 'all', label: 'All (11)' },
   { id: 'mainnet', label: 'Mainnet Live' },
   { id: 'hardening', label: 'Hardening Track' },
   { id: 'core-v20', label: 'Core v20 · 1.26' },
@@ -214,9 +230,9 @@ export function Contracts() {
                 className="group border border-border bg-card/75 hover:border-vault/55 p-6 flex flex-col justify-between transition-colors"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-mono text-base font-semibold text-foreground group-hover:text-vault transition-colors">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="font-mono text-[15px] font-semibold text-foreground group-hover:text-vault transition-colors break-words">
                         {c.name}.slx
                       </h3>
                       <div className="font-mono text-[11px] text-muted-foreground mt-0.5">

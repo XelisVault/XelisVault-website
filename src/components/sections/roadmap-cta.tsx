@@ -39,8 +39,8 @@ const MILESTONES = [
     items: [
       'LaunchDEX v2 & VaultLaunch security overhaul: hardened LP share accounting, invariant proofs & fuzz suite',
       'Full Core v20 upgrade compiled & verified for XELIS 1.26 (xelis-vm v2.0.0 / BlockVersion::V7)',
-      'Public testnet deployment of VaultEngine v5.1, StakedOracle v3.1 (SHA-256 commit-reveal), VLTAsset v1.1 & FeeRouter v1.1',
-      'End-to-end verification of Stability Pool absorption, BTreeStore $1 redemptions & VaultChat v2.1',
+      'Public testnet deployment of VaultEngine v5.2, PegStabilityModule v1.0 (1:1 capped corridor) & PrivacyMixerAsset xUSD pools',
+      'End-to-end verification of Stability Pool absorption, BTreeStore $1 redemptions, StakedOracle v3.1 & VaultChat v2.1',
     ],
   },
   {
@@ -260,6 +260,7 @@ export function Footer() {
       title: 'Protocol',
       links: [
         { label: 'PrivacyMixer V6.2.1', href: '/mixer' },
+        { label: 'Proof of Solvency', href: '/solvency' },
         { label: 'Daily 1 XEL Giveaway', href: '/mixer/giveaway' },
         { label: 'Launchpad & DEX v2', href: '/launch' },
         { label: 'xUSD Stablecoin', href: '/#xusd' },
