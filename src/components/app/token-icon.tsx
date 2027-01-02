@@ -15,7 +15,7 @@ const SIZE_MAP = {
 
 const ICON_PATHS: Record<string, string> = {
   XEL: '/images/xel-icon.png',
-  xUSD: '/images/xusd-icon.png',
+  xUSD: '/images/xusd-mark.png',
   VLT: '/images/vault-icon.png',
 }
 
@@ -37,11 +37,11 @@ export function TokenIcon({ symbol, size = 'sm', className = '' }: TokenIconProp
   const textColor = TEXT_FALLBACK[symbol]
 
   return (
-    <span className={`relative inline-flex items-center justify-center shrink-0 ${sizeClass} ${className}`}>
+    <span className={`relative inline-flex items-center justify-center shrink-0 aspect-square ${sizeClass} ${className}`}>
       <img
         src={ICON_PATHS[symbol]}
         alt={symbol}
-        className={`w-full h-full rounded-full object-cover ring-1 ${ringColor}`}
+        className={`w-full h-full rounded-full object-contain bg-[#040509] ring-1 ${ringColor}`}
         loading="lazy"
       />
     </span>

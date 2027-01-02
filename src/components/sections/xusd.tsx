@@ -42,13 +42,13 @@ export function Xusd() {
 
             <Reveal delay={0.06}>
               <div className="mt-6 flex items-center gap-4">
-                <div className="w-16 h-16 rounded-[4px] overflow-hidden ring-1 ring-xusd/45 bg-black shrink-0">
+                <div className="w-16 h-16 rounded-[4px] overflow-hidden ring-1 ring-xusd/45 bg-[#040509] shrink-0">
                   <img
-                    src="/images/xusd-logo.jpg"
+                    src="/images/xusd-mark.png"
                     alt="Official xUSD confidential stablecoin logo"
                     width={64}
                     height={64}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
                   />
                 </div>
                 <div>
@@ -173,11 +173,11 @@ export function Xusd() {
                     </div>
                   </div>
                   <img
-                    src="/images/xusd-icon-lg.png"
+                    src="/images/xusd-mark.png"
                     alt="xUSD mark"
                     width={32}
                     height={32}
-                    className="w-8 h-8 rounded-[2px] ring-1 ring-xusd/35 shrink-0 bg-black"
+                    className="w-8 h-8 rounded-[2px] ring-1 ring-xusd/35 shrink-0 bg-[#040509] object-contain"
                   />
                 </div>
               </div>

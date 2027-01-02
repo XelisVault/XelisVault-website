@@ -431,7 +431,7 @@ function SceneXUSD() {
         transition={{ type: 'spring', delay: 0.2 }}
         className="relative w-20 h-20 mx-auto rounded-none overflow-hidden ring-2 ring-xusd/40 mb-6"
       >
-        <img src="/images/xusd-logo.jpg" alt="xUSD" className="w-full h-full object-cover" />
+        <img src="/images/xusd-mark.png" alt="xUSD" className="w-full h-full object-contain bg-[#040509]" />
       </motion.div>
 
       <motion.div

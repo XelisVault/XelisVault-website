@@ -1081,11 +1081,11 @@ export function XelOutlookPage() {
                   className="w-9 h-9 rounded-[3px] ring-1 ring-foreground/25 bg-black"
                 />
                 <img
-                  src="/images/xusd-logo.jpg"
+                  src="/images/xusd-mark.png"
                   alt="Official xUSD logo"
                   width={36}
                   height={36}
-                  className="w-9 h-9 rounded-[3px] ring-1 ring-xusd/35 bg-black"
+                  className="w-9 h-9 rounded-[3px] ring-1 ring-xusd/35 bg-[#040509] object-contain"
                 />
               </div>
               <h1 className="mt-4 font-display text-4xl sm:text-5xl md:text-6xl font-medium tracking-[-0.025em] leading-[1.03] text-foreground">
