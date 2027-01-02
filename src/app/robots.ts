@@ -11,8 +11,8 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        // stateless checkout: one URL per shared invoice, no canonical content
-        disallow: ['/nerva/pay'],
+        // stateless checkout & unlisted founder preview — never indexed
+        disallow: ['/nerva/pay', '/meridian-preview'],
       },
     ],
     sitemap: 'https://xelisvault.xyz/sitemap.xml',
