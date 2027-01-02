@@ -1345,61 +1345,71 @@ export function GovernancePage() {
               </table>
             </div>
 
-            {/* Founder 10-Year Lock + 6-Address MultiSig + XVLTConverter Callout */}
-            <div className="grid md:grid-cols-3 gap-5">
-              <div className="border border-vlt/40 bg-vlt/8 p-6">
+            {/* Founder 10-Year Lock + Native MultiSig Reserves + XVLTConverter Callout */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="border border-vlt/40 bg-vlt/8 p-5">
                 <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-vlt">
                   <Lock className="w-4 h-4" aria-hidden="true" />
                   Founder Alignment Proof
                 </div>
-                <h3 className="mt-2.5 font-display text-xl font-semibold text-foreground">
+                <h3 className="mt-2.5 font-display text-lg font-semibold text-foreground">
                   1,500,000 VLT · 10-Year Lock
                 </h3>
                 <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
-                  100% of the founder allocation locks directly inside{' '}
-                  <code className="font-mono text-foreground">Governance v3.2.0</code> for{' '}
-                  <strong className="text-foreground">63,072,000 topos (10 years)</strong>. Verified on XELIS 1.26
-                  testnet (<code className="font-mono text-vlt">ul = 63,078,750</code>, capped at{' '}
-                  <strong className="text-foreground">3,000,000 VP</strong> = 2.0×) earning real XEL + xUSD yield
-                  without ever touching principal.
+                  100% locked inside <code className="font-mono text-foreground">Governance v3.2.0</code> for{' '}
+                  <strong className="text-foreground">63,072,000 topos (10 years)</strong>, capped at{' '}
+                  <strong className="text-foreground">3,000,000 VP (2.0×)</strong>, earning real XEL + xUSD yield
+                  without touching principal.
                 </p>
               </div>
 
-              <div className="border border-vault/40 bg-vault/8 p-6">
+              <div className="border border-vault/40 bg-vault/8 p-5">
                 <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-vault">
                   <KeyRound className="w-4 h-4" aria-hidden="true" />
-                  Native XELIS MultiSig
+                  6-Address Native MultiSig
                 </div>
-                <h3 className="mt-2.5 font-display text-xl font-semibold text-foreground">
+                <h3 className="mt-2.5 font-display text-lg font-semibold text-foreground">
                   800,000 VLT Community Airdrop
                 </h3>
                 <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
                   Held exclusively inside a <strong className="text-foreground">6-address native XELIS MultiSig</strong>{' '}
-                  wallet for community distributions across PrivacyMixer users, testnet contributors, VaultChat early
-                  adopters, and mainnet expansion milestones.
+                  wallet for PrivacyMixer users, testnet contributors, and mainnet expansion drops.
                 </p>
               </div>
 
-              <div className="border border-xusd/40 bg-xusd/8 p-6 flex flex-col justify-between">
+              <div className="border border-border bg-card/75 p-5">
+                <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-foreground">
+                  <KeyRound className="w-4 h-4 text-xusd" aria-hidden="true" />
+                  Pre-Launch Native MultiSig
+                </div>
+                <h3 className="mt-2.5 font-display text-lg font-semibold text-foreground">
+                  800,000 VLT VaultChat Reserve
+                </h3>
+                <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
+                  Safeguarded in a dedicated <strong className="text-foreground">native XELIS MultiSig wallet</strong>{' '}
+                  until VaultChat v2.1 launches — funding E2E chat relayers, mobile apps, and strategic integrations.
+                </p>
+              </div>
+
+              <div className="border border-xusd/40 bg-xusd/8 p-5 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-xusd">
                     <Scale className="w-4 h-4" aria-hidden="true" />
                     Legacy XVLT Holders
                   </div>
-                  <h3 className="mt-2.5 font-display text-xl font-semibold text-foreground">
+                  <h3 className="mt-2.5 font-display text-lg font-semibold text-foreground">
                     180,000 VLT Converter Pool
                   </h3>
                   <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
-                    Dedicated 1.8% fixed pool inside immutable{' '}
-                    <code className="font-mono text-foreground">XVLTConverter v1.0.0</code> for a 2-week burn-to-claim
-                    pro-rata migration.
+                    Immutable <code className="font-mono text-foreground">XVLTConverter v1.0.0</code> 2-week
+                    burn-to-claim pro-rata migration pool (100:1 max cap).
                   </p>
                 </div>
                 <a
                   href="/convert"
                   className="mt-4 inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.14em] text-xusd hover:underline"
                 >
-                  Open XVLT → VLT Converter <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  Open Converter <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
               </div>
             </div>

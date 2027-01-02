@@ -53,6 +53,7 @@ export const CORE_V20_CONSTANTS = {
   converterPoolVlt: 180_000,
   airdropMultisigVlt: 800_000,
   airdropMultisigSigners: 6,
+  vaultchatMultisigVlt: 800_000,
   founderLockVlt: 1_500_000,
 
   // VaultEngine v5.3.0 & PSM v1.1.0 ratios
@@ -80,8 +81,8 @@ export const GENESIS_ALLOCATION: GenesisTranche[] = [
   {
     id: 'ecosystem',
     label: 'Community & Ecosystem',
-    amountVlt: 3_000_000,
-    pct: 30.0,
+    amountVlt: 2_700_000,
+    pct: 27.0,
     custody: 'Governance Timelock',
     lockNote: 'Liquidity mining, Stability Pool incentives, grants & integrations',
     color: 'var(--vault)',
@@ -123,6 +124,15 @@ export const GENESIS_ALLOCATION: GenesisTranche[] = [
     color: 'oklch(0.78 0.08 135)',
   },
   {
+    id: 'vaultchat',
+    label: 'VaultChat & Strategic Reserve',
+    amountVlt: 800_000,
+    pct: 8.0,
+    custody: 'Native MultiSig Wallet (Pre-Launch)',
+    lockNote: 'Held in a dedicated native XELIS MultiSig until VaultChat v2.1 launches — E2E chat relayers, mobile & future modules',
+    color: 'oklch(0.64 0.04 220)',
+  },
+  {
     id: 'oracles',
     label: 'Oracles & Security Bounties',
     amountVlt: 520_000,
@@ -130,15 +140,6 @@ export const GENESIS_ALLOCATION: GenesisTranche[] = [
     custody: 'Governance / Bug Bounty Escrow',
     lockNote: 'StakedOracle v3.2 reporter bootstrap rewards & white-hat vulnerability payouts',
     color: 'oklch(0.72 0.03 230)',
-  },
-  {
-    id: 'strategic',
-    label: 'Strategic & VaultChat Reserve',
-    amountVlt: 500_000,
-    pct: 5.0,
-    custody: 'Governance Timelock',
-    lockNote: 'VaultChat v2.1, mobile relays, cross-ecosystem bridges & future modules',
-    color: 'oklch(0.62 0.02 235)',
   },
   {
     id: 'xvlt-converter',

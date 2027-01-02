@@ -34,7 +34,7 @@ const FEE_SPLIT = [
 const VLT_PILLARS = [
   {
     title: 'VLTAsset v1.2 · 10M Hard Cap',
-    desc: '10,000,000 VLT hard maximum supply enforced at the XELIS native asset layer (MaxSupplyMode::Fixed). Includes 1.5M founder 10y veVLT lock, 800k 6-address native MultiSig airdrop, and 180k XVLTConverter pool.',
+    desc: '10,000,000 VLT hard maximum supply enforced at the XELIS native asset layer (MaxSupplyMode::Fixed). Includes 1.5M founder 10y veVLT lock, 800k 6-address MultiSig airdrop, 800k MultiSig VaultChat reserve, and 180k XVLTConverter pool.',
   },
   {
     title: 'FeeRouter v1.2 · Autonomous Yield',
@@ -141,7 +141,7 @@ export function Vlt() {
                   10,000,000 VLT Genesis Allocation
                 </h3>
                 <p className="text-xs font-mono text-muted-foreground mt-1">
-                  Native fixed-cap issuance · 1.5M Founder 10y lock · 800k 6-address MultiSig airdrop · 180k XVLT converter
+                  Native fixed-cap issuance · 1.5M Founder 10y lock · 800k MultiSig airdrop · 800k MultiSig VaultChat reserve · 180k XVLT converter
                 </p>
               </div>
               <a
@@ -155,7 +155,7 @@ export function Vlt() {
             <div
               className="flex h-9 w-full overflow-hidden border border-border"
               role="img"
-              aria-label="10 million VLT genesis allocation: 30% Ecosystem, 20% DAO Treasury, 15% DEX Seed, 15% Founder 10y Lock, 8% MultiSig Airdrop, 5.2% Oracles, 5% Strategic, 1.8% XVLT Converter"
+              aria-label="10 million VLT genesis allocation: 27% Ecosystem, 20% DAO Treasury, 15% DEX Seed, 15% Founder 10y Lock, 8% MultiSig Airdrop, 8% MultiSig VaultChat Reserve, 5.2% Oracles, 1.8% XVLT Converter"
             >
               {GENESIS_ALLOCATION.map((seg) => (
                 <div

@@ -29,7 +29,7 @@ const PRINCIPLES = [
     icon: Ban,
     title: 'No VC funding, no presale',
     description:
-      'XELIS Vault has no venture investors and no pre-sale to selected friends. The founding team holds 10% total (5% vesting = 500,000 VLT over 4y with 1y cliff, plus 5% ongoing = 500,000 VLT over 10y from FeeDistributor), transparently disclosed on-chain at deployment. The remaining 90% is distributed through oracle rewards (55%), chat relayer rewards (10%), DEX liquidity (10%), treasury (5%), community airdrops (7%), protocol reserve (2%), and bug bounty (1%).',
+      'XELIS Vault has no venture investors and no private pre-sale. The hard-capped 10,000,000 VLT supply is allocated transparently on-chain: 27% Community & Ecosystem (2.7M), 20% DAO Treasury & Surplus Buffer (2.0M), 15% permanent VLT/XEL DEX liquidity (1.5M), 15% Founder locked 10 years inside Governance v3.2 (1.5M, boost capped at 2.0x), 8% Community Airdrop in a 6-address native MultiSig (800k), 8% VaultChat & Strategic Reserve held in a dedicated native MultiSig until launch (800k), 5.2% Oracles & Bug Bounty (520k), and 1.8% immutable XVLT→VLT Converter (180k).',
   },
 ]
 
