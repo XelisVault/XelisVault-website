@@ -1,46 +1,48 @@
 'use client'
 
+import { ArrowUpRight } from 'lucide-react'
 import { Reveal, RevealStagger, RevealItem, SectionLabel } from '@/components/site/reveal'
+import { GENESIS_ALLOCATION } from '@/lib/xelis/core-v20'
 
 const FEE_SPLIT = [
   {
-    label: 'VLT Stakers (ve-VLT)',
+    label: 'VLT Stakers (veVLT)',
     pct: 45,
-    note: 'Real yield in XEL & xUSD paid pro-rata to lockers',
+    note: 'Real yield in XEL & xUSD streamed pro-rata to lockers via Governance v3.2',
     color: 'var(--vault)',
   },
   {
-    label: 'Stability Pool Depositors',
+    label: 'Stability Pool & Buffer',
     pct: 25,
-    note: 'Boosts liquidation absorption depth for xUSD peg defense',
+    note: 'Boosts liquidation absorption depth & surplus protection for xUSD peg defense',
     color: 'var(--xusd)',
   },
   {
-    label: 'Protocol Treasury',
+    label: 'StakedOracle Reporters',
     pct: 15,
-    note: 'Audits, grants & ecosystem growth controlled by Governance v3.1',
+    note: 'Sustains permissionless SHA-256 commit-reveal price feeds on XELIS 1.26',
     color: 'var(--vlt)',
   },
   {
-    label: 'Buyback & Permanent Burn',
+    label: 'DAO Treasury & Burn',
     pct: 15,
-    note: 'Continuous supply contraction against the 10M hard cap',
+    note: 'Audits, ecosystem growth & permanent buyback-and-burn under 48h timelock',
     color: 'oklch(0.65 0.015 235)',
   },
 ]
 
 const VLT_PILLARS = [
   {
-    title: 'VLTAsset v1.1 · Hard Cap',
-    desc: '10,000,000 VLT hard maximum supply enforced directly at the XELIS native asset layer. No inflationary minting loopholes once initial distribution and emission schedules conclude.',
+    title: 'VLTAsset v1.2 · 10M Hard Cap',
+    desc: '10,000,000 VLT hard maximum supply enforced at the XELIS native asset layer (MaxSupplyMode::Fixed). Includes 1.5M founder 10y veVLT lock, 800k 6-address native MultiSig airdrop, and 180k XVLTConverter pool.',
   },
   {
-    title: 'FeeRouter v1.1 · Real Yield',
-    desc: 'Every borrowing, redemption, mixer, and DEX protocol fee flows through FeeRouter.slx: 45% to VLT stakers, 25% to the Stability Pool, 15% to Treasury, and 15% to programmatic burn.',
+    title: 'FeeRouter v1.2 · Autonomous Yield',
+    desc: 'Every VaultEngine, PSM, PrivacyMixer, and LaunchDEX v2 fee routes autonomously through V7 block-end listeners (45% veVLT Stakers · 25% Stability/Buffer · 15% Oracles · 15% Treasury/Burn).',
   },
   {
-    title: 'Governance v3.1 · Irreversible DAO',
-    desc: 'Vote-escrowed VLT locks grant up to 2× voting power with a 48h on-chain timelock and Guardian emergency pause. Calling lock_governance() permanently seals protocol control to the DAO.',
+    title: 'Governance v3.2 · 100y Lock, 2× Cap',
+    desc: 'Lock VLT freely from 1 week up to 100 years while voting & real-yield boost stays strictly capped at 2.0× at 1 year — enabling 10-year founder commitment with zero community dilution and irreversible DAO lock.',
   },
 ]
 
@@ -54,7 +56,7 @@ export function Vlt() {
         <div className="grid lg:grid-cols-[1.12fr_0.88fr] gap-12 items-center">
           <div>
             <Reveal>
-              <SectionLabel className="text-vlt">Governance &amp; Real Yield · Core v20</SectionLabel>
+              <SectionLabel className="text-vlt">Governance &amp; Real Yield · Core v20.2</SectionLabel>
             </Reveal>
 
             <Reveal delay={0.06}>
@@ -80,10 +82,27 @@ export function Vlt() {
             <Reveal delay={0.12}>
               <p className="mt-7 text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl">
                 Capped permanently at <strong className="text-foreground font-medium">10,000,000 VLT</strong>.
-                Instead of empty emissions, FeeRouter v1.1 channels protocol cash flows directly
-                to stakers, xUSD Stability Pool defenders, and permanent supply burn — aligning
-                long-term governance with protocol solvency.
+                Instead of empty emissions, FeeRouter v1.2 channels protocol cash flows directly
+                to veVLT lockers, xUSD Stability Pool defenders, and oracle reporters — backed by
+                a 10-year on-chain founder lock and a 2-week burn-to-claim legacy XVLT converter.
               </p>
+            </Reveal>
+
+            <Reveal delay={0.15}>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <a
+                  href="/governance"
+                  className="btn-maison-primary inline-flex h-11 items-center gap-2 rounded-[2px] px-5 text-xs font-mono uppercase tracking-[0.14em] font-semibold"
+                >
+                  Open veVLT &amp; Governance <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href="/convert"
+                  className="btn-maison-ink inline-flex h-11 items-center gap-2 px-5 text-xs font-mono uppercase tracking-[0.14em] border-vlt/45 hover:border-vlt"
+                >
+                  XVLT → VLT Converter (180k) <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </Reveal>
           </div>
 
@@ -113,16 +132,76 @@ export function Vlt() {
           </Reveal>
         </div>
 
-        {/* FeeRouter 45 / 25 / 15 / 15 Allocation Bar */}
-        <Reveal delay={0.12}>
+        {/* Canonical 10M VLT Genesis Allocation */}
+        <Reveal delay={0.1}>
           <div className="mt-16 border-t border-border pt-8">
             <div className="flex flex-wrap items-baseline justify-between gap-4 mb-5">
               <div>
                 <h3 className="font-display text-2xl font-semibold text-foreground">
-                  FeeRouter v1.1 Revenue Architecture
+                  10,000,000 VLT Genesis Allocation
                 </h3>
                 <p className="text-xs font-mono text-muted-foreground mt-1">
-                  Deterministic on-chain split across VaultEngine, PrivacyMixer &amp; LaunchDEX v2 fees
+                  Native fixed-cap issuance · 1.5M Founder 10y lock · 800k 6-address MultiSig airdrop · 180k XVLT converter
+                </p>
+              </div>
+              <a
+                href="/governance?tab=genesis"
+                className="font-mono text-xs uppercase tracking-[0.14em] text-vlt hover:underline inline-flex items-center gap-1"
+              >
+                Full Ledger <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div
+              className="flex h-9 w-full overflow-hidden border border-border"
+              role="img"
+              aria-label="10 million VLT genesis allocation: 30% Ecosystem, 20% DAO Treasury, 15% DEX Seed, 15% Founder 10y Lock, 8% MultiSig Airdrop, 5.2% Oracles, 5% Strategic, 1.8% XVLT Converter"
+            >
+              {GENESIS_ALLOCATION.map((seg) => (
+                <div
+                  key={seg.id}
+                  style={{ width: `${seg.pct}%`, backgroundColor: seg.color }}
+                  title={`${seg.label}: ${seg.amountVlt.toLocaleString('en-US')} VLT (${seg.pct}%)`}
+                  className="flex items-center justify-center font-mono text-[10px] font-bold text-black/90 border-r border-black/30 last:border-r-0 overflow-hidden"
+                >
+                  {seg.pct >= 8 ? `${seg.pct}%` : ''}
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-5 grid grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+              {GENESIS_ALLOCATION.map((seg) => (
+                <div key={seg.id} className="border border-border/80 bg-card/50 p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 font-medium text-foreground">
+                      <span
+                        className="h-2 w-2 shrink-0"
+                        style={{ backgroundColor: seg.color }}
+                        aria-hidden="true"
+                      />
+                      {seg.label}
+                    </span>
+                    <span className="font-mono text-vlt font-semibold tabular-nums">{seg.pct}%</span>
+                  </div>
+                  <div className="mt-1.5 font-mono text-[11px] text-muted-foreground tabular-nums">
+                    {seg.amountVlt.toLocaleString('en-US')} VLT · {seg.custody}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+
+        {/* FeeRouter 45 / 25 / 15 / 15 Allocation Bar */}
+        <Reveal delay={0.12}>
+          <div className="mt-14 border-t border-border pt-8">
+            <div className="flex flex-wrap items-baseline justify-between gap-4 mb-5">
+              <div>
+                <h3 className="font-display text-2xl font-semibold text-foreground">
+                  FeeRouter v1.2 Revenue Architecture
+                </h3>
+                <p className="text-xs font-mono text-muted-foreground mt-1">
+                  Deterministic on-chain split across VaultEngine v5.3, PSM v1.1, PrivacyMixer &amp; LaunchDEX v2 fees
                 </p>
               </div>
               <div className="font-mono text-xs uppercase tracking-[0.16em] text-vlt">
@@ -133,7 +212,7 @@ export function Vlt() {
             <div
               className="flex h-10 w-full overflow-hidden border border-border"
               role="img"
-              aria-label="FeeRouter split: 45% VLT Stakers, 25% Stability Pool, 15% Treasury, 15% Buyback and Burn"
+              aria-label="FeeRouter split: 45% VLT Stakers, 25% Stability Pool & Buffer, 15% Oracle Reporters, 15% Treasury & Burn"
             >
               {FEE_SPLIT.map((seg) => (
                 <div

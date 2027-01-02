@@ -6,12 +6,12 @@ import { Reveal, SectionLabel } from '@/components/site/reveal'
 const PEG_DEFENSES = [
   {
     n: '01',
-    title: 'Overcollateralized VaultEngine v5.2',
-    desc: 'Every CDP-minted xUSD is backed by native XEL at a 200% Minimum Collateral Ratio (150% LCR liquidation threshold, 220% Recovery Mode), with Global Settlement strictly isolated from PSM supply.',
+    title: 'Overcollateralized VaultEngine v5.3',
+    desc: 'Every CDP-minted xUSD is backed by native XEL at a 200% Minimum Collateral Ratio (150% LCR liquidation threshold, 220% Recovery Mode), with Global Settlement isolated from PSM supply and governed native xUSD handoff.',
   },
   {
     n: '02',
-    title: 'Capped PegStabilityModule v1.0',
+    title: 'Capped PegStabilityModule v1.1',
     desc: 'Governance-whitelisted decentralized reserves (e.g. bridged DAI / LUSD) enable 1:1 peg arbitrage under strict dual debt ceilings (per-asset + VaultEngine cap) with ungated 1:1 exits even if paused.',
   },
   {
@@ -22,7 +22,7 @@ const PEG_DEFENSES = [
   {
     n: '04',
     title: 'PrivacyMixerAsset xUSD Pools & V7 CB',
-    desc: 'Optional fixed-denomination xUSD privacy pools (10 / 100 / 1,000 / 10,000 xUSD) use Ristretto255 DLEQ LSAG rings with asset-bound Merlin v3 transcripts, protected by StakedOracle v3.1 circuit breakers.',
+    desc: 'Optional fixed-denomination xUSD privacy pools (10 / 100 / 1,000 / 10,000 xUSD) use Ristretto255 DLEQ LSAG rings with asset-bound Merlin v3 transcripts, protected by StakedOracle v3.2 circuit breakers.',
   },
 ]
 
@@ -37,7 +37,7 @@ export function Xusd() {
           {/* Left: Official xUSD mark + peg architecture */}
           <div>
             <Reveal>
-              <SectionLabel className="text-xusd">Confidential Stablecoin · Core v20</SectionLabel>
+              <SectionLabel className="text-xusd">Confidential Stablecoin · Core v20.2</SectionLabel>
             </Reveal>
 
             <Reveal delay={0.06}>
@@ -66,7 +66,7 @@ export function Xusd() {
               <p className="mt-7 text-base md:text-lg text-muted-foreground leading-relaxed">
                 xUSD is the confidential, overcollateralized stablecoin native to XELIS Vault.
                 Every transfer inherits XELIS Layer-1 Twisted ElGamal encryption — amounts and
-                balances remain private by default — while four interlocking Core v20 defenses
+                balances remain private by default — while four interlocking Core v20.2 defenses
                 hold the $1.00 equilibrium even under severe market stress.
               </p>
             </Reveal>
@@ -101,10 +101,10 @@ export function Xusd() {
                       Track 02 · XEL Holders &amp; Borrowers
                     </div>
                     <h3 className="mt-2 font-display text-lg font-semibold text-foreground">
-                      VaultEngine v5.2 CDP
+                      VaultEngine v5.3 CDP
                     </h3>
                     <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
-                      Lock native XEL at ≥ 200% CR to mint xUSD without selling spot exposure,
+                      Lock native XEL at ≥ 201% safe CR to mint xUSD without selling spot exposure,
                       or deposit into the Stability Pool for liquidation XEL + real yield.
                     </p>
                   </div>

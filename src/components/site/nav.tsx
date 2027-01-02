@@ -9,6 +9,8 @@ import { SoundToggle } from '@/components/site/launch-audio'
 
 const MOBILE_LINKS = [
   { label: 'PrivacyMixer V6.2.1', href: '/mixer', badge: 'Live' },
+  { label: 'veVLT & Governance', href: '/governance', badge: 'v3.2' },
+  { label: 'XVLT → VLT Converter', href: '/convert', badge: '180k VLT' },
   { label: 'Proof of Solvency', href: '/solvency', badge: 'Verify' },
   { label: 'Daily 1 XEL Giveaway', href: '/mixer/giveaway', badge: 'Daily' },
   { label: 'The Observatory Explorer', href: '/explorer' },
@@ -16,30 +18,30 @@ const MOBILE_LINKS = [
   { label: 'Architecture & Pillars', href: '/#protocol' },
   { label: 'xUSD Stablecoin', href: '/#xusd' },
   { label: 'VLT Economics', href: '/#vlt' },
-  { label: 'StakedOracle v3.1', href: '/#oracle' },
-  { label: 'Core v20 Contracts', href: '/#contracts' },
+  { label: 'StakedOracle v3.2', href: '/#oracle' },
+  { label: 'Core v20.2 Contracts', href: '/#contracts' },
   { label: 'VaultChat v2.1', href: '/#vaultchat' },
   { label: 'Roadmap · 2027', href: '/#roadmap' },
 ]
 
 const PROTOCOL_MENU = [
-  { label: 'Why Native Privacy', href: '/#vision', desc: 'Twisted ElGamal vs. transparent ledgers' },
-  { label: 'Core v20 Architecture', href: '/#protocol', desc: 'Six pillars engineered for XELIS 1.26' },
-  { label: 'xUSD Stablecoin', href: '/#xusd', desc: 'Dual-track: 1-click swap/PSM & CDP' },
-  { label: 'Proof of Solvency', href: '/solvency', desc: 'Live mainnet & xUSD reserve verifier' },
-  { label: 'VLT & FeeRouter v1.1', href: '/#vlt', desc: '10M fixed supply · 45/25/15/15 real yield' },
-  { label: 'StakedOracle v3.1', href: '/#oracle', desc: 'Commit-reveal SHA-256 median consensus' },
+  { label: 'veVLT & Governance v3.2', href: '/governance', desc: '1w–100y locks · 2× cap · XEL + xUSD yield' },
+  { label: 'XVLT → VLT Converter', href: '/convert', desc: '2-week 180k VLT burn-to-claim pool' },
+  { label: 'Proof of Solvency', href: '/solvency', desc: 'Live mainnet & Core v20.2 verifier' },
+  { label: 'xUSD Stablecoin', href: '/#xusd', desc: 'Dual-track: 1-click swap/PSM v1.1 & CDP v5.3' },
+  { label: 'Core v20.2 Architecture', href: '/#protocol', desc: 'Six pillars verified on XELIS 1.26' },
+  { label: 'StakedOracle v3.2', href: '/#oracle', desc: 'Commit-reveal SHA-256 median consensus' },
   { label: 'VaultChat v2.1', href: '/#vaultchat', desc: 'X25519 E2E encrypted dead-drop messaging' },
-  { label: 'Contract Registry', href: '/#contracts', desc: 'Mainnet & Core v20 Silex source code' },
+  { label: 'Contract Registry (12)', href: '/#contracts', desc: 'Mainnet & Core v20.2 Silex source code' },
 ]
 
 const RESOURCES = [
   { label: 'Documentation', href: '/docs', desc: 'Protocol guides, specs & references' },
   { label: 'Proof of Solvency', href: '/solvency', desc: 'Live balance & stress-test verifier' },
-  { label: 'Dual xUSD Simulator', href: '/vault-simulator', desc: '1-click swap/PSM & CDP simulator' },
+  { label: 'Dual xUSD Simulator', href: '/vault-simulator', desc: '1-click swap/PSM & 201% safe CDP' },
+  { label: 'veVLT & Genesis Ledger', href: '/governance?tab=genesis', desc: '10M VLT distribution & 10y founder lock' },
   { label: 'Security & Audits', href: '/security', desc: 'Threat model, hardening & bounties' },
   { label: 'Developers', href: '/developers', desc: 'XSWD wallet protocol & Silex examples' },
-  { label: 'Learn Cryptography', href: '/learn', desc: 'Ristretto255, ElGamal & BlockDAG' },
   { label: 'Compare Protocols', href: '/compare', desc: 'vs Zano fUSD, Aztec, Railgun & Secret' },
   { label: 'Mainnet HQ · 2027', href: '/mainnet', desc: 'Upcoming full-suite release overview' },
 ]
@@ -101,7 +103,9 @@ export function Nav() {
                 PrivacyMixer V6.2.1 · Mainnet
               </a>
               <span className="hidden md:inline text-foreground/20">/</span>
-              <span className="hidden md:inline truncate">Core v20 · XELIS 1.26 Testnet</span>
+              <a href="/governance" className="hidden md:inline text-muted-foreground hover:text-vlt transition-colors truncate">
+                Core v20.2 · XELIS 1.26 Verified
+              </a>
               {/* Subtle, low-profile entry to the XEL Price Trajectory Simulator */}
               <span className="hidden lg:inline text-foreground/20">/</span>
               <a

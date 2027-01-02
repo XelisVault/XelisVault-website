@@ -40,23 +40,23 @@ const CONTRACTS: ContractItem[] = [
   },
   {
     name: 'VaultEngine',
-    version: 'v5.2 · Core v20',
+    version: 'v5.3 · Core v20.2',
     status: 'core-v20',
     file: 'contracts/vault/VaultEngine.slx',
-    desc: 'Overcollateralized XEL → xUSD CDP engine with 200% MCR, 150% LCR, 220% Recovery Mode, Stability Pool liquidations, BTreeStore $1 redemptions, PSM hooks, and Global Settlement isolation.',
-    highlights: 'XELIS 1.26 · xelis-vm v2.0.0 · PSM isolated',
+    desc: 'Overcollateralized XEL → xUSD CDP engine with 200% MCR, 150% LCR, 220% Recovery Mode, Stability Pool liquidations, BTreeStore $1 redemptions, V7 circuit-breaker listeners, and governed native xUSD handoff.',
+    highlights: 'XELIS 1.26 · 600k CB gas · governed migration',
   },
   {
     name: 'PegStabilityModule',
-    version: 'v1.0 · Core v20',
+    version: 'v1.1 · Core v20.2',
     status: 'core-v20',
     file: 'contracts/psm/PegStabilityModule.slx',
-    desc: '1:1 xUSD Peg Stability Module backed by governance-whitelisted decentralized reserve assets under strict dual debt ceilings, routing 0.10% fees to FeeRouter with ungated exits.',
+    desc: '1:1 xUSD Peg Stability Module backed by governance-whitelisted decentralized reserve assets under strict dual debt ceilings, routing 0.10% fees to FeeRouter with governed engine re-pointing & ungated exits.',
     highlights: '1:1 reserve · dual caps · ungated exit',
   },
   {
     name: 'PrivacyMixerAsset',
-    version: 'v1.0 · Core v20',
+    version: 'v1.0 · Core v20.2',
     status: 'core-v20',
     file: 'contracts/mixer/PrivacyMixerAsset.slx',
     desc: 'Self-contained fixed-denomination privacy pools for xUSD (10 / 100 / 1,000 / 10,000 xUSD) using Ristretto255 DLEQ LSAG rings and asset-bound Merlin v3 transcripts.',
@@ -64,39 +64,47 @@ const CONTRACTS: ContractItem[] = [
   },
   {
     name: 'StakedOracle',
-    version: 'v3.1 · Core v20',
+    version: 'v3.2 · Core v20.2',
     status: 'core-v20',
     file: 'contracts/oracle/StakedOracle.slx',
-    desc: 'Permissionless stake-secured price consensus using native XELIS 1.26 Hash::sha256 commit-reveal rounds, trimmed median aggregation, slashing, and on-chain pause flags.',
-    highlights: 'Zero API multisig · SHA-256 commit-reveal',
+    desc: 'Permissionless stake-secured price consensus using native XELIS 1.26 Hash::sha256 commit-reveal rounds, trimmed median aggregation, outlier slashing, V7 auto-pause events, and governed migration.',
+    highlights: 'SHA-256 commit-reveal · V7 auto-pause',
   },
   {
     name: 'VLTAsset',
-    version: 'v1.1 · Core v20',
+    version: 'v1.2 · Core v20.2',
     status: 'core-v20',
     file: 'contracts/token/VLTAsset.slx',
-    desc: 'Native 10,000,000 hard-capped VLT governance and real-yield token contract with deterministic emission controls and burn sinks.',
+    desc: 'Native 10,000,000 hard-capped VLT governance and real-yield token contract with MaxSupplyMode::Fixed enforcement, governed migration, and permanent burn sinks.',
     highlights: '10M fixed cap · deflationary burn',
   },
   {
+    name: 'XVLTConverter',
+    version: 'v1.0 · Core v20.2',
+    status: 'core-v20',
+    file: 'contracts/token/XVLTConverter.slx',
+    desc: 'Immutable 2-week burn-to-claim pro-rata converter (180,000 VLT pool) for legacy XVLT holders with anti-sniping min_denom guard, permanent native burn, ungated claim(), and zero admin withdraw switch.',
+    highlights: '2-week burn window · zero rug switch',
+  },
+  {
     name: 'FeeRouter',
-    version: 'v1.1 · Core v20',
+    version: 'v1.2 · Core v20.2',
     status: 'core-v20',
     file: 'contracts/revenue/FeeRouter.slx',
-    desc: 'Deterministic protocol fee routing across all Core v20 contracts: 45% VLT stakers, 25% Stability Pool, 15% Treasury, and 15% permanent buyback-and-burn.',
-    highlights: '45 / 25 / 15 / 15 real-yield split',
+    desc: 'Autonomous V7 block-end protocol fee router (1.5M listener gas cap): 45% veVLT stakers, 25% Stability/Buffer, 15% Oracle reporters, and 15% DAO Treasury & buyback-and-burn.',
+    highlights: '45 / 25 / 15 / 15 · V7 autonomous flush',
   },
   {
     name: 'Governance',
-    version: 'v3.1 · Core v20',
+    version: 'v3.2 · Core v20.2',
     status: 'core-v20',
     file: 'contracts/governance/Governance.slx',
-    desc: 'Vote-escrowed ve-VLT governance with 48h timelock execution, Guardian emergency pause, and irreversible lock_governance() handover to autonomous DAO control.',
-    highlights: '48h timelock · irreversible DAO lock',
+    desc: 'Vote-escrowed veVLT staking (1w–100y lock, 2.0× boost cap at 1y) with XEL + xUSD real-yield claims, checkpointed voting, 48h timelock, typed cross-contract upgrades, and irreversible DAO lock.',
+    highlights: '100y lock · 2× cap · 48h timelock',
   },
   {
     name: 'VaultChat',
-    version: 'v2.1 · Core v20',
+    version: 'v2.1 · Core v20.2',
     status: 'core-v20',
     file: 'contracts/chat/VaultChat.slx',
     desc: 'End-to-end encrypted wallet-to-wallet messaging and sealed dead-drop registry using X25519 key exchange and ChaCha20-Poly1305 authenticated ciphertexts.',
@@ -114,16 +122,16 @@ const STATUS_META = {
     cls: 'border-vlt/45 bg-vlt/12 text-vlt',
   },
   'core-v20': {
-    label: 'Core v20 · 1.26',
+    label: 'Core v20.2 · 1.26',
     cls: 'border-xusd/35 bg-xusd/10 text-xusd',
   },
 }
 
 const FILTERS = [
-  { id: 'all', label: 'All (11)' },
+  { id: 'all', label: 'All (12)' },
   { id: 'mainnet', label: 'Mainnet Live' },
   { id: 'hardening', label: 'Hardening Track' },
-  { id: 'core-v20', label: 'Core v20 · 1.26' },
+  { id: 'core-v20', label: 'Core v20.2 · 1.26' },
 ] as const
 
 export function Contracts() {
@@ -162,10 +170,10 @@ export function Contracts() {
             </Reveal>
             <Reveal delay={0.12}>
               <p className="mt-6 text-base md:text-lg text-muted-foreground leading-relaxed">
-                Every production and Core v20 contract is MIT-licensed and verified against
+                Every production and Core v20.2 contract is MIT-licensed and verified against
                 both Rust <code className="font-mono text-foreground">xelis-vm v2.0.0</code> and
-                live devnet/testnet deployments. Earlier prototype experiments remain archived in{' '}
-                <code className="font-mono text-muted-foreground">legacy/</code> for historical reference.
+                live public XELIS 1.26 testnet suites (263/263 PASS). Earlier prototype experiments
+                remain archived in <code className="font-mono text-muted-foreground">legacy/</code>.
               </p>
             </Reveal>
           </div>

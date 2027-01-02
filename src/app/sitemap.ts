@@ -8,6 +8,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const xelis: MetadataRoute.Sitemap = [
     { path: '', priority: 1, freq: 'weekly' }, // home
     { path: '/mixer', priority: 1, freq: 'daily' }, // PrivacyMixer V6.2.1 — LIVE on mainnet
+    { path: '/governance', priority: 0.9, freq: 'daily' }, // veVLT Staking, Real Yield & Governance v3.2.0
+    { path: '/convert', priority: 0.9, freq: 'daily' }, // XVLT -> VLT 2-week burn-to-claim converter
     { path: '/mixer/giveaway', priority: 0.9, freq: 'daily' }, // Daily 1 XEL mixer-note giveaway
     { path: '/solvency', priority: 0.9, freq: 'daily' }, // Live Proof of Solvency dashboard
     { path: '/launch', priority: 1, freq: 'daily' }, // VaultLaunch — LIVE on mainnet

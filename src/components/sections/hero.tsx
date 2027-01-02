@@ -94,8 +94,8 @@ export function Hero() {
               Twisted ElGamal. XELIS Vault builds the native financial stack on top:
               <strong className="text-foreground font-medium"> PrivacyMixer V6.2.1</strong> is live on
               mainnet with Ristretto255 ring signatures, while{' '}
-              <strong className="text-foreground font-medium">Core v20</strong> (xUSD, VLT,
-              StakedOracle, VaultChat) and{' '}
+              <strong className="text-foreground font-medium">Core v20.2</strong> (xUSD, veVLT,
+              XVLTConverter, StakedOracle, VaultChat) and{' '}
               <strong className="text-foreground font-medium">LaunchDEX v2</strong> advance
               toward full mainnet expansion in June–July 2027.
             </p>

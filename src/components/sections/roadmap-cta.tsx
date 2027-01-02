@@ -35,12 +35,12 @@ const MILESTONES = [
     phase: 'In Progress',
     status: 'active' as const,
     date: 'Q1 2027',
-    title: 'LaunchDEX v2 Hardening & Core v20 (XELIS 1.26) Testnet',
+    title: 'LaunchDEX v2 Hardening & Core v20.2 (XELIS 1.26) Testnet',
     items: [
       'LaunchDEX v2 & VaultLaunch security overhaul: hardened LP share accounting, invariant proofs & fuzz suite',
-      'Full Core v20 upgrade compiled & verified for XELIS 1.26 (xelis-vm v2.0.0 / BlockVersion::V7)',
-      'Public testnet deployment of VaultEngine v5.2, PegStabilityModule v1.0 (1:1 capped corridor) & PrivacyMixerAsset xUSD pools',
-      'End-to-end verification of Stability Pool absorption, BTreeStore $1 redemptions, StakedOracle v3.1 & VaultChat v2.1',
+      'Full Core v20.2 suite compiled & verified 263/263 PASS on XELIS 1.26 (xelis-vm v2.0.0 / BlockVersion::V7)',
+      'Verified VaultEngine v5.3, PegStabilityModule v1.1, StakedOracle v3.2, FeeRouter v1.2 & governed native xUSD handoff',
+      'Verified Governance v3.2 (1w–100y locks, 2× boost cap at 1y, 1.5M founder 10y lock) & XVLTConverter v1.0.0 (2-week burn pool)',
     ],
   },
   {
@@ -49,9 +49,9 @@ const MILESTONES = [
     date: 'Q2 2027',
     title: 'Independent External Security Audit',
     items: [
-      'Independent third-party review covering LaunchDEX v2, VaultLaunch, VaultEngine v5.1 & StakedOracle v3.1',
+      'Independent third-party review covering LaunchDEX v2, VaultLaunch, VaultEngine v5.3, PSM v1.1 & StakedOracle v3.2',
       'Public audit report publication & full remediation verification prior to mainnet deployment',
-      'Incentivized public testnet stress-test campaign for oracle reporters & Stability Pool liquidators',
+      'Incentivized public testnet stress-test campaign for oracle reporters, Stability Pool liquidators & veVLT voters',
       'Bug bounty program & final mainnet parameter calibration',
     ],
   },
@@ -61,10 +61,10 @@ const MILESTONES = [
     date: 'Jun–Jul 2027',
     title: 'Official Full Mainnet Expansion',
     items: [
-      'Mainnet launch of xUSD overcollateralized vaults, Stability Pool & BTreeStore redemption floor',
-      'Mainnet activation of VLT (10M cap), FeeRouter v1.1 (45/25/15/15 real yield) & StakedOracle v3.1',
-      'Audited LaunchDEX v2 & VaultLaunch redeployment with permanent locked seed floors',
-      'VaultChat v2.1 E2E encrypted messaging & Governance v3.1 live on mainnet',
+      'Mainnet launch of xUSD vaults (VaultEngine v5.3), PegStabilityModule v1.1, Stability Pool & BTreeStore $1 floor',
+      'Mainnet activation of VLT (10M cap), 1.5M founder 10y lock, 800k 6-address MultiSig airdrop & 2-week 180k XVLTConverter',
+      'FeeRouter v1.2 (45/25/15/15 real yield in XEL + xUSD), Governance v3.2 & StakedOracle v3.2 live on mainnet',
+      'Audited LaunchDEX v2 & VaultLaunch redeployment with permanent locked liquidity floors + VaultChat v2.1',
     ],
   },
   {
@@ -73,7 +73,7 @@ const MILESTONES = [
     date: 'H2 2027+',
     title: 'Autonomous DAO & Ecosystem Expansion',
     items: [
-      'Irreversible lock_governance() transition to full VLT holder control with 48h timelock',
+      'Irreversible lock_governance() transition to full veVLT holder control with 48h timelock & governed VM migrations',
       'Multi-collateral vault support & community-governed oracle feed expansion',
       'Optional zero-knowledge selective disclosure compliance modules for institutional users',
       'Ecosystem SDKs for third-party confidential dApps built atop xUSD & XELIS BlockDAG',
@@ -110,7 +110,7 @@ export function Roadmap() {
           </Reveal>
           <Reveal delay={0.12}>
             <p className="mt-6 text-base md:text-lg text-muted-foreground leading-relaxed">
-              Security before speed. Every upcoming Core v20 contract and LaunchDEX v2 upgrade
+              Security before speed. Every upcoming Core v20.2 contract and LaunchDEX v2 upgrade
               moves through public XELIS 1.26 testnet validation and independent external audit
               ahead of official mainnet expansion.
             </p>
@@ -193,7 +193,7 @@ export function CTA() {
       <div className="relative max-w-4xl mx-auto text-center">
         <Reveal>
           <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-vault">
-            PrivacyMixer V6.2.1 Live · Core v20 for XELIS 1.26
+            PrivacyMixer V6.2.1 Live · Core v20.2 Verified on XELIS 1.26
           </div>
         </Reveal>
 
@@ -208,9 +208,9 @@ export function CTA() {
 
         <Reveal delay={0.14}>
           <p className="mt-7 max-w-2xl mx-auto text-base md:text-lg text-muted-foreground leading-relaxed">
-            Use PrivacyMixer V6.2.1 on XELIS mainnet today, test your luck in the Daily 1 XEL
-            Giveaway, or inspect the open-source Core v20 Silex contracts ahead of the
-            June–July 2027 mainnet expansion.
+            Use PrivacyMixer V6.2.1 on XELIS mainnet today, preview the veVLT governance portal
+            and XVLT → VLT converter, or inspect the open-source Core v20.2 Silex contracts ahead
+            of the June–July 2027 mainnet expansion.
           </p>
         </Reveal>
 
@@ -224,10 +224,16 @@ export function CTA() {
               <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a
-              href="/mixer/giveaway"
+              href="/governance"
               className="btn-maison-ink inline-flex h-12 items-center gap-2 rounded-[2px] px-6 text-sm font-medium border-vlt/40 hover:border-vlt"
             >
-              Daily 1 XEL Giveaway
+              veVLT &amp; Governance
+            </a>
+            <a
+              href="/convert"
+              className="btn-maison-ink inline-flex h-12 items-center gap-2 rounded-[2px] px-6 text-sm font-medium"
+            >
+              XVLT → VLT Converter
             </a>
             {isLaunched && (
               <button
@@ -238,15 +244,6 @@ export function CTA() {
                 Testnet App
               </button>
             )}
-            <a
-              href="https://github.com/XelisVault/xelis-vault"
-              target="_blank"
-              rel="noreferrer"
-              className="btn-maison-ink inline-flex h-12 items-center gap-2 rounded-[2px] px-6 text-sm font-medium"
-            >
-              GitHub Source
-              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </a>
           </div>
         </Reveal>
       </div>
@@ -260,14 +257,14 @@ export function Footer() {
       title: 'Protocol',
       links: [
         { label: 'PrivacyMixer V6.2.1', href: '/mixer' },
+        { label: 'veVLT & Governance', href: '/governance' },
+        { label: 'XVLT → VLT Converter', href: '/convert' },
         { label: 'Proof of Solvency', href: '/solvency' },
         { label: 'Daily 1 XEL Giveaway', href: '/mixer/giveaway' },
         { label: 'Launchpad & DEX v2', href: '/launch' },
         { label: 'xUSD Stablecoin', href: '/#xusd' },
-        { label: 'VLT & FeeRouter', href: '/#vlt' },
-        { label: 'StakedOracle v3.1', href: '/#oracle' },
-        { label: 'VaultChat v2.1', href: '/#vaultchat' },
-        { label: 'Core v20 Contracts', href: '/#contracts' },
+        { label: 'StakedOracle v3.2', href: '/#oracle' },
+        { label: 'Core v20.2 Contracts', href: '/#contracts' },
       ],
     },
     {
@@ -276,7 +273,7 @@ export function Footer() {
         { label: 'The Observatory Explorer', href: '/explorer' },
         { label: 'Documentation', href: '/docs' },
         { label: 'Security & Audits', href: '/security' },
-        { label: 'Vault Simulator', href: '/vault-simulator' },
+        { label: 'Dual xUSD Simulator', href: '/vault-simulator' },
         { label: 'Developers', href: '/developers' },
         { label: 'Learn Cryptography', href: '/learn' },
         { label: 'Compare Protocols', href: '/compare' },
@@ -383,7 +380,7 @@ export function Footer() {
             © 2026–2027 XELIS Vault · MIT License · Native Confidential Finance on XELIS BlockDAG
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>Full Core v20 Mainnet Target: Jun–Jul 2027</span>
+            <span>Full Core v20.2 Mainnet Target: Jun–Jul 2027</span>
             <span className="text-foreground/20">·</span>
             <a
               href="/outlook"

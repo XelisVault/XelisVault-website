@@ -16,19 +16,19 @@ const ORACLE_STAGES = [
   {
     n: '03',
     title: 'Reveal & Trimmed Median',
-    desc: 'Reporters reveal their preimages in the reveal window. StakedOracle v3.1 verifies every hash on-chain, discards extreme tails, and publishes the stake-weighted trimmed median price.',
+    desc: 'Reporters reveal their preimages in the reveal window. StakedOracle v3.2 verifies every hash on-chain, discards extreme tails, and publishes the stake-weighted trimmed median price.',
   },
   {
     n: '04',
     title: 'Slashing & Autonomous Breaker',
-    desc: 'Outliers deviating beyond tolerance lose reputation and suffer progressive bond slashing (with a permanent burn share). Single-round jumps or stale rounds trip the circuit breaker automatically.',
+    desc: 'Outliers deviating beyond tolerance lose reputation and suffer progressive bond slashing (with a permanent burn share). Single-round jumps or stale rounds trip the V7 circuit breaker automatically.',
   },
 ]
 
 const ORACLE_METRICS = [
   { label: 'Commit Primitive', value: 'SHA-256', unit: 'Native XELIS 1.26' },
   { label: 'Aggregation', value: 'Trimmed', unit: 'Median consensus' },
-  { label: 'Safety Rail', value: 'Breaker', unit: 'Cross-contract pause' },
+  { label: 'Safety Rail', value: 'Breaker', unit: 'V7 auto-pause' },
   { label: 'Attack Penalty', value: 'Slashed', unit: 'Bond burned on-chain' },
 ]
 
@@ -42,11 +42,11 @@ export function Oracle() {
         <div className="grid lg:grid-cols-[1.12fr_0.88fr] gap-12 items-center">
           <div>
             <Reveal>
-              <SectionLabel>Decentralized Price Consensus · Core v20</SectionLabel>
+              <SectionLabel>Decentralized Price Consensus · Core v20.2</SectionLabel>
             </Reveal>
             <Reveal delay={0.06}>
               <h2 className="mt-6 font-display text-4xl md:text-6xl font-medium tracking-[-0.025em] leading-[1.03] text-foreground">
-                StakedOracle v3.1,
+                StakedOracle v3.2,
                 <span className="block italic font-light text-vault">
                   commit-reveal truth on-chain.
                 </span>
@@ -55,9 +55,9 @@ export function Oracle() {
             <Reveal delay={0.12}>
               <p className="mt-7 text-base md:text-lg text-muted-foreground leading-relaxed max-w-2xl">
                 No centralized API multisigs. No blind price copying. Built for XELIS 1.26,
-                StakedOracle v3.1 pairs native <code className="font-mono text-vault">Hash::sha256</code>{' '}
-                commit-reveal rounds with economic slashing so VaultEngine v5.1 always prices XEL
-                collateral with manipulation-resistant precision.
+                StakedOracle v3.2 pairs native <code className="font-mono text-vault">Hash::sha256</code>{' '}
+                commit-reveal rounds with economic slashing and V7 event listeners so VaultEngine v5.3
+                always prices XEL collateral with manipulation-resistant precision.
               </p>
             </Reveal>
           </div>

@@ -22,34 +22,34 @@ const PILLARS = [
     href: '/launch',
   },
   {
-    title: 'VaultEngine v5.1 + xUSD',
-    desc: 'Overcollateralized XEL vaults (200% MCR, 150% LCR, 220% Recovery Mode), Stability Pool instant debt absorption, BTreeStore redemptions at $1 face value, and autonomous V7 circuit-breaker protection.',
-    tag: 'Core v20 · XELIS 1.26',
-    status: 'Testnet · Q2–Q3 2027',
+    title: 'VaultEngine v5.3 + PSM v1.1',
+    desc: 'Overcollateralized XEL vaults (200% MCR, 150% LCR, 220% Recovery Mode), 1:1 capped PegStabilityModule, Stability Pool instant debt absorption, BTreeStore redemptions at $1, and governed native xUSD upgrades.',
+    tag: 'Core v20.2 · XELIS 1.26',
+    status: 'Verified · Jun–Jul 2027',
     statusTone: 'upcoming' as const,
-    href: '/#xusd',
+    href: '/solvency',
   },
   {
-    title: 'StakedOracle v3.1',
-    desc: 'Permissionless two-phase commit-reveal price feeds powered by native XELIS 1.26 Hash::sha256, trimmed median consensus, outlier slashing, and automatic circuit-breaker safety rails.',
+    title: 'StakedOracle v3.2',
+    desc: 'Permissionless two-phase commit-reveal price feeds powered by native XELIS 1.26 Hash::sha256, trimmed median consensus, outlier slashing, and automatic V7 circuit-breaker pause rails.',
     tag: 'SHA-256 Commit-Reveal',
-    status: 'Testnet · Q2–Q3 2027',
+    status: 'Verified · Jun–Jul 2027',
     statusTone: 'upcoming' as const,
     href: '/#oracle',
   },
   {
-    title: 'VLTAsset v1.1 + FeeRouter v1.1',
-    desc: 'Fixed 10M VLT supply paired with transparent real-yield protocol routing (45% VLT Stakers · 25% Stability Pool · 15% Treasury · 15% Buyback & Burn) and Governance v3.1 with irreversible DAO lock.',
-    tag: 'Real Yield · Deflationary',
-    status: 'Testnet · Q2–Q3 2027',
+    title: 'veVLT Governance v3.2 + XVLTConverter',
+    desc: 'Fixed 10M VLT supply, 1w–100y locks (2× boost cap at 1y) with 45% FeeRouter v1.2 XEL + xUSD real yield, 1.5M founder 10-year lock, 800k 6-address MultiSig airdrop, and 2-week 180k XVLT converter.',
+    tag: 'Real Yield · 10M Fixed Cap',
+    status: 'Portal Ready · Jun–Jul 2027',
     statusTone: 'upcoming' as const,
-    href: '/#vlt',
+    href: '/governance',
   },
   {
     title: 'VaultChat v2.1',
     desc: 'End-to-end encrypted wallet-to-wallet messaging and sealed dead-drop communication using X25519 key agreement and ChaCha20-Poly1305 authenticated ciphertexts anchored on-chain.',
     tag: 'X25519 · ChaCha20',
-    status: 'Testnet · Q2–Q3 2027',
+    status: 'Testnet · Jun–Jul 2027',
     statusTone: 'upcoming' as const,
     href: '/#vaultchat',
   },
@@ -83,8 +83,8 @@ export function Solution() {
               <p className="mt-7 text-base md:text-lg text-muted-foreground leading-relaxed">
                 Built from first principles in Silex for XELIS BlockDAG. PrivacyMixer V6.2.1
                 is live on mainnet today; LaunchDEX v2 is being hardened; and the complete
-                Core v20 suite for <strong className="text-foreground font-medium">XELIS 1.26 (xelis-vm v2.0.0)</strong>{' '}
-                is verified in test networks ahead of external audit and official mainnet
+                Core v20.2 suite for <strong className="text-foreground font-medium">XELIS 1.26 (xelis-vm v2.0.0)</strong>{' '}
+                is verified 263/263 PASS on testnet ahead of external audit and official mainnet
                 expansion in June–July 2027.
               </p>
             </Reveal>
@@ -119,7 +119,7 @@ export function Solution() {
         {/* Six numbered protocol pillars */}
         <div className="mt-16">
           <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground pb-3 border-b border-border">
-            Modules · Production &amp; Core v20 Release Track
+            Modules · Production &amp; Core v20.2 Release Track
           </div>
           <RevealStagger>
             {PILLARS.map((p, i) => (

@@ -347,21 +347,19 @@
   border: 1px solid var(--border);
 }
 
-/* Opaque elevated slate popover for nav dropdowns */
+/* Opaque elevated slate popover for nav dropdowns (zero bleed-through over content) */
 @utility glass-panel-solid {
-  background: oklch(0.145 0.008 240 / 0.98);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid oklch(0.95 0.005 230 / 15%);
-  box-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.72), 0 1px 0 oklch(1 0 0 / 0.05) inset;
+  background-color: #0c0f14;
+  border: 1px solid oklch(0.95 0.005 230 / 18%);
+  box-shadow: 0 24px 64px -16px rgb(0 0 0 / 0.85), 0 1px 0 oklch(1 0 0 / 0.06) inset;
 }
 
-/* Header glass — dark matte obsidian bar */
+/* Header glass — deep matte obsidian bar */
 @utility glass-nav {
-  background: oklch(0.105 0.006 240 / 0.92);
+  background-color: rgba(7, 9, 12, 0.96);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid oklch(0.95 0.005 230 / 10%);
+  border-bottom: 1px solid oklch(0.95 0.005 230 / 12%);
 }
 
 /* Restrained radial atmosphere (kept whisper-quiet, zero heavy blur) */
@@ -558,3 +556,111 @@
     border: 1px solid CanvasText;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════
+ *  Core v20.2 Accessible UI Primitives (Dialog, Tabs, Forms, Tables)
+ * ══════════════════════════════════════════════════════════════ */
+dialog.xv-dialog {
+  margin: auto;
+  width: min(32rem, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid oklch(0.95 0.005 230 / 18%);
+  border-radius: 4px;
+  background: oklch(0.135 0.007 240);
+  color: var(--foreground);
+  overflow: auto;
+  box-shadow: 0 28px 80px rgb(0 0 0 / 0.82);
+}
+dialog.xv-dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog.xv-dialog::backdrop {
+  background: rgb(4 6 9 / 0.82);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.xv-tablist {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.xv-tablist::-webkit-scrollbar {
+  display: none;
+}
+.xv-tablist [role="tab"] {
+  position: relative;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.xv-tablist [role="tab"][aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid var(--vault);
+}
+.xv-tablist[data-accent="vlt"] [role="tab"][aria-selected="true"]::after {
+  border-block-end-color: var(--vlt);
+}
+
+.xv-input {
+  font-size: max(1rem, 1em);
+  min-height: 3rem;
+}
+.xv-input:user-invalid,
+.xv-input[aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+
+.xv-table-wrap {
+  container-type: inline-size;
+  overflow-x: auto;
+}
+.xv-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.xv-table thead th {
+  position: sticky;
+  top: 0;
+  background: oklch(0.125 0.007 240);
+  z-index: 1;
+}
+@container (width < 600px) {
+  .xv-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .xv-table tbody tr {
+    display: grid;
+    gap: 0.45rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .xv-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0 !important;
+    border: 0 !important;
+    text-align: right;
+  }
+  .xv-table tbody td::before {
+    content: attr(data-label);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted-foreground);
+    text-align: left;
+    flex-shrink: 0;
+  }
+}
+

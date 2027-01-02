@@ -19,8 +19,9 @@ import { Reveal, SectionLabel } from '@/components/site/reveal'
 import { useLaunchStatus } from '@/components/app/launch-gate'
 import { useDemo } from '@/lib/demo-store'
 
-// Accurate Core v20 (VaultEngine v5.2.0 & PegStabilityModule v1.0.0) constants
-const MCR_PCT = 200 // 200% Minimum Collateral Ratio at borrow/withdraw (50% max LTV)
+// Accurate Core v20.2 (VaultEngine v5.3.0 & PegStabilityModule v1.1.0) constants
+const MCR_PCT = 200 // 200% protocol Minimum Collateral Ratio at borrow/withdraw (50% max LTV)
+const SAFE_MCR_PCT = 201 // Recommended 1% cushion against 1-unit fee_index rounding at exact 200.00%
 const LCR_PCT = 150 // 150% Liquidation Collateral Ratio
 const RECOVERY_TCR_PCT = 220 // 220% System Recovery Mode threshold
 const MAX_LTV = 50
@@ -28,7 +29,7 @@ const STABILITY_FEE_APR = 2
 const LIQUIDATION_PENALTY = 10
 const DEFAULT_XEL_PRICE = 2.0
 
-// LaunchDEX v2 & PSM v1.0 defaults
+// LaunchDEX v2 & PSM v1.1 defaults
 const DEX_FEE_BPS = 30 // 0.30%
 const DEX_POOL_XEL = 250_000
 const DEX_POOL_XUSD = 500_000
@@ -137,7 +138,7 @@ export function VaultSimulator() {
     }
   }, [venue, direction, swapInput])
 
-  // VaultEngine v5.2 CDP calculations (200% MCR, 150% LCR, 220% Recovery)
+  // VaultEngine v5.3 CDP calculations (200% MCR / 201% safe cushion, 150% LCR, 220% Recovery)
   const calc = useMemo(() => {
     const collateralValue = collateral * xelPrice
     const ltv = collateralValue > 0 ? (borrow / collateralValue) * 100 : 0
@@ -145,11 +146,13 @@ export function VaultSimulator() {
     const healthFactor = borrow > 0 ? crPct / LCR_PCT : Infinity
     const liquidationPrice = collateral > 0 ? (borrow * (LCR_PCT / 100)) / collateral : 0
     const maxBorrow = collateralValue * (MAX_LTV / 100)
+    const safeMaxBorrow = collateralValue / (SAFE_MCR_PCT / 100)
     const stabilityFee = borrow * (STABILITY_FEE_APR / 100)
     const liquidationPenalty = borrow * (LIQUIDATION_PENALTY / 100)
     const priceDropToLiquidation = xelPrice > 0 ? ((xelPrice - liquidationPrice) / xelPrice) * 100 : 0
     const state = getHealthState(crPct)
     const isUnderLTV = ltv <= MAX_LTV
+    const needsSafeCushion = crPct >= MCR_PCT && crPct < SAFE_MCR_PCT
     const canOpenVault = isUnderLTV && crPct >= MCR_PCT && collateral > 0 && borrow >= 50
     return {
       collateralValue,
@@ -158,11 +161,13 @@ export function VaultSimulator() {
       healthFactor,
       liquidationPrice,
       maxBorrow,
+      safeMaxBorrow,
       stabilityFee,
       liquidationPenalty,
       priceDropToLiquidation,
       state,
       isUnderLTV,
+      needsSafeCushion,
       canOpenVault,
     }
   }, [collateral, borrow, xelPrice])
@@ -191,7 +196,7 @@ export function VaultSimulator() {
 
           <div className="max-w-3xl mb-10">
             <Reveal>
-              <SectionLabel>Dual-Track xUSD Simulator · Core v20</SectionLabel>
+              <SectionLabel>Dual-Track xUSD Simulator · Core v20.2</SectionLabel>
             </Reveal>
             <Reveal delay={0.06}>
               <h1 className="mt-5 font-display text-4xl md:text-6xl font-medium tracking-[-0.025em] leading-[1.02] text-foreground">
@@ -203,7 +208,7 @@ export function VaultSimulator() {
               <p className="mt-5 text-base md:text-lg text-muted-foreground leading-relaxed">
                 Everyday users can swap into xUSD in one click with zero liquidation management.
                 XEL holders who want dollar liquidity without selling spot exposure can open an
-                overcollateralized VaultEngine v5.2 CDP.
+                overcollateralized VaultEngine v5.3 CDP.
               </p>
             </Reveal>
           </div>
@@ -243,7 +248,7 @@ export function VaultSimulator() {
                 tab === 'cdp' ? 'text-vault' : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              02 · VaultEngine v5.2 CDP
+              02 · VaultEngine v5.3 CDP
               {tab === 'cdp' && (
                 <span
                   aria-hidden="true"
@@ -279,7 +284,7 @@ export function VaultSimulator() {
                         venue === 'psm' ? 'bg-xusd/15 text-xusd' : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
-                      PSM v1.0 (1:1)
+                      PSM v1.1 (1:1)
                     </button>
                   </div>
                 </div>
@@ -361,7 +366,7 @@ export function VaultSimulator() {
                   </p>
                   <ul className="mt-5 space-y-2.5 text-xs text-foreground/85 font-mono">
                     <li>· LaunchDEX v2: constant-product XEL ↔ xUSD pool (create_pool_open)</li>
-                    <li>· PegStabilityModule v1.0: 1:1 capped reserve corridor (0.10% fee → FeeRouter)</li>
+                    <li>· PegStabilityModule v1.1: 1:1 capped reserve corridor (0.10% fee → FeeRouter v1.2)</li>
                     <li>· Ungated Exit: PSM redemptions stay open even during pause or Global Settlement</li>
                   </ul>
                 </div>
@@ -400,13 +405,13 @@ export function VaultSimulator() {
             </div>
           </div>
 
-          {/* ── Panel 2: VaultEngine v5.2 CDP ── */}
+          {/* ── Panel 2: VaultEngine v5.3 CDP ── */}
           <div role="tabpanel" aria-labelledby="tab-cdp" hidden={tab !== 'cdp'}>
             <div className="grid lg:grid-cols-[1fr_1.2fr] gap-8">
               <div className="border border-border bg-card/70 p-6 md:p-8 space-y-8">
                 <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-[0.16em] text-vault">
                   <Calculator className="w-4 h-4" aria-hidden="true" />
-                  VaultEngine v5.2 Inputs
+                  VaultEngine v5.3 Inputs
                 </div>
 
                 <div className="space-y-3">
@@ -442,12 +447,12 @@ export function VaultSimulator() {
                 </div>
 
                 <div className="space-y-3">
-                  <div className="flex items-baseline justify-between">
+                  <div className="flex items-baseline justify-between gap-2">
                     <label htmlFor="cdp-borrow" className="text-sm font-medium text-foreground">
                       Borrow xUSD (min 50)
                     </label>
                     <span className="text-xs font-mono text-muted-foreground tabular-nums">
-                      max ${calc.maxBorrow.toFixed(2)} (200% MCR)
+                      safe max ${calc.safeMaxBorrow.toFixed(2)} ({SAFE_MCR_PCT}% CR)
                     </span>
                   </div>
                   <input
@@ -543,7 +548,7 @@ export function VaultSimulator() {
                   </div>
                   <div className="flex justify-between mt-2 text-[10px] font-mono text-muted-foreground">
                     <span>150% LCR</span>
-                    <span>200% MCR</span>
+                    <span>200% MCR (201% safe)</span>
                     <span>220% Recovery</span>
                     <span>350%+</span>
                   </div>
@@ -553,7 +558,7 @@ export function VaultSimulator() {
                   <StatCard
                     label="Loan-to-Value (LTV)"
                     value={`${calc.ltv.toFixed(2)}%`}
-                    sub={`max ${MAX_LTV}% at mint (200% MCR)`}
+                    sub={`max ${MAX_LTV}% protocol (49.75% safe)`}
                     danger={!calc.isUnderLTV}
                   />
                   <StatCard
@@ -571,9 +576,21 @@ export function VaultSimulator() {
                   <StatCard
                     label="Annual Stability Fee"
                     value={`${calc.stabilityFee.toFixed(2)} xUSD`}
-                    sub={`${STABILITY_FEE_APR}% APR · yields to SP + FeeRouter`}
+                    sub={`${STABILITY_FEE_APR}% APR · yields to SP + FeeRouter v1.2`}
                   />
                 </div>
+
+                {calc.needsSafeCushion && (
+                  <div className="border border-vlt/45 bg-vlt/10 p-4 flex items-start gap-3">
+                    <AlertTriangle className="w-5 h-5 text-vlt shrink-0 mt-0.5" aria-hidden="true" />
+                    <div className="text-xs text-muted-foreground leading-relaxed">
+                      <strong className="text-vlt">Recommended ≥ {SAFE_MCR_PCT}% CR safety cushion:</strong>{' '}
+                      borrowing at exact 200.00% CR can revert <code className="font-mono text-foreground">undercol</code> on-chain
+                      due to 1-unit <code className="font-mono text-foreground">fee_index</code> rounding during stability-fee accrual.
+                      Keep borrow ≤ <strong className="text-foreground">${calc.safeMaxBorrow.toFixed(2)} xUSD</strong>.
+                    </div>
+                  </div>
+                )}
 
                 {calc.state === 'danger' && (
                   <div className="border border-destructive/40 bg-destructive/10 p-4 flex items-start gap-3">
@@ -590,14 +607,16 @@ export function VaultSimulator() {
                 <div className="border border-border bg-card/60 p-6 flex items-center justify-between gap-4 flex-wrap">
                   <div>
                     <div className="text-xs font-mono uppercase tracking-wider text-foreground">
-                      {calc.canOpenVault ? 'Valid Core v20 Vault Position' : 'Adjust inputs to meet MCR'}
+                      {calc.canOpenVault ? 'Valid Core v20.2 Vault Position' : 'Adjust inputs to meet MCR'}
                     </div>
                     <div className="mt-1 text-xs text-muted-foreground">
                       {calc.canOpenVault
-                        ? 'Clears 200% MCR and 50 xUSD minimum debt.'
+                        ? calc.needsSafeCushion
+                          ? 'Clears 200% protocol MCR, but ≥ 201% CR is advised for fee_index rounding headroom.'
+                          : 'Clears 201% safe cushion and 50 xUSD minimum debt.'
                         : borrow < 50
                         ? 'Minimum borrow is 50 xUSD (dust DoS guard).'
-                        : 'CR must be ≥ 200% (LTV ≤ 50%) at mint.'}
+                        : 'CR must be ≥ 200% (≥ 201% recommended) at mint.'}
                     </div>
                   </div>
                   <button
@@ -613,10 +632,10 @@ export function VaultSimulator() {
                 <div className="border border-border bg-ink/60 p-4 flex items-start gap-3">
                   <Info className="w-4 h-4 text-vault shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="text-xs text-muted-foreground leading-relaxed">
-                    VaultEngine v5.2 runs on XELIS 1.26 with <strong className="text-foreground">StakedOracle v3.1</strong>{' '}
+                    VaultEngine v5.3 runs on XELIS 1.26 with <strong className="text-foreground">StakedOracle v3.2</strong>{' '}
                     SHA-256 commit-reveal pricing, instant <strong className="text-foreground">Stability Pool</strong>{' '}
-                    absorption, and <strong className="text-foreground">BTreeStore</strong> $1 redemptions — zero
-                    off-chain bots. See live verification on{' '}
+                    absorption, <strong className="text-foreground">BTreeStore</strong> $1 redemptions, and governed
+                    migration hooks — zero off-chain bots. See live verification on{' '}
                     <a href="/solvency" className="text-vault hover:underline">
                       /solvency
                     </a>.
